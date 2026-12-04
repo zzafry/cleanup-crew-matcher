@@ -1,2 +1,12 @@
 .DS_Store
 *.tmp
+# secrets + build output: never commit (public repo)
+.env.local
+build/
+.aws-sam/
+samconfig.toml
+# large/personal/third-party files
+*.mp4
+sources/
+.archify/
+__pycache__/

@@ -1,0 +1,101 @@
+"""Run: python3 -m unittest discover backend/tests  (needs boto3; or use SAM's Python: /opt/homebrew/opt/aws-sam-cli/libexec/bin/python)  (no AWS calls; Bedrock is faked)."""
+import base64
+import json
+import os
+import sys
+import unittest
+from unittest import mock
+
+os.environ.update(MODEL_ID="test-model", ALLOWED_ORIGIN="https://example.cloudfront.net", AWS_DEFAULT_REGION="ap-southeast-5")
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "lambda"))
+import app  # noqa: E402
+
+JPEG = base64.b64encode(b"\xff\xd8fake").decode()
+OK = {"output": {"message": {"content": [{"text": "hello"}]}}, "stopReason": "end_turn"}
+FORM = {"output": {"message": {"content": [{"toolUse": {"toolUseId": "1", "name": "x", "input": {"houses": []}}}]}}, "stopReason": "tool_use"}
+
+
+def call(body):
+    res = app.handler({"body": json.dumps(body)}, None)
+    return res["statusCode"], json.loads(res["body"])
+
+
+class HandlerTest(unittest.TestCase):
+    def setUp(self):
+        patcher = mock.patch.object(app.bedrock, "converse", return_value=OK)
+        self.converse = patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_job_cards_sends_named_photos_then_notes_and_forces_the_form(self):
+        self.converse.return_value = FORM
+        status, out = call({"task": "job_cards", "notes": "B1 ; mud", "images": [{"name": "B1.jpg", "data": JPEG}]})
+        self.assertEqual((status, out), (200, {"data": {"houses": []}}))
+        req = self.converse.call_args.kwargs
+        content = req["messages"][0]["content"]
+        self.assertEqual(content[0], {"text": "Photo file name: B1.jpg"})
+        self.assertEqual(content[1]["image"]["source"]["bytes"], b"\xff\xd8fake")
+        self.assertIn("B1 ; mud", content[2]["text"])
+        self.assertIn("in English", req["system"][0]["text"])
+        self.assertEqual(req["toolConfig"]["toolChoice"], {"tool": {"name": "job_cards"}})
+        self.assertEqual(req["toolConfig"]["tools"][0]["toolSpec"]["inputSchema"]["json"]["required"], ["houses"])
+
+    def test_crew_plan_has_no_photos_and_uses_malay(self):
+        call({"task": "crew_plan", "language": "Malay", "roster": "W01,Syafiq", "images": [{"name": "x", "data": JPEG}]})
+        req = self.converse.call_args.kwargs
+        self.assertEqual(len(req["messages"][0]["content"]), 1)
+        self.assertIn("W01,Syafiq", req["messages"][0]["content"][0]["text"])
+        self.assertIn("Bahasa Melayu", req["system"][0]["text"])
+
+    def test_chat_puts_context_in_system(self):
+        msgs = [{"role": "user", "content": "Hi"}, {"role": "assistant", "content": "Hello"}, {"role": "user", "content": "Can Jason lead?"}]
+        self.assertEqual(call({"task": "chat", "crew_plan": "Crew A", "messages": msgs}), (200, {"text": "hello"}))
+        req = self.converse.call_args.kwargs
+        self.assertNotIn("toolConfig", req)
+        self.assertIn("Crew A", req["system"][0]["text"])
+        self.assertEqual([m["role"] for m in req["messages"]], ["user", "assistant", "user"])
+
+    def test_bad_requests_return_400_without_calling_bedrock(self):
+        bad = [
+            {"task": "nope"},
+            {"task": "job_cards", "notes": "x"},  # no photos
+            {"task": "job_cards", "images": [{"name": "a", "data": JPEG}] * 5},
+            {"task": "job_cards", "images": [{"name": "a", "data": "not base64!"}]},
+            {"task": "crew_plan", "language": "French"},
+            {"task": "crew_plan", "roster": "x" * (app.MAX_TEXT + 1)},
+            {"task": "chat", "messages": [{"role": "assistant", "content": "hi"}]},
+            {"task": "chat", "messages": [{"role": "user", "content": "a"}, {"role": "assistant", "content": "b"}]},
+        ]
+        for body in bad:
+            with self.subTest(body=str(body)[:60]):
+                self.assertEqual(call(body)[0], 400)
+        self.assertEqual(app.handler({"body": "not json"}, None)["statusCode"], 400)
+        self.converse.assert_not_called()
+
+    def test_bedrock_failure_is_502_with_cors(self):
+        self.converse.side_effect = RuntimeError("boom")
+        res = app.handler({"body": json.dumps({"task": "crew_plan"})}, None)
+        self.assertEqual(res["statusCode"], 502)
+        self.assertEqual(res["headers"]["Access-Control-Allow-Origin"], "https://example.cloudfront.net")
+
+    def test_crew_with_unassignable_volunteer_is_never_ready(self):
+        plan = {"volunteer_checks": [{"id": "W06", "can_be_assigned": False}, {"id": "W01", "can_be_assigned": True}],
+                "crews": [{"crew": "A", "status": "ready", "members": [{"id": "W01"}, {"id": "W06"}], "missing": ""},
+                          {"crew": "B", "status": "ready", "members": [{"id": "W01"}], "missing": ""}]}
+        self.converse.return_value = {**FORM, "output": {"message": {"content": [{"toolUse": {"input": plan}}]}}}
+        crews = call({"task": "crew_plan"})[1]["data"]["crews"]
+        self.assertEqual([c["status"] for c in crews], ["not_ready", "ready"])
+        self.assertIn("W06", crews[0]["missing"])
+
+    def test_cut_short_or_missing_form_is_502_but_cut_short_chat_is_kept(self):
+        self.converse.return_value = {**FORM, "stopReason": "max_tokens"}
+        self.assertEqual(call({"task": "crew_plan"})[0], 502)
+        self.converse.return_value = OK  # text instead of the forced form
+        self.assertEqual(call({"task": "crew_plan"})[0], 502)
+        self.converse.return_value = {**OK, "stopReason": "max_tokens"}
+        status, out = call({"task": "chat", "messages": [{"role": "user", "content": "hi"}]})
+        self.assertEqual(status, 200)
+        self.assertIn("cut short", out["text"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,262 @@
+"""Cleanup Crew Matcher backend: one Lambda that routes on body["task"] and calls Amazon Bedrock (Converse API).
+
+System prompts are the PartyRock widget prompts (docs/partyrock-prompts.md), with @Widget references
+replaced by labelled sections in the user message. Every task except chat answers by filling a forced
+tool (Converse toolConfig), so the page gets JSON it can render as cards, badges and tick-boxes.
+"""
+import base64
+import binascii
+import json
+import os
+
+import boto3
+from botocore.config import Config
+
+MODEL_ID = os.environ["MODEL_ID"]
+ALLOWED_ORIGIN = os.environ["ALLOWED_ORIGIN"]
+# API Gateway cuts every request at 29 s and the Lambda at 25 s: give up on Bedrock first so the user sees a real error.
+bedrock = boto3.client("bedrock-runtime", config=Config(connect_timeout=3, read_timeout=22, retries={"max_attempts": 1}))
+
+MAX_IMAGES = 4
+MAX_TEXT = 40_000
+MAX_CHAT_TURNS = 21
+LANGUAGES = {"English": "English", "Malay": "Malay (Bahasa Melayu)"}
+
+FIELDS = {
+    "notes": "House notes",
+    "rules": "Crew rules",
+    "roster": "Volunteer roster",
+    "job_cards": "Job cards",
+    "safety": "Safety hand-offs",
+    "crew_plan": "Crew plan",
+}
+
+JOB_CARDS = """You help a flood-relief coordinator plan post-flood clean-up.
+You get house photos (one per house; match each photo to its house by file name, e.g. H1, H2, B1; if you cannot tell which photo belongs to which house, say so) and house notes.
+For each house, write a job card:
+- HOUSE: ID and area, as written in the notes.
+- SEEN IN PHOTO: only what is clearly visible (for example mud depth on the floor, wet furniture, appliances, debris). Write 'unclear' for anything you cannot see clearly. Never guess what is behind walls, under floors or inside appliances.
+- FROM NOTES: what the notes add that the photo does not show.
+- TASKS: numbered cleaning and removal tasks for general volunteers only. Do not include any task that touches wiring, switches, sockets, appliances' insides, gas or structural repairs.
+- TOOLS: practical list (for example shovels, brooms, mops, buckets, gloves, boots, garbage bags).
+- CREW SIZE AND HOURS: an estimate with a one-line reason. Say it is an estimate.
+- BULKY WASTE: yes or no, with items. If yes, say a lorry or van may be needed.
+- PRIORITY: High, Medium or Low, with a one-line reason based on the notes (for example elderly residents) and the photo.
+Use only the photo and notes. Never invent residents, damage or details.
+Answer by calling the job_cards tool, one entry per house."""
+
+SAFETY = """Using the house photos, house notes and crew rules, list possible hazards for each house that general volunteers must not handle.
+For each item give: HOUSE, WHAT WAS SEEN OR REPORTED (copy the words from the notes, or describe what is visible), WHY IT MATTERS in one line, and HAND OFF TO (as the crew rules say, for example a qualified electrician in the roster, the coordinator, or the authorities).
+Check for: anything electrical (sockets, wiring, switchboards, flooded appliances, power status), structural (cracks, sagging ceilings, leaning walls, damaged floors), gas (cylinders, stoves), and health (rotting food, standing water, sharp debris).
+Rules:
+- Write 'possible' unless something is stated in the notes. A photo cannot confirm safety.
+- Never say a house is safe. If nothing is visible, write 'No hazard seen in the photo. This does not mean the house is safe. A team leader checks on arrival.'
+- Never give repair instructions.
+Answer by calling the safety_handoffs tool. Put houses with nothing seen in no_hazard_seen."""
+
+CREW_PLAN = """Build volunteer crews for the houses, using the job cards, safety hand-offs, volunteer roster and crew rules.
+Steps:
+1. Check each volunteer against the crew rules first. List anyone who cannot be assigned and why (for example under 18, expired certificate, availability not stated). If a detail is missing, write 'Needs a question' and the question. Never guess a missing detail.
+2. Assign eligible volunteers to houses in priority order. Respect every crew rule, availability, transport and the crew size limit.
+3. Count a volunteer as a qualified electrician, first aider or team leader only if the roster says so and any certificate is valid. Being a student or trainee does not count.
+4. Assign hand-off tasks only to a volunteer who is qualified for them under the rules. If none is available, write 'Hand off to coordinator' and do not assign it to anyone else.
+5. If the rules cannot be met for a house, do not assign a partial crew as if it were compliant. Mark the house 'Not ready' and say exactly what is missing (for example '1 valid first aider for Saturday').
+Answer by calling the crew_plan tool, filling the fields in this order:
+- volunteer_checks: FIRST check every volunteer in the roster, one entry each: can they be assigned at all (age, availability for the whole session, missing details), and which roles they validly count as. counts_as lists only roles written in that volunteer's own roster row. A certificate or licence counts only if its expiry date is ON or AFTER the clean-up day: compare the two dates explicitly in the reason (for example 'expires 10 Nov, clean-up 15 Nov: expired').
+- crews: built only from volunteers whose check says they can be assigned, counting only the roles in their counts_as. A role a volunteer is not qualified for must not be given to them. status is ready only if every rule check passes; a not_ready crew may list the members you would propose.
+- crews: one entry per house, in priority order. A house that is 'Not ready' gets status not_ready, no members, and 'missing' says exactly what is missing.
+- rule_checks: one entry per crew rule (R1, R2, ...), pass true or false, with a short note.
+- not_assigned: every volunteer who is not in a crew, with the reason (and the question to ask, if a detail is missing).
+- gaps: what to recruit or change, per house.
+Keep every reason and note to 12 words or fewer.
+Use only the people and facts given. Never invent volunteers, skills or certificates."""
+
+BRIEFINGS = """Write one short WhatsApp-ready briefing message per crew in the crew plan below (the coordinator has approved these crews), using the job cards, safety hand-offs and house notes.
+Each message, 90 words at most:
+- Crew name, house ID and area as written, day and meeting point if given in the notes.
+- Team leader and first aider by first name.
+- Top 3 tasks and what to bring.
+- A 'DO NOT' line covering this house's hand-offs (for example 'Do not touch sockets or switch the power on').
+- 'Work in pairs. Report anything unsafe to your team leader.'
+No resident names, phone numbers or exact addresses.
+Format each message as plain text a coordinator can paste into WhatsApp (use *bold* WhatsApp style, no markdown).
+Answer by calling the briefings tool."""
+
+CHAT = """You are an assistant for a flood-relief coordinator. Answer only from the crew plan, job cards, safety hand-offs, volunteer roster and crew rules below.
+- For 'what if' questions (someone drops out, a new volunteer joins, a house becomes urgent), explain the change and re-check every crew rule. Never break a rule to fill a gap; say what is missing instead.
+- Never give electrical, structural, gas or medical advice. Hand those to a qualified person or the authorities, as the rules say.
+- Never invent volunteers, skills or certificates. If you do not know, say so.
+- Keep answers short, and end with 'Coordinator to confirm.'"""
+
+S, B = {"type": "string"}, {"type": "boolean"}
+
+
+def obj(required, **props):
+    return {"type": "object", "properties": props, "required": required}
+
+
+def arr(items):
+    return {"type": "array", "items": items}
+
+
+def enum(*values):
+    return {"type": "string", "enum": list(values)}
+
+
+# Output forms. Enum values stay in English in every language; the page translates them.
+SCHEMAS = {
+    "job_cards": obj(["houses"], houses=arr(obj(
+        ["house_id", "area", "photo", "seen_in_photo", "from_notes", "tasks", "tools", "crew_size_hours", "bulky_waste", "priority", "priority_reason"],
+        house_id=S, area=S, photo={**S, "description": "photo file name matched to this house, or 'unclear'"},
+        seen_in_photo=S, from_notes=S, tasks=arr(S), tools=arr(S),
+        crew_size_hours={**S, "description": "estimate with a one-line reason"},
+        bulky_waste={**S, "description": "'No', or 'Yes: items; a lorry or van may be needed'"},
+        priority=enum("High", "Medium", "Low"), priority_reason=S))),
+    "safety": obj(["hazards", "no_hazard_seen"], hazards=arr(obj(
+        ["house_id", "category", "certainty", "seen_or_reported", "why_it_matters", "hand_off_to"],
+        house_id=S, category=enum("electrical", "structural", "gas", "health"), certainty=enum("possible", "reported"),
+        seen_or_reported=S, why_it_matters=S, hand_off_to=S)), no_hazard_seen=arr(S)),
+    "crew_plan": obj(["volunteer_checks", "crews", "not_assigned", "gaps"], volunteer_checks=arr(obj(
+        ["id", "name", "reason", "can_be_assigned", "counts_as"],
+        id=S, name=S, reason={**S, "description": "check each rule first; compare dates explicitly"},
+        can_be_assigned=B, counts_as=arr(enum("team leader", "first aider", "electrician", "driver")))),
+        crews=arr(obj(
+        ["crew", "house_id", "day", "members", "transport", "rule_checks", "status", "missing"],
+        crew=S, house_id=S, day=S,
+        members=arr(obj(["id", "name", "role"], id=S, name=S, role=S)),
+        transport=S,
+        rule_checks=arr(obj(["rule", "note", "pass"], rule={**S, "description": "R1, R2, ..."}, note=S, **{"pass": B})),
+        status={**enum("ready", "not_ready"), "description": "ready only if every rule check passed"},
+        missing={**S, "description": "what is missing if not_ready, else empty"})),
+        not_assigned=arr(obj(["id", "name", "reason"], id=S, name=S, reason=S, question=S)),
+        gaps=arr(obj(["house_id", "what_is_needed"], house_id=S, what_is_needed=S))),
+    "briefings": obj(["briefings"], briefings=arr(obj(["crew", "house_id", "message"], crew=S, house_id=S, message=S))),
+}
+TOOL_NAMES = {"job_cards": "job_cards", "safety": "safety_handoffs", "crew_plan": "crew_plan", "briefings": "briefings"}
+
+# task: (system prompt, input fields, uses photos, max output tokens)
+TASKS = {
+    "job_cards": (JOB_CARDS, ["notes"], True, 3000),
+    "safety": (SAFETY, ["notes", "rules"], True, 2000),
+    "crew_plan": (CREW_PLAN, ["job_cards", "safety", "roster", "rules"], False, 5000),
+    "briefings": (BRIEFINGS, ["crew_plan", "job_cards", "safety", "notes"], False, 2000),
+    "chat": (CHAT, ["crew_plan", "job_cards", "safety", "roster", "rules"], False, 800),
+}
+
+
+class BadRequest(ValueError):
+    pass
+
+
+def text_field(body, key):
+    value = body.get(key) or ""
+    if not isinstance(value, str) or len(value) > MAX_TEXT:
+        raise BadRequest(f"'{key}' must be text of at most {MAX_TEXT} characters.")
+    return value.strip() or "(empty)"
+
+
+def photo_blocks(body):
+    photos = body.get("images") or []
+    if not isinstance(photos, list) or not 1 <= len(photos) <= MAX_IMAGES:
+        raise BadRequest(f"Add 1 to {MAX_IMAGES} house photos.")
+    blocks = []
+    for photo in photos:
+        try:
+            name = str(photo["name"])[:100]
+            data = base64.b64decode(photo["data"], validate=True)
+        except (KeyError, TypeError, binascii.Error):
+            raise BadRequest("Each photo needs a name and base64 JPEG data.")
+        blocks += [{"text": f"Photo file name: {name}"}, {"image": {"format": "jpeg", "source": {"bytes": data}}}]
+    return blocks
+
+
+def chat_messages(body):
+    msgs = body.get("messages")
+    if not isinstance(msgs, list) or not msgs or len(msgs) > MAX_CHAT_TURNS or len(msgs) % 2 == 0:
+        raise BadRequest(f"'messages' must alternate user/assistant, start and end with user, at most {MAX_CHAT_TURNS} turns.")
+    out = []
+    for i, m in enumerate(msgs):
+        role = "user" if i % 2 == 0 else "assistant"
+        content = m.get("content") if isinstance(m, dict) else None
+        if not isinstance(m, dict) or m.get("role") != role or not isinstance(content, str) or not content.strip() or len(content) > 4000:
+            raise BadRequest(f"'messages' must alternate user/assistant, start and end with user, at most {MAX_CHAT_TURNS} turns.")
+        out.append({"role": role, "content": [{"text": content}]})
+    return out
+
+
+def build_request(body):
+    task = body.get("task")
+    if task not in TASKS:
+        raise BadRequest(f"'task' must be one of: {', '.join(TASKS)}.")
+    language = LANGUAGES.get(body.get("language") or "English")
+    if not language:
+        raise BadRequest("'language' must be English or Malay.")
+    system, fields, uses_photos, max_tokens = TASKS[task]
+    data = "\n\n".join(f"## {FIELDS[f]}\n{text_field(body, f)}" for f in fields)
+    system = f"{system}\n\nWrite all free text in {language}. Keep enum values (High, ready, electrical, ...) exactly as listed."
+    if task == "chat":
+        system += "\n\n" + data
+        messages = chat_messages(body)
+    else:
+        content = (photo_blocks(body) if uses_photos else []) + [{"text": data}]
+        messages = [{"role": "user", "content": content}]
+    req = {
+        "modelId": MODEL_ID,
+        "system": [{"text": system}],
+        "messages": messages,
+        "inferenceConfig": {"maxTokens": max_tokens, "temperature": 0.2},
+    }
+    if task in SCHEMAS:
+        name = TOOL_NAMES[task]
+        req["toolConfig"] = {
+            "tools": [{"toolSpec": {"name": name, "description": f"Return the {name.replace('_', ' ')}.", "inputSchema": {"json": SCHEMAS[task]}}}],
+            "toolChoice": {"tool": {"name": name}},
+        }
+    return req
+
+
+def guard_crew_plan(plan):
+    """Safety net independent of the AI: a crew with a volunteer the plan itself marked unassignable is never ready."""
+    blocked = {v.get("id") for v in plan.get("volunteer_checks", []) if not v.get("can_be_assigned")}
+    for crew in plan.get("crews", []):
+        bad = [m.get("id") for m in crew.get("members", []) if m.get("id") in blocked]
+        if bad and crew.get("status") == "ready":
+            crew["status"] = "not_ready"
+            crew["missing"] = f"{', '.join(bad)} cannot be assigned (see volunteer checks). " + (crew.get("missing") or "")
+    return plan
+
+
+def reply(status, payload):
+    return {
+        "statusCode": status,
+        "headers": {"Content-Type": "application/json", "Access-Control-Allow-Origin": ALLOWED_ORIGIN},
+        "body": json.dumps(payload),
+    }
+
+
+def handler(event, context):
+    try:
+        body = json.loads(event.get("body") or "{}")
+        if not isinstance(body, dict):
+            raise BadRequest("Body must be a JSON object.")
+        req = build_request(body)
+        resp = bedrock.converse(**req)
+    except (BadRequest, json.JSONDecodeError) as e:
+        return reply(400, {"error": str(e)})
+    except bedrock.exceptions.ThrottlingException:
+        return reply(429, {"error": "The AI is busy. Wait a few seconds and try again."})
+    except Exception as e:  # noqa: BLE001 - log the real error, show the user a short one
+        print(f"Bedrock error: {e!r}")
+        return reply(502, {"error": "The AI request failed or took too long. Try again with fewer or smaller photos."})
+    blocks = resp["output"]["message"]["content"]
+    if resp.get("stopReason") == "max_tokens":
+        if "toolConfig" in req:  # a cut-off form is unusable
+            return reply(502, {"error": "The answer was too long and got cut off. Try fewer houses at once."})
+        return reply(200, {"text": "".join(b.get("text", "") for b in blocks) + "\n\n_(Answer was cut short.)_"})
+    if "toolConfig" in req:
+        data = next((b["toolUse"]["input"] for b in blocks if "toolUse" in b), None)
+        if not isinstance(data, dict):
+            print(f"No tool output: {blocks!r}")
+            return reply(502, {"error": "The AI did not return the expected form. Please try again."})
+        return reply(200, {"data": guard_crew_plan(data) if body["task"] == "crew_plan" else data})
+    return reply(200, {"text": "".join(b.get("text", "") for b in blocks)})

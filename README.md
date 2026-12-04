@@ -1,10 +1,10 @@
 # CleanUp Crew Matcher
 
-**AWS CendekiAwan 2026 IIUM Generative AI Challenge · GovTech & Social Impact · built in AWS PartyRock**
+**AWS CendekiAwan 2026 IIUM Generative AI Challenge · GovTech & Social Impact · Stage 1: AWS PartyRock · Stage 2: web app on Amazon Bedrock**
 
 After a flood, an NGO coordinator has damaged houses, a list of volunteers and their own safety rules. CleanUp Crew Matcher turns **house photos + house notes + a volunteer roster + the NGO's crew rules** into job cards, safety hand-offs, a rule-checked crew plan and ready-to-send briefings. A coordinator approves every crew.
 
-- **App:** https://partyrock.aws/u/imanzafri/8_6Tgd6bg/Cleanup-Crew-Matcher
+- **Stage 1 app (PartyRock):** https://partyrock.aws/u/imanzafri/8_6Tgd6bg/Cleanup-Crew-Matcher
 - **Demo video (3 min):** https://youtu.be/cUt2TyvvkEo
 - **Screenshots:** [`screenshots/`](screenshots/)
 
@@ -18,7 +18,14 @@ data/
   house-notes/  text to paste into the House Notes box
   crew-rules/   text to paste into the Crew Rules box (Sunday / Saturday)
 tests/          step-by-step test checklists + results log
-docs/           system analysis, video plan + script, Stage 2 research
+docs/           system analysis, video plan + script, Stage 2 research,
+                PartyRock prompts (partyrock-prompts.md) + widget screenshots
+frontend/       Stage 2 web page (index.html; __API_URL__/__API_KEY__ filled at deploy)
+backend/        Stage 2 Lambda (lambda/app.py) + unit tests
+infra/          Stage 2 AWS SAM template (template.yaml)
+scripts/        deploy.sh (one-command deploy to the AWS sandbox)
+GUIDE.md        Stage 2 rules, setup steps, pitch plan, troubleshooting
+TODO.md         Stage 2 task list
 ```
 
 ## How the app works
@@ -55,9 +62,32 @@ More tests (second roster, gas cylinders, chat questions) are in [`tests/`](test
 - The generated briefing image can show a child, which conflicts with the 18+ rule.
 - It can't judge structural or electrical safety from a photo. A team leader checks on site.
 
-## Stage 2 (roadmap, not built)
+## Stage 2: web app on Amazon Bedrock (built)
 
-A web app on AWS: **Amplify** (coordinator site + Cognito sign-in), **S3** (photo and roster uploads), **Bedrock** (job cards, matching, chat), **DynamoDB** (rosters, rules, approved crews). Research and sources: [`docs/stage2/stage2-research-notes.md`](docs/stage2/stage2-research-notes.md).
+The PartyRock app rebuilt as a real serverless web app in AWS Asia Pacific (Malaysia), following the program's PartyRock-to-AWS tutorial:
+
+```
+Browser ──HTTPS──► CloudFront ──► private S3 (frontend/index.html)
+   └──HTTPS + x-api-key──► API Gateway (REST, usage plan) ──► Lambda (Python) ──► Amazon Bedrock (Claude Haiku 4.5)
+```
+
+- **Flow:** inputs → job cards + safety hand-offs (photos read in parallel) → rule-checked crew plan → coordinator approves crews → WhatsApp briefings → what-if chat. English / Bahasa Melayu.
+- **Structured AI output:** every step except chat uses forced tool use, so the page renders cards, badges and tick-boxes from JSON.
+- **Safety:** the crew plan checks every volunteer against the rules first; a code guard never marks a crew ready if it includes someone the plan marked unassignable. The coordinator approves every crew.
+- **No database:** nothing is stored server-side (privacy by design).
+
+**Deploy** (team lead only; needs the AWS sandbox SSO login, never put AWS credentials in this repo):
+
+```bash
+aws sso login --profile sandbox
+echo "API_KEY_VALUE=<20-128 letters/digits>" > .env.local   # git-ignored
+scripts/deploy.sh                                             # build, deploy, upload page, clear cache
+```
+
+**Team workflow:** edit → push → team lead pulls and runs `scripts/deploy.sh`. Preview the design by opening `frontend/index.html` locally (AI buttons only work on the live site).
+**Tests:** `python3 -m unittest discover backend/tests` (needs boto3; Bedrock is faked). Full steps: [`GUIDE.md`](GUIDE.md).
+
+Earlier Stage 2 research (Amplify/Cognito/DynamoDB idea, superseded: the sandbox restricts DynamoDB): [`docs/stage2/stage2-research-notes.md`](docs/stage2/stage2-research-notes.md).
 
 ## Data and privacy
 
