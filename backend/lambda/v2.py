@@ -6,6 +6,7 @@ Sonnet 5.5 via the program gateway (fallback Haiku 4.5) -> every crew re-checked
 """
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.request
@@ -95,6 +96,18 @@ with free seats. Keep every note to 12 words or fewer. Use only the people and f
 TASKS = ("assess_house", "plan_start", "job_status")
 
 
+def as_list(value):
+    """The model sometimes returns a list field as one string ("1. Remove mud 2. Mop", "Brooms, gloves"). Always return a list."""
+    if isinstance(value, list):
+        items = value
+    elif isinstance(value, str):
+        items = re.split(r"\n|;|,(?![^(]*\))|\s(?=\d+[.)]\s)", value)
+    else:
+        items = []
+    items = [re.sub(r"^\s*(\d+[.)]|[-*•])\s*", "", str(x)).strip() for x in items]
+    return [s[0].upper() + s[1:] for s in items if s]
+
+
 def settings_text(s):
     roles = ", ".join(s.get("required_roles", [])) or "none"
     day = engine.date.fromisoformat(s["date"]).strftime("%A")  # the AI needs the weekday to read "Sun 8am-12pm"
@@ -154,6 +167,8 @@ def assess_house(body, language):
     content = photo_blocks({"images": body.get("images")}) + [{"text": f"## House {house_id} notes\n{text_field(body, 'notes')}\n\n## Crew rules\n{text_field(body, 'rules')}"}]
     data = bedrock_form(f"{ASSESS_PROMPT}\n\nWrite all free text in {language}. Keep enum values exactly as listed.", content, "assess_house", ASSESS, 2000)
     data["house_id"] = house_id
+    data["tasks"], data["tools"] = as_list(data.get("tasks")), as_list(data.get("tools"))
+    data["hazards"] = [z for z in data.get("hazards", []) if isinstance(z, dict)] if isinstance(data.get("hazards"), list) else []
     return data
 
 

@@ -55,6 +55,22 @@ class BuildPlan(unittest.TestCase):
         self.assertEqual(out["model"], "Claude Haiku 4.5")
 
 
+class ListFields(unittest.TestCase):
+    def test_string_lists_from_the_model_become_lists(self):
+        self.assertEqual(v2.as_list("1. Remove wet carpet 2. Shovel mud (living room, kitchen) 3. Mop"),
+                         ["Remove wet carpet", "Shovel mud (living room, kitchen)", "Mop"])
+        self.assertEqual(v2.as_list("Brooms, shovels, wheelbarrow"), ["Brooms", "Shovels", "Wheelbarrow"])
+        self.assertEqual(v2.as_list("- Gloves\n- Boots"), ["Gloves", "Boots"])
+        self.assertEqual(v2.as_list(["Gloves ", "", "Boots"]), ["Gloves", "Boots"])
+        self.assertEqual(v2.as_list(None), [])
+
+    def test_assess_house_always_returns_lists(self):
+        form = {"house_id": "x", "tasks": "1. Sweep 2. Mop", "tools": "Brooms, mops", "hazards": "none"}
+        with mock.patch.object(v2, "bedrock_form", return_value=form):
+            out = v2.assess_house({"house_id": "B1", "images": [{"name": "a", "data": "AAAA"}]}, "English")
+        self.assertEqual((out["tasks"], out["tools"], out["hazards"]), (["Sweep", "Mop"], ["Brooms", "Mops"], []))
+
+
 class Requests(unittest.TestCase):
     def call(self, body):
         res = app.handler({"body": json.dumps(body)}, None)

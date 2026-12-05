@@ -6,6 +6,8 @@ import Icon from '../Icon.vue'
 defineProps<{ house: HouseInput; status?: string; data?: Assessment; error?: string }>()
 defineEmits<{ retry: [] }>()
 const PRIO = { High: 'bad', Medium: 'warn', Low: 'ok' } as const
+// One tag per kind of hazard; every hazard is still listed in full below.
+const tags = (d: Assessment) => [...new Map(d.hazards.map((z) => [`${z.category}|${z.certainty}`, z])).values()]
 </script>
 
 <template>
@@ -13,7 +15,7 @@ const PRIO = { High: 'bad', Medium: 'warn', Low: 'ok' } as const
     <div class="relative">
       <img :src="house.photoUrl" :alt="house.id" class="aspect-[16/9] w-full object-cover" />
       <div class="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
-        <span class="glass rounded-full px-3 py-1 text-sm font-bold">{{ house.id }}</span>
+        <span class="rounded-full bg-ink px-3 py-1 text-sm font-bold text-canvas shadow">{{ house.id }}</span>
         <Chip v-if="data" :tone="PRIO[data.priority]">{{ $t(`assess.priority.${data.priority}`) }}</Chip>
       </div>
     </div>
@@ -29,7 +31,7 @@ const PRIO = { High: 'bad', Medium: 'warn', Low: 'ok' } as const
       <template v-else-if="data">
         <p class="text-sm text-muted">{{ data.area }}</p>
         <ul v-if="data.hazards.length" class="mt-3 flex flex-wrap gap-1.5">
-          <li v-for="(z, i) in data.hazards" :key="i"><Chip tone="bad"><Icon name="alert" :size="12" />{{ $t(`assess.category.${z.category}`) }} · {{ $t(`assess.certainty.${z.certainty}`) }}</Chip></li>
+          <li v-for="(z, i) in tags(data)" :key="i"><Chip tone="bad"><Icon name="alert" :size="12" />{{ $t(`assess.category.${z.category}`) }} · {{ $t(`assess.certainty.${z.certainty}`) }}</Chip></li>
         </ul>
         <dl class="mt-4 grid gap-3 text-sm">
           <div><dt class="text-xs font-bold uppercase tracking-wide text-muted">{{ $t('assess.seen') }}</dt><dd>{{ data.seen_in_photo }}</dd></div>

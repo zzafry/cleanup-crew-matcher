@@ -35,7 +35,7 @@ async function plan() {
   <SiteHeader />
   <main class="mx-auto max-w-6xl px-4 pb-20">
     <nav class="sticky top-2 z-10 mb-6" aria-label="Steps">
-      <ol class="glass flex gap-1 overflow-x-auto rounded-full p-1.5">
+      <ol class="flex gap-1 overflow-x-auto rounded-full border border-line bg-surface-solid p-1.5 shadow-md">
         <li v-for="(s, i) in stepNames" :key="i" class="flex-1">
           <button class="flex w-full min-w-max items-center justify-center gap-2 rounded-full px-3 py-2 text-sm font-semibold transition-colors"
                   :class="step === i + 1 ? 'bg-ink text-canvas' : reachable(i + 1) ? 'text-ink hover:bg-surface-solid' : 'cursor-not-allowed text-muted opacity-60'"
