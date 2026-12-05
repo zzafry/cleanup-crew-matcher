@@ -1,0 +1,278 @@
+"""v2 tasks (docs/v2/PLAN.md M2 + M3): one house assessed per call, crew plan as a background job.
+
+Flow: assess_house (sync, per house) -> plan_start (returns job_id, runs `worker` async) -> job_status (poll).
+Worker: roster facts extracted by the AI -> hard rules checked by code (engine.py) -> crews proposed by
+Sonnet 5.5 via the program gateway (fallback Haiku 4.5) -> every crew re-checked by code.
+"""
+import json
+import os
+import re
+import time
+import urllib.error
+import urllib.request
+import uuid
+
+import boto3
+from botocore.auth import SigV4Auth
+from botocore.awsrequest import AWSRequest
+from botocore.config import Config
+
+import engine
+from app import LANGUAGES, MODEL_ID, BadRequest, arr, bedrock, enum, obj, photo_blocks, S, B, text_field
+
+TABLE = os.environ.get("TABLE", "")
+WORKER = os.environ.get("WORKER_FUNCTION", "")
+GATEWAY_URL = os.environ.get("GATEWAY_URL", "")
+PLAN_MODEL = os.environ.get("PLAN_MODEL", "none").replace("none", "")  # e.g. "sonnet-5.5"; "none" = Haiku 4.5 only
+MAX_HOUSES = 10
+_table = boto3.resource("dynamodb").Table(TABLE) if TABLE else None
+_lambda = boto3.client("lambda") if WORKER else None
+# The background worker may wait much longer than a page request (Lambda timeout 300 s).
+_bedrock_slow = boto3.client("bedrock-runtime", config=Config(connect_timeout=3, read_timeout=150, retries={"max_attempts": 2}))
+
+ASSESS = obj(
+    ["house_id", "area", "photo", "seen_in_photo", "from_notes", "tasks", "tools", "crew_size_hours", "bulky_waste", "bulky_items",
+     "priority", "priority_reason", "hazards"],
+    house_id=S, area=S, photo={**S, "description": "photo file name, or 'unclear' if it does not match the notes"},
+    seen_in_photo=S, from_notes=S, tasks=arr(S), tools=arr(S),
+    crew_size_hours={**S, "description": "estimate with a one-line reason"},
+    bulky_waste=B, bulky_items=S, priority=enum("High", "Medium", "Low"), priority_reason=S,
+    hazards=arr(obj(["category", "certainty", "seen_or_reported", "why_it_matters", "hand_off_to"],
+                    category=enum("electrical", "structural", "gas", "health"), certainty=enum("possible", "reported"),
+                    seen_or_reported=S, why_it_matters=S, hand_off_to=S)))
+
+ASSESS_PROMPT = """You help a flood-relief coordinator plan post-flood clean-up. You get ONE house: its photo and its notes.
+Write a job card and list its hazards.
+Job card: SEEN IN PHOTO only what is clearly visible ('unclear' otherwise; never guess behind walls, under floors or inside appliances);
+FROM NOTES what the notes add; TASKS for general volunteers only (nothing touching wiring, switches, sockets, appliance insides, gas or
+structural repairs); TOOLS; CREW SIZE AND HOURS as an estimate; BULKY WASTE (true if furniture, mattresses or similar must be hauled away);
+PRIORITY High/Medium/Low with a reason (babies, elderly, disabled residents raise priority).
+Hazards volunteers must not handle: electrical (sockets, wiring, switchboards, flooded appliances, power status), structural (cracks,
+sagging or stained ceilings, leaning walls, rotten or damaged floors, old wooden houses on stilts), gas (cylinders, stoves), health
+(rotting food, standing water, sharp debris). List a hazard ONLY when the photo or notes show a concrete sign of it at this house;
+do not list generic risks that every flooded house has. Write 'possible' unless the notes state it. Never say a house is safe. Never give repair
+instructions. HAND OFF TO follows the crew rules (for example a licensed electrician, the coordinator, the authorities).
+Use only the photo, notes and rules. Never invent residents, damage or details. Answer by calling the assess_house tool."""
+
+CERT = obj(["role", "text", "expires_on", "precision", "expired_stated"],
+           role=enum("first aider", "electrician"), text=S,
+           expires_on={**S, "description": "YYYY-MM-DD; for 'until 2027' use 2027-01-01, for 'until Nov 2026' use 2026-11-01; empty if unknown"},
+           precision=enum("day", "month", "year", "unknown"), expired_stated=B)
+ROSTER = obj(["volunteers"], volunteers=arr(obj(
+    ["id", "name", "age_text", "age", "age_exact", "roles", "certificates", "vehicle", "free_seats", "availability_text",
+     "available_for_session", "lives_in"],
+    id=S, name=S, age_text=S, age={"type": ["integer", "null"]}, age_exact=B,
+    roles=arr(enum("team leader", "first aider", "electrician", "driver", "cleaner", "other")),
+    certificates=arr(CERT), vehicle=enum("none", "motorbike", "bicycle", "car", "van", "lorry"),
+    free_seats={"type": ["integer", "null"]}, availability_text=S,
+    available_for_session=enum("yes", "no", "unclear"), lives_in=S)))
+
+ROSTER_PROMPT = """Extract every volunteer from the roster exactly as written. Do not judge eligibility; only record facts.
+- age: the number if one is given (for '18+' use 18 and age_exact false); null if blank. age_exact false unless a plain number is given.
+- roles: only what the roster says. 'team leader' only if the roster says team leader. A student, trainee or unlicensed person is not an electrician.
+- certificates: one per first-aid certificate or electrician licence, with the expiry as written. expired_stated true if the roster says expired.
+  A 'qualified' claim without a stated licence or expiry is a certificate with precision 'unknown'.
+- vehicle: their own transport. free_seats only if the roster gives a number.
+- available_for_session: compare their availability with the session below (weekday, date and hours).
+  'yes' if it covers the whole session (for a Sunday 08:00-12:00 session: "Sun 8am-12pm", "Sat, Sun", "Sunday" are yes);
+  'no' if it clearly does not ("Sun after 2pm only", "Sat only", "Sun only" on a Saturday); 'unclear' only if it is blank or truly ambiguous.
+Answer by calling the roster tool."""
+
+# Kept small on purpose: the program gateway caps answers at 2048 tokens. Names and the day are filled in by code.
+PLAN = obj(["crews", "gaps"], crews=arr(obj(
+    ["crew", "house_id", "members", "transport", "status", "missing"],
+    crew=S, house_id=S, members=arr(obj(["id", "role"], id=S, role=S)), transport=S,
+    status=enum("ready", "not_ready"), missing={**S, "description": "what is missing if not_ready, else empty"})),
+    gaps=arr(obj(["house_id", "what_is_needed"], house_id=S, what_is_needed=S)))
+
+PLAN_PROMPT = """Build volunteer crews for flood-hit houses, in priority order.
+The volunteer checks below were done by code and are final: use ONLY volunteers marked can_be_assigned, and give a member a role of
+team leader, first aider or electrician ONLY if that role is in their counts_as. Never put one person in two crews.
+Follow every hard rule and every crew rule. If a house cannot get a crew that meets all rules, mark it not_ready, say exactly what is
+missing, and you may list the members you would propose. Houses with possible structural damage are not_ready until checked when the
+rules say so. Transport: volunteers without their own transport may only travel beyond the stated distance in a crew member's vehicle
+with free seats. Keep every note to 12 words or fewer. Use only the people and facts given; never invent volunteers or qualifications."""
+
+TASKS = ("assess_house", "plan_start", "job_status")
+
+
+def as_list(value):
+    """The model sometimes returns a list field as one string ("1. Remove mud 2. Mop", "Brooms, gloves"). Always return a list."""
+    if isinstance(value, list):
+        items = value
+    elif isinstance(value, str):
+        items = re.split(r"\n|;|,(?![^(]*\))|\s(?=\d+[.)]\s)", value)
+    else:
+        items = []
+    items = [re.sub(r"^\s*(\d+[.)]|[-*•])\s*", "", str(x)).strip() for x in items]
+    return [s[0].upper() + s[1:] for s in items if s]
+
+
+def settings_text(s):
+    roles = ", ".join(s.get("required_roles", [])) or "none"
+    day = engine.date.fromisoformat(s["date"]).strftime("%A")  # the AI needs the weekday to read "Sun 8am-12pm"
+    return (f"Clean-up day: {day} {s['date']}, session {s.get('start', '08:00')}-{s.get('end', '12:00')}. Minimum age {s.get('min_age', 18)}. "
+            f"Max crew size {s.get('max_crew_size', 'not set')} including the team leader. Every crew needs: {roles}.")
+
+
+def bedrock_form(system, content, name, schema, max_tokens, client=bedrock):
+    """Haiku 4.5 in our account with a forced tool, so the answer is always a JSON form."""
+    resp = client.converse(
+        modelId=MODEL_ID, system=[{"text": system}], messages=[{"role": "user", "content": content}],
+        inferenceConfig={"maxTokens": max_tokens, "temperature": 0.2},
+        toolConfig={"tools": [{"toolSpec": {"name": name, "description": f"Return the {name.replace('_', ' ')}.", "inputSchema": {"json": schema}}}],
+                    "toolChoice": {"tool": {"name": name}}})
+    if resp.get("stopReason") == "max_tokens":
+        raise RuntimeError("answer cut off")
+    data = next((b["toolUse"]["input"] for b in resp["output"]["message"]["content"] if "toolUse" in b), None)
+    if not isinstance(data, dict):
+        raise RuntimeError("no form returned")
+    return data
+
+
+def gateway_json(model, system, text, schema, max_tokens):
+    """Program gateway (signed with this Lambda's role). It ignores toolConfig, so ask for JSON in the text and parse it."""
+    body = json.dumps({"modelId": model, "stream": False, "system": [{"text": system + "\n\nReply with ONLY one compact JSON object (no spaces or line breaks between tokens) that matches this JSON Schema, no other text:\n" + json.dumps(schema)}],
+                       "messages": [{"role": "user", "content": [{"text": text}]}], "inferenceConfig": {"maxTokens": max_tokens, "temperature": 0.2}}).encode()
+    req = AWSRequest(method="POST", url=GATEWAY_URL, data=body, headers={"Content-Type": "application/json"})
+    SigV4Auth(boto3.Session().get_credentials().get_frozen_credentials(), "execute-api", os.environ.get("AWS_REGION", "ap-southeast-5")).add_auth(req)
+    with urllib.request.urlopen(urllib.request.Request(GATEWAY_URL, data=body, headers=dict(req.headers), method="POST"), timeout=200) as r:
+        resp = json.loads(r.read())
+    raw = "".join(b.get("text", "") for b in resp["output"]["message"]["content"])
+    print(f"Gateway {model}: stop={resp.get('stopReason')} usage={resp.get('usage')} cost={resp.get('costUsd')} chars={len(raw)}")
+    if resp.get("stopReason") == "max_tokens":
+        raise RuntimeError("answer cut off")
+    data = json.loads(raw[raw.index("{"): raw.rindex("}") + 1])
+    if not isinstance(data.get("crews"), list):
+        raise RuntimeError("JSON without crews")
+    return data
+
+
+def read_settings(body):
+    s = body.get("settings")
+    if not isinstance(s, dict) or not isinstance(s.get("date"), str):
+        raise BadRequest("'settings' must include the clean-up 'date' (YYYY-MM-DD).")
+    try:
+        engine.date.fromisoformat(s["date"])
+    except ValueError:
+        raise BadRequest("'settings.date' must be YYYY-MM-DD.")
+    s["required_roles"] = [r for r in s.get("required_roles", []) if r in engine.LEADS]
+    return s
+
+
+def assess_house(body, language):
+    house_id = str(body.get("house_id") or "").strip()[:40]
+    if not house_id:
+        raise BadRequest("'house_id' is required.")
+    content = photo_blocks({"images": body.get("images")}) + [{"text": f"## House {house_id} notes\n{text_field(body, 'notes')}\n\n## Crew rules\n{text_field(body, 'rules')}"}]
+    data = bedrock_form(f"{ASSESS_PROMPT}\n\nWrite all free text in {language}. Keep enum values exactly as listed.", content, "assess_house", ASSESS, 2000)
+    data["house_id"] = house_id
+    data["tasks"], data["tools"] = as_list(data.get("tasks")), as_list(data.get("tools"))
+    data["hazards"] = [z for z in data.get("hazards", []) if isinstance(z, dict)] if isinstance(data.get("hazards"), list) else []
+    return data
+
+
+def plan_start(body, language):
+    houses = body.get("houses")
+    if not isinstance(houses, list) or not 1 <= len(houses) <= MAX_HOUSES:
+        raise BadRequest(f"'houses' must list 1 to {MAX_HOUSES} assessed houses.")
+    job = {"houses": houses, "roster": text_field(body, "roster"), "rules": text_field(body, "rules"),
+           "settings": read_settings(body), "language": language}
+    if len(json.dumps(job)) > 200_000:
+        raise BadRequest("The operation is too large. Use fewer houses or shorter notes.")
+    job_id = uuid.uuid4().hex
+    _table.put_item(Item={"pk": f"JOB#{job_id}", "sk": "JOB", "status": "running", "stage": "queued",
+                          "expires": int(time.time()) + 86400})
+    _lambda.invoke(FunctionName=WORKER, InvocationType="Event", Payload=json.dumps({"job_id": job_id, "job": job}).encode())
+    return {"job_id": job_id}
+
+
+def job_status(body):
+    job_id = str(body.get("job_id") or "")
+    if not job_id.isalnum() or len(job_id) != 32:
+        raise BadRequest("'job_id' is not valid.")
+    item = _table.get_item(Key={"pk": f"JOB#{job_id}", "sk": "JOB"}).get("Item")
+    if not item:
+        raise BadRequest("Job not found (jobs expire after one day).")
+    out = {"status": item["status"], "stage": item.get("stage")}
+    if item.get("result"):
+        out["result"] = json.loads(item["result"])
+    if item.get("error"):
+        out["error"] = item["error"]
+    return out
+
+
+def run(body):
+    """Dispatch a v2 task. Returns the payload for {"data": ...}."""
+    language = LANGUAGES.get(body.get("language") or "English")
+    if not language:
+        raise BadRequest("'language' must be English or Malay.")
+    task = body["task"]
+    if task == "assess_house":
+        return assess_house(body, language)
+    if task == "plan_start":
+        return plan_start(body, language)
+    return job_status(body)
+
+
+def _stage(job_id, stage, **extra):
+    names = {"#s": "stage", **{f"#{k}": k for k in extra}}
+    values = {":s": stage, **{f":{k}": v for k, v in extra.items()}}
+    _table.update_item(Key={"pk": f"JOB#{job_id}", "sk": "JOB"},
+                       UpdateExpression="SET " + ", ".join(f"#{k} = :{k}" for k in ["s", *extra]),
+                       ExpressionAttributeNames=names, ExpressionAttributeValues=values)
+
+
+def build_plan(job, on_stage=lambda stage: None):
+    """The whole crew-plan pipeline. Pure apart from the AI calls, so tests can fake those."""
+    s, lang = job["settings"], job["language"]
+    on_stage("roster")
+    roster = bedrock_form(f"{ROSTER_PROMPT}\n\n{settings_text(s)}", [{"text": job["roster"]}], "roster", ROSTER, 6000, _bedrock_slow)
+    volunteers = roster.get("volunteers", [])
+    checks = [engine.check_volunteer(v, s) for v in volunteers]
+    duplicates = engine.possible_duplicates(volunteers)
+
+    on_stage("plan")
+    houses = {h.get("house_id"): {"hazards": {z.get("category") for z in h.get("hazards", [])}, "bulky": bool(h.get("bulky_waste"))}
+              for h in job["houses"]}
+    summary = [{k: h.get(k) for k in ("house_id", "area", "priority", "priority_reason", "tasks", "bulky_waste", "bulky_items", "hazards", "crew_size_hours")}
+               for h in job["houses"]]
+    text = (f"## Hard rules\n{settings_text(s)}\n\n## Crew rules\n{job['rules']}\n\n## Houses\n{json.dumps(summary, ensure_ascii=False)}\n\n"
+            f"## Volunteer checks (by code, final)\n{json.dumps(checks, ensure_ascii=False)}")
+    system = f"{PLAN_PROMPT}\n\nWrite all free text in {lang}. Keep enum values exactly as listed."
+    model, fallback_reason = "Claude Haiku 4.5", None
+    plan = None
+    if PLAN_MODEL and GATEWAY_URL:
+        try:
+            plan = gateway_json(PLAN_MODEL, system, text, PLAN, 2048)
+            model = {"sonnet-5.5": "Claude Sonnet 5.5"}.get(PLAN_MODEL, PLAN_MODEL)
+        except urllib.error.HTTPError as e:
+            fallback_reason = "gateway daily limit reached" if e.code == 429 else f"gateway error {e.code}"
+            print(f"Gateway fallback: HTTP {e.code}")
+        except Exception as e:  # noqa: BLE001 - any gateway problem falls back to Haiku 4.5
+            fallback_reason = f"gateway answer unusable ({type(e).__name__})"
+            print(f"Gateway fallback: {e!r}")
+    if plan is None:
+        plan = bedrock_form(system, [{"text": text}], "crew_plan", PLAN, 6000, _bedrock_slow)
+
+    on_stage("checks")
+    names = {c["id"]: c["name"] for c in checks}
+    for crew in plan.get("crews", []):
+        crew["day"] = s["date"]
+        for m in crew.get("members", []):
+            m["name"] = names.get(m.get("id"), m.get("id"))
+    plan = engine.guard_plan(plan, checks, houses, s)
+    return {"volunteer_checks": checks, "possible_duplicates": duplicates, "crews": plan["crews"], "gaps": plan.get("gaps", []),
+            "model": model, "fallback_reason": fallback_reason}
+
+
+def worker(event, context=None):
+    job_id = event["job_id"]
+    t0 = time.time()
+    try:
+        result = build_plan(event["job"], lambda stage: _stage(job_id, stage))
+        result["seconds"] = round(time.time() - t0)
+        _stage(job_id, "done", status="done", result=json.dumps(result, ensure_ascii=False))
+    except Exception as e:  # noqa: BLE001 - record the failure so the page can show it
+        print(f"Job {job_id} failed: {e!r}")
+        _stage(job_id, "failed", status="failed", error="The crew plan could not be built. Please try again.")

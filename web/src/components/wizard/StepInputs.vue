@@ -1,0 +1,138 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { features } from '../../config/features'
+import type { DemoSet } from '../../lib/demo'
+import { MAX_HOUSES, useOperation } from '../../stores/operation'
+import Icon from '../Icon.vue'
+
+const emit = defineEmits<{ assess: [] }>()
+const op = useOperation()
+const { t } = useI18n()
+const loading = ref<DemoSet | null>(null)
+const notice = ref('')
+const ROLES = ['team leader', 'first aider', 'electrician'] as const
+
+async function demo(set: DemoSet) {
+  loading.value = set
+  notice.value = ''
+  try { await op.loadDemo(set) } finally { loading.value = null }
+}
+
+async function onPhotos(e: Event) {
+  const input = e.target as HTMLInputElement
+  notice.value = ''
+  try {
+    const left = await op.addPhotos([...(input.files ?? [])])
+    if (left) notice.value = t('inputs.leftOut', { n: left, max: MAX_HOUSES })
+  } catch {
+    notice.value = t('inputs.badPhoto')
+  }
+  input.value = ''
+}
+
+async function onRoster(e: Event) {
+  const f = (e.target as HTMLInputElement).files?.[0]
+  if (f) op.roster = await f.text()
+}
+
+function rename(oldId: string, raw: string) {
+  const id = raw.trim().slice(0, 20)
+  const h = op.houses.find((x) => x.id === oldId)
+  if (h && id && !op.houses.some((x) => x.id === id)) h.id = id
+}
+
+function toggleRole(role: string, on: boolean) {
+  op.settings.required_roles = on ? [...op.settings.required_roles, role] : op.settings.required_roles.filter((r) => r !== role)
+}
+
+const missing = computed(() => [!op.houses.length && t('inputs.fHouses'), !op.roster.trim() && t('inputs.fRoster'), !op.rules.trim() && t('inputs.fRules')].filter(Boolean))
+function submit() {
+  if (missing.value.length) notice.value = t('inputs.missing', { list: missing.value.join(', ') })
+  else emit('assess')
+}
+</script>
+
+<template>
+  <div class="space-y-5">
+    <section v-if="features.demo" class="glass flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5">
+      <div>
+        <h2 class="flex items-center gap-2 text-lg font-bold"><Icon name="spark" />{{ $t('inputs.demoTitle') }}</h2>
+        <p class="text-sm text-muted">{{ $t('inputs.demoLead') }}</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button class="btn-primary" :disabled="!!loading" @click="demo('kampung')">{{ loading === 'kampung' ? $t('inputs.loading') : $t('inputs.demoKampung') }}</button>
+        <button class="btn-ghost" :disabled="!!loading" @click="demo('real')">{{ loading === 'real' ? $t('inputs.loading') : $t('inputs.demoReal') }}</button>
+      </div>
+    </section>
+
+    <section class="glass rounded-3xl p-5" aria-labelledby="h-houses">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 id="h-houses" class="flex items-center gap-2 text-lg font-bold"><Icon name="camera" />{{ $t('inputs.housesTitle') }} <span class="text-muted">{{ op.houses.length }}/{{ MAX_HOUSES }}</span></h2>
+          <p class="text-sm text-muted">{{ $t('inputs.housesHint', { max: MAX_HOUSES }) }}</p>
+        </div>
+        <label class="btn-ghost cursor-pointer" :class="{ 'pointer-events-none opacity-50': op.houses.length >= MAX_HOUSES }">
+          <Icon name="upload" />{{ $t('inputs.addPhotos') }}
+          <input class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" multiple :disabled="op.houses.length >= MAX_HOUSES" @change="onPhotos" />
+        </label>
+      </div>
+      <div class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <article v-for="h in op.houses" :key="h.photoUrl" class="rounded-2xl bg-surface-solid p-3 shadow-sm">
+          <div class="relative">
+            <img :src="h.photoUrl" :alt="h.id" class="aspect-video w-full rounded-xl object-cover" />
+            <button class="glass absolute right-2 top-2 grid size-9 place-items-center rounded-full text-ink" :aria-label="$t('inputs.remove', { id: h.id })" @click="op.removeHouse(h.id)"><Icon name="trash" :size="16" /></button>
+          </div>
+          <p v-if="h.credit" class="mt-1 text-[11px] text-muted">{{ h.credit }}</p>
+          <label class="mt-2 block text-xs font-semibold text-muted">{{ $t('inputs.houseId') }}
+            <input :value="h.id" class="mt-1 w-full rounded-lg border border-line bg-canvas px-2 py-1.5 text-sm text-ink" @change="rename(h.id, ($event.target as HTMLInputElement).value)" />
+          </label>
+          <label class="mt-2 block text-xs font-semibold text-muted">{{ $t('inputs.notes') }}
+            <textarea v-model="h.notes" rows="3" :placeholder="$t('inputs.notesHint')" class="mt-1 w-full rounded-lg border border-line bg-canvas px-2 py-1.5 text-sm text-ink" />
+          </label>
+        </article>
+      </div>
+    </section>
+
+    <div class="grid gap-5 lg:grid-cols-2">
+      <section class="glass rounded-3xl p-5" aria-labelledby="h-roster">
+        <h2 id="h-roster" class="flex items-center gap-2 text-lg font-bold"><Icon name="users" />{{ $t('inputs.rosterTitle') }}</h2>
+        <p class="text-sm text-muted">{{ $t('inputs.rosterHint') }}</p>
+        <input type="file" accept=".csv,.txt,text/csv,text/plain" class="mt-3 text-sm" :aria-label="$t('inputs.rosterTitle')" @change="onRoster" />
+        <textarea v-model="op.roster" rows="12" class="mt-3 w-full rounded-xl border border-line bg-canvas p-3 font-mono text-xs text-ink" :aria-label="$t('inputs.rosterTitle')" placeholder="id,name,age,role_or_skills,certificate,transport,available" />
+      </section>
+
+      <section class="glass rounded-3xl p-5" aria-labelledby="h-rules">
+        <h2 id="h-rules" class="flex items-center gap-2 text-lg font-bold"><Icon name="shield" />{{ $t('inputs.rulesTitle') }}</h2>
+        <fieldset class="mt-3 rounded-2xl bg-surface-solid p-4 shadow-sm">
+          <legend class="flex items-center gap-1.5 px-1 text-sm font-bold text-accent-strong"><Icon name="code" :size="16" />{{ $t('inputs.hardTitle') }}</legend>
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <label class="col-span-2 text-xs font-semibold text-muted">{{ $t('inputs.date') }}<input v-model="op.settings.date" type="date" class="mt-1 w-full rounded-lg border border-line bg-canvas px-2 py-1.5 text-sm text-ink" /></label>
+            <label class="text-xs font-semibold text-muted">{{ $t('inputs.start') }}<input v-model="op.settings.start" type="time" class="mt-1 w-full rounded-lg border border-line bg-canvas px-2 py-1.5 text-sm text-ink" /></label>
+            <label class="text-xs font-semibold text-muted">{{ $t('inputs.end') }}<input v-model="op.settings.end" type="time" class="mt-1 w-full rounded-lg border border-line bg-canvas px-2 py-1.5 text-sm text-ink" /></label>
+            <label class="col-span-1 text-xs font-semibold text-muted">{{ $t('inputs.minAge') }}<input v-model.number="op.settings.min_age" type="number" min="0" max="99" class="mt-1 w-full rounded-lg border border-line bg-canvas px-2 py-1.5 text-sm text-ink" /></label>
+            <label class="col-span-1 text-xs font-semibold text-muted">{{ $t('inputs.maxCrew') }}<input v-model.number="op.settings.max_crew_size" type="number" min="1" max="50" class="mt-1 w-full rounded-lg border border-line bg-canvas px-2 py-1.5 text-sm text-ink" /></label>
+          </div>
+          <p class="mt-3 text-xs font-semibold text-muted">{{ $t('inputs.needs') }}</p>
+          <div class="mt-1 flex flex-wrap gap-3 text-sm">
+            <label v-for="r in ROLES" :key="r" class="flex items-center gap-2"><input type="checkbox" class="size-4 accent-[var(--accent-strong)]" :checked="op.settings.required_roles.includes(r)" @change="toggleRole(r, ($event.target as HTMLInputElement).checked)" />{{ r }}</label>
+          </div>
+          <div class="mt-3 space-y-1.5 text-sm">
+            <label class="flex items-start gap-2"><input v-model="op.settings.exact_age_required" type="checkbox" class="mt-0.5 size-4 accent-[var(--accent-strong)]" />{{ $t('inputs.exactAge') }}</label>
+            <label class="flex items-start gap-2"><input v-model="op.settings.structural_not_ready" type="checkbox" class="mt-0.5 size-4 accent-[var(--accent-strong)]" />{{ $t('inputs.structural') }}</label>
+            <label class="flex items-start gap-2"><input v-model="op.settings.electrical_needs_electrician" type="checkbox" class="mt-0.5 size-4 accent-[var(--accent-strong)]" />{{ $t('inputs.electrical') }}</label>
+            <label class="flex items-start gap-2"><input v-model="op.settings.bulky_needs_vehicle" type="checkbox" class="mt-0.5 size-4 accent-[var(--accent-strong)]" />{{ $t('inputs.bulky') }}</label>
+          </div>
+        </fieldset>
+        <label class="mt-4 block text-sm font-semibold">{{ $t('inputs.textRules') }}
+          <textarea v-model="op.rules" rows="7" class="mt-1 w-full rounded-xl border border-line bg-canvas p-3 text-sm font-normal text-ink" />
+        </label>
+      </section>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-4">
+      <button class="btn-primary px-7 text-base" @click="submit"><Icon name="spark" />{{ $t('inputs.assess', { n: op.houses.length }) }}</button>
+      <p class="text-sm font-semibold text-bad" role="status" aria-live="polite">{{ notice }}</p>
+    </div>
+  </div>
+</template>

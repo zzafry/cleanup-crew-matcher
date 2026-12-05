@@ -32,7 +32,17 @@ Sources:
 
 Upload link is posted in the WhatsApp group. Team name "Z++" has `+` characters: ask in WhatsApp whether `CA26_Z++_IIUM_Deck.pdf` is OK, else use `CA26_ZPlusPlus_IIUM_Deck.pdf`.
 
-The live CloudFront URL is **not** itself a deliverable, but the video must be recorded from it, and the AI must run on Amazon Bedrock. Theme: **AI for Malaysia**.
+**Update (organiser, `sources/references/NEW.md`): 5 items to prepare.**
+
+| # | Item | Details |
+|---|---|---|
+| 1 | App screenshot | A screenshot of the app UI |
+| 2 | **Live app link** | Public HTTPS link (our CloudFront URL). **Keep it running; do not delete the stack.** |
+| 3 | Pitch deck | as above |
+| 4 | Demo video | as above, recorded from the running app |
+| 5 | **Social media post** | **Public** post showing the live site **next to the PartyRock prototype**, with `#AWSCendekiAwan2026 #GenAIwithAWS #AmazonBedrock #Elitery` |
+
+Tips from the organiser: test the app link in a **private browser window** before submitting; set the post to **Public**; submit early (video uploads are slow). Top 10 nationwide go to the Hackathon & Grand Finale. The AI must run on Amazon Bedrock. Theme: **AI for Malaysia**.
 
 ---
 
@@ -100,7 +110,9 @@ Sandbox facts:
 - SSO: https://eliteacademy.awsapps.com/start (sign-in region ap-southeast-1; deploy region **ap-southeast-5**)
 - No credit card, no OIDC, no GitHub Actions. We deploy with `sam deploy` using the SSO sign-in.
 - **Never create IAM users or access keys. Never put sandbox credentials in GitHub secrets.**
-- Budget: **USD 20 credit, 30-day lease** (hitting it = Frozen). Allowed: Lambda, S3, Bedrock (Claude Haiku 4.5, Nova 2 Lite), API Gateway, CloudFormation. **Restricted: DynamoDB, SQS, SNS**, expensive instances, IAM users/keys. Blocked models: Opus, Haiku 5.5, Sonnet 5/5.5, OpenAI, Grok.
+- Budget: **USD 20 credit, 30-day lease** (hitting it = Frozen; alerts at USD 10 and USD 14).
+- **Update (NEW.md): almost every service is now open**: Lambda, API Gateway, Step Functions, EventBridge, SQS, DynamoDB, RDS (small/serverless), Cognito, S3, CloudFront, Amplify, ECS, Bedrock Agents/Knowledge Bases. Still blocked: Opus-class/GPT Sol/Astra models, very large EC2/RDS/SageMaker, reserved capacity. Allowed regions: ap-southeast-5, ap-southeast-1, ap-southeast-3, us-east-1, us-west-2. WhatsApp helpdesk: login and database are **not required**; Amplify in Singapore is allowed; third-party API keys are allowed.
+- **More models (NEW.md):** (1) *CendekiAwan AI gateway*: Claude Haiku 5.5, Sonnet 5.5, Sonnet 5, GPT-6/5.6 Luna & Terra, Grok 4.7/4.6. Paid by the program (USD 1/day, USD 5/month per team, not the lease budget), called from the backend with the Lambda's own AWS role, no API key; answers **429** when the team or shared daily limit is hit, so keep Claude Haiku 4.5 as fallback. (2) *Open-weight models in us-west-2* (gpt-oss, Qwen3, Gemma 3, Mistral, DeepSeek, GLM, Kimi, MiniMax, Nemotron): use the lease budget. Gateway endpoint details: see the tutorial ("ready prompt").
 - The tutorial's services table marks S3, CloudFront, API Gateway, Lambda, Bedrock, IAM, SAM and **Kiro** as "Required" (DynamoDB "chatbot apps only", WAF/Route 53 optional). No page mentions Next.js or other frameworks, and no page states the judging rules (those are only in the webinar slides).
 - Lease states: Pending (wait for approval) → Active → Frozen (limit hit: access blocked, resources stay) → Expired (**account wiped**)
 - Console session lasts 1 h. Credentials expire (`ExpiredTokenException` means log in again).
@@ -267,7 +279,9 @@ Use the Stage 1 demo data (Kg Contoh Baru, photos H1–H4, `volunteer_roster_B.c
 - [ ] No API key, AWS account ID, credentials or real personal data on screen (blur the roster's phone numbers; don't show DevTools/Network with the `x-api-key`)
 - [ ] Open both files on another device; play the video to the end
 - [ ] Upload via the WhatsApp link with team name, university, category, Team Lead
-- [ ] Optional: put the CloudFront URL in the deck/video description
+- [ ] Submit the **live app link** (CloudFront URL) and an **app screenshot**; keep the stack running after submitting
+- [ ] **Public social media post**: live site next to the PartyRock prototype + `#AWSCendekiAwan2026 #GenAIwithAWS #AmazonBedrock #Elitery`
+- [ ] Open the live link in a private/incognito window on another device before submitting
 
 ---
 

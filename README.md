@@ -87,6 +87,15 @@ scripts/deploy.sh                                             # build, deploy, u
 **Team workflow:** edit → push → team lead pulls and runs `scripts/deploy.sh`. Preview the design by opening `frontend/index.html` locally (AI buttons only work on the live site).
 **Tests:** `python3 -m unittest discover backend/tests` (needs boto3; Bedrock is faked). Full steps: [`GUIDE.md`](GUIDE.md).
 
+### v2 (in progress, branch `feature/v2`)
+
+Vue 3 app in [`web/`](web/), plan and module switches in [`docs/v2/PLAN.md`](docs/v2/PLAN.md). `scripts/deploy.sh` deploys v1 to the site root and v2 to `/v2/index.html` (preview).
+
+```bash
+cd web && npm install && npm run dev                  # local preview at http://localhost:5173, real AI via a proxy
+python3 backend/eval/run_eval.py --runs 3             # accuracy test (T1-T3) against the live API, a few US cents
+```
+
 Earlier Stage 2 research (Amplify/Cognito/DynamoDB idea, superseded: the sandbox restricts DynamoDB): [`docs/stage2/stage2-research-notes.md`](docs/stage2/stage2-research-notes.md).
 
 ## Data and privacy

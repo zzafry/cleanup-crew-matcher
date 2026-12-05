@@ -234,11 +234,23 @@ def reply(status, payload):
     }
 
 
+V2_TASKS = ("assess_house", "plan_start", "job_status")  # docs/v2/PLAN.md M2/M3, see v2.py
+
+
+def worker(event, context):
+    """Background crew-plan job (separate Lambda, same code)."""
+    import v2
+    return v2.worker(event, context)
+
+
 def handler(event, context):
     try:
         body = json.loads(event.get("body") or "{}")
         if not isinstance(body, dict):
             raise BadRequest("Body must be a JSON object.")
+        if body.get("task") in V2_TASKS:
+            import v2  # imported lazily: v2 builds on this module
+            return reply(200, {"data": v2.run(body)})
         req = build_request(body)
         resp = bedrock.converse(**req)
     except (BadRequest, json.JSONDecodeError) as e:

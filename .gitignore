@@ -10,3 +10,6 @@ samconfig.toml
 sources/
 .archify/
 __pycache__/
+
+# local error screenshots (may show private URLs)
+screenshots/errors/
