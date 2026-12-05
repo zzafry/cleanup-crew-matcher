@@ -41,4 +41,6 @@ Deadline: **Tue 8 Dec 2026, 12:00 noon MYT**. Details for every step are in `GUI
 - [ ] [YOU] Build deck → `CA26_<Team>_IIUM_Deck.pdf` (16:9, ≤ 50 MB)
 - [ ] [CLAUDE] Video script ≤ 5 min (problem → live app → impact number)
 - [ ] [YOU] Record on the live CloudFront URL → `CA26_<Team>_IIUM_Demo.mp4` (≤ 200 MB, 720p/1080p, voice/captions, no keys/PII on screen)
-- [ ] [YOU] Check both files on another device; upload via WhatsApp link before **Tue 8 Dec 12:00**
+- [ ] [YOU] App screenshot (clean, no key/DevTools) + live app link; keep the stack running after submitting
+- [ ] [CLAUDE] Side-by-side image (PartyRock prototype | live Bedrock app) + post caption with the 4 hashtags; [YOU] post it **Public**
+- [ ] [YOU] Open the live link in a private window; check both files on another device; upload before **Tue 8 Dec 12:00**

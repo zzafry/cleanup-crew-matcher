@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+/* "Warm glass" design tokens (docs/v2/PLAN.md M0). Light is the main look; dark follows the device. */
+:root {
+  --canvas: #ECEEF1;
+  --canvas-warm: #F4F1EE;
+  --dot: #D9D2CB;
+  --surface: rgb(255 255 255 / 0.62);
+  --surface-solid: #FFFFFF;
+  --surface-border: rgb(255 255 255 / 0.75);
+  --line: #E2DDD7;
+  --ink: #1E1E1E;
+  --muted: #6B5F55; /* warm grey, 5.6:1 on canvas */
+  --accent: #FE4F02; /* safety orange: fills, glows, large text */
+  --accent-strong: #C23B00; /* buttons + small orange text (AA on white) */
+  --on-accent: #FFFFFF;
+  --accent-soft: #FFE4D4;
+  --ok: #15803D; --ok-soft: #DCFCE7;
+  --warn: #A16207; --warn-soft: #FEF3C7;
+  --bad: #B91C1C; --bad-soft: #FEE2E2;
+  --glow: radial-gradient(circle at 72% 0%, #FFE2D1 0%, #FFF3EB00 55%);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #121110;
+    --canvas-warm: #1A1715;
+    --dot: #2E2925;
+    --surface: rgb(255 255 255 / 0.06);
+    --surface-solid: #1C1917;
+    --surface-border: rgb(255 255 255 / 0.10);
+    --line: #2E2925;
+    --ink: #F3EEE9;
+    --muted: #B3A79C;
+    --accent: #FF7A3D;
+    --accent-strong: #FF8A52;
+    --on-accent: #1E0B02; /* dark text on the lighter dark-mode orange */
+    --accent-soft: #3A1E10;
+    --ok: #86EFAC; --ok-soft: #0F2E1D;
+    --warn: #FCD34D; --warn-soft: #33240A;
+    --bad: #FCA5A5; --bad-soft: #3A1414;
+    --glow: radial-gradient(circle at 72% 0%, #FE4F0233 0%, #FE4F0200 55%);
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-solid: var(--surface-solid);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-ok: var(--ok); --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn); --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad); --color-bad-soft: var(--bad-soft);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background-color: var(--canvas);
+  /* faint dotted grid + warm glow */
+  background-image: var(--glow), radial-gradient(circle, var(--dot) 1px, transparent 1.5px);
+  background-size: 100% 100%, 22px 22px;
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+@utility glass {
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: 0 1px 2px rgb(30 30 30 / 0.04), 0 12px 32px rgb(30 30 30 / 0.06);
+}
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 font-semibold transition-colors;
+}
+@utility btn-primary { @apply btn bg-accent-strong text-on-accent hover:bg-accent; }
+@utility btn-ghost { @apply btn glass text-ink hover:border-accent; }
+
+:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Markdown from the AI (chat) */
+.md p { margin: 0 0 0.5rem; } .md p:last-child { margin: 0; }
+.md ul, .md ol { margin: 0 0 0.5rem; padding-left: 1.25rem; } .md ul { list-style: disc; } .md ol { list-style: decimal; }
+.md strong { font-weight: 700; }

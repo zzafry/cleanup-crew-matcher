@@ -1,0 +1,84 @@
+"""v2 pipeline tests with faked AI calls (no AWS)."""
+import json
+import os
+import sys
+import unittest
+import urllib.error
+from unittest import mock
+
+os.environ.update(MODEL_ID="test-model", ALLOWED_ORIGIN="https://example.cloudfront.net", AWS_DEFAULT_REGION="ap-southeast-5")
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "lambda"))
+import app  # noqa: E402
+import v2  # noqa: E402
+
+SETTINGS = {"date": "2026-11-15", "min_age": 18, "max_crew_size": 5, "required_roles": ["team leader", "first aider"],
+            "structural_not_ready": True}
+ROSTER = {"volunteers": [
+    {"id": "W01", "name": "Syafiq", "age": 27, "age_exact": True, "roles": ["team leader"], "certificates": [], "available_for_session": "yes", "vehicle": "car"},
+    {"id": "W02", "name": "Grace", "age": 24, "age_exact": True, "roles": ["first aider"], "available_for_session": "yes",
+     "certificates": [{"role": "first aider", "expires_on": "2027-01-01", "precision": "year", "expired_stated": False}]},
+    {"id": "W06", "name": "Ahmad", "age": 17, "age_exact": True, "roles": [], "certificates": [], "available_for_session": "yes"},
+]}
+HOUSES = [{"house_id": "B1", "priority": "High", "hazards": [], "bulky_waste": False},
+          {"house_id": "B2", "priority": "High", "hazards": [{"category": "structural"}], "bulky_waste": False}]
+AI_PLAN = {"crews": [
+    {"crew": "A", "house_id": "B1", "status": "ready", "missing": "", "members": [{"id": "W01", "role": "team leader"}, {"id": "W02", "role": "first aider"}, {"id": "W06", "role": "cleaner"}]},
+    {"crew": "B", "house_id": "B2", "status": "ready", "missing": "", "members": [{"id": "W01", "role": "team leader"}]}], "gaps": []}
+JOB = {"houses": HOUSES, "roster": "csv", "rules": "rules", "settings": SETTINGS, "language": "English"}
+
+
+class BuildPlan(unittest.TestCase):
+    def run_plan(self, gateway_effect):
+        forms = {"roster": ROSTER, "crew_plan": json.loads(json.dumps(AI_PLAN))}
+        with mock.patch.object(v2, "bedrock_form", side_effect=lambda s, c, name, *a, **k: json.loads(json.dumps(forms[name]))), \
+             mock.patch.object(v2, "gateway_json", side_effect=gateway_effect), \
+             mock.patch.object(v2, "PLAN_MODEL", "sonnet-5.5"), mock.patch.object(v2, "GATEWAY_URL", "https://gw"):
+            stages = []
+            return v2.build_plan(json.loads(json.dumps(JOB)), stages.append), stages
+
+    def test_code_checks_override_the_ai(self):
+        out, stages = self.run_plan(lambda *a: json.loads(json.dumps(AI_PLAN)))
+        self.assertEqual(stages, ["roster", "plan", "checks"])
+        self.assertEqual(out["model"], "Claude Sonnet 5.5")
+        b1, b2 = out["crews"]
+        self.assertEqual(b1["status"], "not_ready")  # W06 is 17
+        self.assertIn("W06", b1["missing"])
+        self.assertEqual(b2["status"], "not_ready")  # structural hazard, W01 twice, no first aider
+        self.assertFalse(next(v for v in out["volunteer_checks"] if v["id"] == "W06")["can_be_assigned"])
+
+    def test_gateway_429_falls_back_to_haiku(self):
+        out, _ = self.run_plan(urllib.error.HTTPError("https://gw", 429, "Too Many Requests", {}, None))
+        self.assertEqual((out["model"], out["fallback_reason"]), ("Claude Haiku 4.5", "gateway daily limit reached"))
+
+    def test_unparseable_gateway_answer_falls_back(self):
+        out, _ = self.run_plan(ValueError("no JSON"))
+        self.assertEqual(out["model"], "Claude Haiku 4.5")
+
+
+class Requests(unittest.TestCase):
+    def call(self, body):
+        res = app.handler({"body": json.dumps(body)}, None)
+        return res["statusCode"], json.loads(res["body"])
+
+    def test_bad_v2_requests_are_400(self):
+        for body in [{"task": "assess_house", "images": []},
+                     {"task": "assess_house", "house_id": "B1"},  # no photo
+                     {"task": "plan_start", "houses": []},
+                     {"task": "plan_start", "houses": [{}] * 11},
+                     {"task": "plan_start", "houses": [{}], "settings": {"date": "15/11/2026"}},
+                     {"task": "job_status", "job_id": "../../etc"}]:
+            with self.subTest(body=str(body)[:50]):
+                self.assertEqual(self.call(body)[0], 400)
+
+    def test_gateway_json_tolerates_text_around_the_json(self):
+        reply = {"output": {"message": {"content": [{"text": 'Here you go:\n```json\n{"crews": [], "gaps": []}\n```'}]}}, "stopReason": "end_turn"}
+        fake = mock.MagicMock()
+        fake.__enter__.return_value.read.return_value = json.dumps(reply).encode()
+        with mock.patch.object(v2.urllib.request, "urlopen", return_value=fake), mock.patch.object(v2, "GATEWAY_URL", "https://gw.example/prod/v1/converse"), \
+             mock.patch.object(v2.boto3, "Session") as sess:
+            sess.return_value.get_credentials.return_value.get_frozen_credentials.return_value = mock.MagicMock(access_key="a", secret_key="b", token=None)
+            self.assertEqual(v2.gateway_json("sonnet-5.5", "sys", "text", v2.PLAN, 100), {"crews": [], "gaps": []})
+
+
+if __name__ == "__main__":
+    unittest.main()

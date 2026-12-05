@@ -1,0 +1,93 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useOperation } from '../../stores/operation'
+import Chip from '../Chip.vue'
+import Icon from '../Icon.vue'
+import StatTile from '../StatTile.vue'
+import CrewCard from './CrewCard.vue'
+
+defineEmits<{ next: []; retry: [] }>()
+const op = useOperation()
+const STAGES = ['roster', 'plan', 'checks'] as const
+const stageIndex = computed(() => STAGES.indexOf(op.job.stage as (typeof STAGES)[number]))
+const checks = computed(() => op.plan?.volunteer_checks ?? [])
+const blocked = computed(() => new Set(checks.value.filter((v) => !v.can_be_assigned).map((v) => v.id)))
+const tiles = computed(() => {
+  const crews = op.plan?.crews ?? []
+  return [
+    { v: op.houses.length, l: 'houses' }, { v: crews.filter((c) => c.status === 'ready').length, l: 'ready', tone: 'ok' as const },
+    { v: crews.filter((c) => c.status !== 'ready').length, l: 'notReady', tone: 'bad' as const },
+    { v: checks.value.filter((v) => !v.can_be_assigned && !v.needs_question).length, l: 'held', tone: 'warn' as const },
+    { v: checks.value.filter((v) => v.needs_question).length, l: 'ask', tone: 'accent' as const },
+    { v: op.assessedList.reduce((n, a) => n + a.hazards.length, 0), l: 'hazards', tone: 'bad' as const },
+  ]
+})
+</script>
+
+<template>
+  <div class="space-y-5">
+    <section v-if="op.job.status === 'running'" class="glass rounded-3xl p-6" aria-busy="true">
+      <ol class="space-y-3">
+        <li v-for="(s, i) in STAGES" :key="s" class="flex items-center gap-3">
+          <span class="grid size-8 place-items-center rounded-full text-sm font-bold"
+                :class="i < stageIndex ? 'bg-ok text-canvas' : i === stageIndex ? 'animate-pulse bg-accent text-white' : 'bg-line text-muted'">
+            <Icon v-if="i < stageIndex" name="check" :size="16" /><template v-else>{{ i + 1 }}</template>
+          </span>
+          <span :class="i <= stageIndex ? 'font-semibold' : 'text-muted'">{{ $t(`plan.stages.${s}`) }}</span>
+        </li>
+      </ol>
+      <p class="mt-4 text-sm text-muted" role="status" aria-live="polite">{{ $t(`plan.stages.${op.job.stage}`) }} · {{ $t('plan.stageHint') }}</p>
+    </section>
+
+    <section v-else-if="op.job.status === 'error'" class="glass rounded-3xl p-6">
+      <p class="font-semibold text-bad">{{ op.job.error }}</p>
+      <button class="btn-ghost mt-3" @click="$emit('retry')"><Icon name="refresh" />{{ $t('retry') }}</button>
+    </section>
+
+    <template v-else-if="op.plan">
+      <div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        <StatTile v-for="t in tiles" :key="t.l" :value="t.v" :label="$t(`plan.tiles.${t.l}`)" :tone="t.tone" />
+      </div>
+      <p class="flex flex-wrap items-center gap-2 text-sm text-muted">
+        <Icon name="shield" :size="16" />{{ $t('plan.by', { model: op.plan.model }) }} <span>{{ $t('plan.took', { s: op.plan.seconds }) }}</span>
+        <Chip v-if="op.plan.fallback_reason" tone="warn">{{ $t('plan.fallback', { reason: op.plan.fallback_reason }) }}</Chip>
+      </p>
+      <div v-if="op.plan.possible_duplicates.length" class="rounded-2xl bg-warn-soft p-4 text-sm font-semibold text-warn">
+        <Icon name="alert" :size="16" class="mr-1 inline" />{{ $t('plan.duplicates', { list: op.plan.possible_duplicates.map((d) => d.join(' / ')).join(', ') }) }}
+      </div>
+
+      <div class="grid gap-5 md:grid-cols-2">
+        <CrewCard v-for="c in op.plan.crews" :key="op.crewKey(c)" :crew="c" :blocked="blocked"
+                  :approved="op.approved.includes(op.crewKey(c))" @approve="op.toggleApprove(op.crewKey(c), $event)" />
+      </div>
+
+      <section v-if="op.plan.gaps.length" class="glass rounded-3xl p-5">
+        <h3 class="font-bold">{{ $t('plan.gaps') }}</h3>
+        <ul class="mt-2 list-disc space-y-1 pl-5 text-sm"><li v-for="(g, i) in op.plan.gaps" :key="i"><b>{{ g.house_id }}:</b> {{ g.what_is_needed }}</li></ul>
+      </section>
+
+      <details class="glass rounded-3xl p-5" open>
+        <summary class="cursor-pointer font-bold">{{ $t('plan.volunteers', { n: checks.length }) }}</summary>
+        <div class="mt-3 overflow-x-auto">
+          <table class="w-full min-w-[640px] text-left text-sm">
+            <thead class="text-xs uppercase tracking-wide text-muted">
+              <tr><th class="py-2 pr-3">{{ $t('plan.colId') }}</th><th class="pr-3">{{ $t('plan.colName') }}</th><th class="pr-3">{{ $t('plan.colStatus') }}</th><th class="pr-3">{{ $t('plan.colRoles') }}</th><th>{{ $t('plan.colWhy') }}</th></tr>
+            </thead>
+            <tbody>
+              <tr v-for="v in checks" :key="v.id" class="border-t border-line align-top">
+                <td class="py-2 pr-3 font-bold">{{ v.id }}</td><td class="pr-3">{{ v.name }}</td>
+                <td class="pr-3"><Chip :tone="v.can_be_assigned ? 'ok' : v.needs_question ? 'accent' : 'bad'">{{ v.can_be_assigned ? $t('plan.ok') : v.needs_question ? $t('plan.askQ') : $t('plan.blocked') }}</Chip></td>
+                <td class="pr-3">{{ v.counts_as.join(', ') || '–' }}</td>
+                <td class="py-2 text-muted">{{ v.reasons.join('; ') }}<span v-if="v.needs_question" class="block font-semibold text-ink">“{{ v.needs_question }}”</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <div class="flex justify-end">
+        <button class="btn-primary" :disabled="!op.approvedCrews.length" @click="$emit('next')"><Icon name="send" />{{ $t('plan.toBrief', { n: op.approvedCrews.length }) }}</button>
+      </div>
+    </template>
+  </div>
+</template>
