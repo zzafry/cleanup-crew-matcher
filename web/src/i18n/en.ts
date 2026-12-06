@@ -75,5 +75,31 @@ export default {
     lead: 'Briefings are written only for crews you approved in step 3.', none: 'Approve at least one ready crew in step 3 first.',
     write: 'Write briefings for {n} crew(s)', wa: 'Send via WhatsApp', waHint: 'WhatsApp asks which group or contact to send to.',
   },
+  account: {
+    signOut: 'Sign out', createTitle: 'Create your organisation', createLead: 'Your NGO, district office or volunteer group. You become its admin and can invite coordinators.',
+    orgName: 'Organisation name', create: 'Create organisation', joinTitle: 'Invited by your organisation?', joinLead: 'Enter the invite code your admin gave you. It only works for the email address they invited.', code: 'Invite code', join: 'Join organisation',
+    consent: 'We will enter only volunteer details and house photos that people agreed to share, and delete them when they are no longer needed. Data is stored in AWS Asia Pacific (Malaysia); house photos are deleted automatically after 30 days.',
+    eyebrow: 'For coordinators', signInTitle: 'Keep every operation in one place.',
+    signInLead: 'Sign in to save rosters, rules and operations for your organisation. Creating an account takes seconds, with no email code.',
+    perks: ['Your team shares saved rosters and rule sets, with admin and coordinator roles.', 'Every crew approval is recorded in an audit log.', 'Data stays in AWS Malaysia; house photos are deleted after 30 days.'],
+    noAccount: 'Just looking? Try the demo without an account',
+  },
+  dash: {
+    title: 'Operations', newOp: 'New operation', empty: 'No operations yet. Start one, or try the demo first.', updated: 'Updated {when} by {who}', open: 'Open', delete: 'Delete',
+    confirmDelete: 'Delete “{name}”? This cannot be undone.',
+    status: { draft: 'Draft', assessed: 'Assessed', planned: 'Crew plan ready', approved: 'Crews approved', briefed: 'Briefings written' },
+  },
+  saved: {
+    rosters: 'Saved rosters', rules: 'Saved rule sets', new: 'New', name: 'Name', save: 'Save', saved: 'Saved', delete: 'Delete', empty: 'Nothing saved yet.',
+    load: 'Load saved…', saveAs: 'Save for reuse', namePrompt: 'Name for this {kind}:', rosterKind: 'roster', rulesKind: 'rule set',
+  },
+  op: { name: 'Operation name', save: 'Save', saving: 'Saving…', savedAt: 'Saved {time}', demoNote: 'Demo mode: nothing is saved.', signInToSave: 'Sign in to save', back: 'All operations' },
+  settings: {
+    title: 'Organisation settings', members: 'Members', invite: 'Invite a coordinator', inviteHint: 'You get a code to send them. They sign up with this email address and enter the code to join.', codeFor: 'Invite code for {email}:', codeExpires: 'Valid for 14 days. Send it by WhatsApp or in person.', email: 'Email',
+    send: 'Invite', role: { admin: 'Admin', coordinator: 'Coordinator' }, remove: 'Remove', pending: 'Invited, not joined yet', you: 'you',
+    audit: 'Audit log', auditLead: 'Who did what, including every crew approval.', when: 'When', who: 'Who', what: 'What',
+    deleteTitle: 'Delete all organisation data', deleteLead: 'Removes every roster, rule set, operation, photo, member and log entry for this organisation. This cannot be undone.',
+    deleteType: 'Type DELETE to confirm', deleteBtn: 'Delete everything', adminOnly: 'Only an admin can change these settings.',
+  },
   chat: { title: 'Coordinator assistant', hint: 'Ask “what if” questions, e.g. “W02 Grace can’t come. What changes?”', placeholder: 'Ask a what-if question…', send: 'Ask', thinking: 'Thinking…', needPlan: 'Build the crew plan first.' },
 }

@@ -100,11 +100,15 @@ Resources:
       StageName: Prod
       Cors:
         AllowMethods: "'POST,OPTIONS'"
-        AllowHeaders: "'Content-Type,x-api-key'"
+        AllowHeaders: "'Content-Type,x-api-key,Authorization'"
         AllowOrigin: !Sub "'https://${Distribution.DomainName}'"
       Auth:
         ApiKeyRequired: true
         AddApiKeyRequiredToCorsPreflight: false
+        AddDefaultAuthorizerToCorsPreflight: false
+        Authorizers:
+          CognitoAuth: # M4: signed-in organisation routes
+            UserPoolArn: !GetAtt UserPool.Arn
       GatewayResponses:
         # Let the browser read API Gateway's own errors (403 bad key, 429 quota, 504 timeout); they hold no data.
         DEFAULT_4XX:
@@ -124,6 +128,7 @@ Resources:
       Environment:
         Variables:
           WORKER_FUNCTION: !Ref WorkerFunction
+          PHOTO_BUCKET: !Ref PhotoBucket
       Policies:
         - Statement:
             - Effect: Allow
@@ -133,8 +138,14 @@ Resources:
                 - !Sub "arn:aws:bedrock:${AWS::Region}::foundation-model/anthropic.claude-haiku-4-5-20251001-v1:0"
                 - "arn:aws:bedrock:::foundation-model/anthropic.claude-haiku-4-5-20251001-v1:0"
             - Effect: Allow
-              Action: [dynamodb:PutItem, dynamodb:GetItem]
+              Action: [dynamodb:PutItem, dynamodb:GetItem, dynamodb:DeleteItem, dynamodb:Query, dynamodb:BatchWriteItem]
               Resource: !GetAtt AppTable.Arn
+            - Effect: Allow # M4 photos: presigned upload/read, delete-my-data
+              Action: [s3:PutObject, s3:GetObject, s3:DeleteObject]
+              Resource: !Sub "${PhotoBucket.Arn}/org/*"
+            - Effect: Allow
+              Action: s3:ListBucket
+              Resource: !GetAtt PhotoBucket.Arn
             - Effect: Allow
               Action: lambda:InvokeFunction
               Resource: !GetAtt WorkerFunction.Arn
@@ -145,6 +156,15 @@ Resources:
             RestApiId: !Ref CrewApi
             Path: /invoke
             Method: post
+        Org: # M4: signed-in organisation data; identity comes from the Cognito token, no API key
+          Type: Api
+          Properties:
+            RestApiId: !Ref CrewApi
+            Path: /org
+            Method: post
+            Auth:
+              Authorizer: CognitoAuth
+              ApiKeyRequired: false
 
   # Background crew-plan jobs (docs/v2/PLAN.md M2): same code, longer timeout, started async by CrewFunction.
   WorkerFunction:
@@ -169,11 +189,82 @@ Resources:
       EventInvokeConfig:
         MaximumRetryAttempts: 0 # a failed job is reported to the page, not silently re-run
 
+  # Sign-up without an emailed code (Cognito's built-in sender is slow and capped at ~50 emails a day).
+  PreSignUpFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: presignup.handler
+      Timeout: 5
+      Events:
+        PreSignUp:
+          Type: Cognito
+          Properties:
+            UserPool: !Ref UserPool
+            Trigger: PreSignUp
+
+  PreSignUpFunctionLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${PreSignUpFunction}"
+      RetentionInDays: 14
+
   WorkerFunctionLogs:
     Type: AWS::Logs::LogGroup
     Properties:
       LogGroupName: !Sub "/aws/lambda/${WorkerFunction}"
       RetentionInDays: 14
+
+  # ---------- M4: organisation accounts ----------
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Sub "${AWS::StackName}-users"
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: false # open sign-up; an organisation is created after sign-in
+      Policies:
+        PasswordPolicy: { MinimumLength: 10, RequireLowercase: true, RequireUppercase: false, RequireNumbers: true, RequireSymbols: false }
+      AccountRecoverySetting:
+        RecoveryMechanisms: [{ Name: verified_email, Priority: 1 }]
+      UserAttributeUpdateSettings:
+        AttributesRequireVerificationBeforeUpdate: [email]
+
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref UserPool
+      GenerateSecret: false # browser app
+      ExplicitAuthFlows: [ALLOW_USER_SRP_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
+      PreventUserExistenceErrors: ENABLED
+      AccessTokenValidity: 1
+      IdTokenValidity: 1
+      RefreshTokenValidity: 30
+      TokenValidityUnits: { AccessToken: hours, IdToken: hours, RefreshToken: days }
+
+  # Private house photos for saved operations. Uploaded and read only through short-lived presigned URLs.
+  PhotoBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      LifecycleConfiguration:
+        Rules:
+          - Id: delete-photos-after-30-days # PDPA: keep residents' photos only as long as the operation needs them
+            Status: Enabled
+            ExpirationInDays: 30
+      CorsConfiguration:
+        CorsRules:
+          - AllowedOrigins: [!Sub "https://${Distribution.DomainName}", "http://localhost:5173"]
+            AllowedMethods: [PUT, GET]
+            AllowedHeaders: ["Content-Type"]
+            MaxAge: 3000
 
   # One table for jobs now and organisation data later (M4). Items with `expires` are deleted automatically.
   AppTable:
@@ -238,3 +329,9 @@ Outputs:
     Value: !Ref Distribution
   FunctionName:
     Value: !Ref CrewFunction
+  UserPoolId:
+    Value: !Ref UserPool
+  UserPoolClientId:
+    Value: !Ref UserPoolClient
+  OrgUrl:
+    Value: !Sub "https://${CrewApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/org"

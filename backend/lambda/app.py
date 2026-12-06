@@ -6,6 +6,7 @@ tool (Converse toolConfig), so the page gets JSON it can render as cards, badges
 """
 import base64
 import binascii
+import decimal
 import json
 import os
 
@@ -226,11 +227,18 @@ def guard_crew_plan(plan):
     return plan
 
 
+def _number(value):
+    """DynamoDB returns numbers as Decimal, which json cannot encode."""
+    if isinstance(value, decimal.Decimal):
+        return int(value) if value == value.to_integral_value() else float(value)
+    raise TypeError(f"{type(value).__name__} is not JSON serializable")
+
+
 def reply(status, payload):
     return {
         "statusCode": status,
         "headers": {"Content-Type": "application/json", "Access-Control-Allow-Origin": ALLOWED_ORIGIN},
-        "body": json.dumps(payload),
+        "body": json.dumps(payload, default=_number),
     }
 
 
@@ -248,6 +256,9 @@ def handler(event, context):
         body = json.loads(event.get("body") or "{}")
         if not isinstance(body, dict):
             raise BadRequest("Body must be a JSON object.")
+        if event.get("resource") == "/org":  # signed-in organisation data (M4), see org.py
+            import org
+            return reply(*org.run(event, body))
         if body.get("task") in V2_TASKS:
             import v2  # imported lazily: v2 builds on this module
             return reply(200, {"data": v2.run(body)})

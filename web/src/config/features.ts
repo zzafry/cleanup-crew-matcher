@@ -4,7 +4,7 @@ export const features = {
   demo: true, // M1
   hardRules: true, // M3a (code-checked rules form in the wizard)
   sonnetPlan: false, // M3c (backend also needs FEATURES=sonnetPlan)
-  accounts: false, // M4
+  accounts: true, // M4
   rosterImport: false, // M5
   signupLink: false, // M5
   sop: false, // M6

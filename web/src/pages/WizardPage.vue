@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import Icon from '../components/Icon.vue'
@@ -12,6 +12,7 @@ import StepPlan from '../components/wizard/StepPlan.vue'
 import { useOperation } from '../stores/operation'
 
 // M2 wizard. The step lives in the URL (?step=3) so the browser's Back button works.
+// Under /app (M4) the operation is saved to the organisation; under /demo nothing is saved.
 const op = useOperation()
 const { tm, rt } = useI18n()
 const stepNames = computed(() => (tm('steps') as Parameters<typeof rt>[0][]).map((s) => rt(s)))
@@ -20,6 +21,23 @@ const router = useRouter()
 const step = computed(() => Math.min(5, Math.max(1, Number(route.query.step) || 1)))
 const reachable = (n: number) => n === 1 || (n === 2 && Object.keys(op.assessments).length > 0) || (n === 3 && (op.job.status !== 'idle' || !!op.plan)) || (n >= 4 && !!op.plan)
 const go = (n: number) => { if (reachable(n)) router.push({ query: { step: n } }); window.scrollTo({ top: 0 }) }
+
+const appMode = computed(() => route.path.startsWith('/app'))
+const loadError = ref('')
+onMounted(async () => {
+  if (!appMode.value) { if (op.opId) op.startNew(); return }
+  try {
+    if (route.params.id) { if (op.opId !== route.params.id) await op.open(String(route.params.id)) }
+    else op.startNew()
+  } catch (e) { loadError.value = (e as Error).message }
+})
+// Save automatically after each milestone: assessed, planned, approvals changed, briefings written.
+watch(() => [op.status, op.approved.join(), op.briefings.length], () => {
+  if (appMode.value && op.houses.length) op.save().then(() => {
+    if (!route.params.id && op.opId) router.replace({ path: `/app/operations/${op.opId}`, query: route.query })
+  })
+})
+const savedAt = computed(() => (op.saving.at ? new Date(op.saving.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''))
 
 async function assess() {
   router.push({ query: { step: 2 } })
@@ -32,8 +50,18 @@ async function plan() {
 </script>
 
 <template>
-  <SiteHeader />
-  <main class="mx-auto max-w-6xl px-4 pb-20">
+  <SiteHeader v-if="!appMode" />
+  <main class="mx-auto max-w-6xl pb-20" :class="appMode ? '' : 'px-4'">
+    <div v-if="appMode" class="glass mb-4 flex flex-wrap items-center gap-3 rounded-3xl p-3">
+      <RouterLink to="/app" class="btn-ghost min-h-9 px-3 text-sm"><Icon name="left" :size="16" />{{ $t('op.back') }}</RouterLink>
+      <input v-model="op.opName" :placeholder="$t('op.name')" :aria-label="$t('op.name')" maxlength="120"
+             class="min-h-10 min-w-48 flex-1 rounded-xl border border-line bg-canvas px-3 font-semibold text-ink" />
+      <span class="text-sm" :class="op.saving.status === 'error' ? 'font-semibold text-bad' : 'text-muted'" role="status">
+        {{ op.saving.status === 'running' ? $t('op.saving') : op.saving.status === 'error' ? op.saving.error : savedAt ? $t('op.savedAt', { time: savedAt }) : '' }}
+      </span>
+      <button class="btn-primary min-h-10" :disabled="!op.houses.length || op.saving.status === 'running'" @click="op.save()">{{ $t('op.save') }}</button>
+    </div>
+    <p v-if="loadError" class="glass mb-4 rounded-2xl p-4 font-semibold text-bad" role="alert">{{ loadError }}</p>
     <nav class="sticky top-2 z-10 mb-6" aria-label="Steps">
       <ol class="flex gap-1 overflow-x-auto rounded-full border border-line bg-surface-solid p-1.5 shadow-md">
         <li v-for="(s, i) in stepNames" :key="i" class="flex-1">
@@ -46,7 +74,7 @@ async function plan() {
       </ol>
     </nav>
 
-    <StepInputs v-if="step === 1" @assess="assess" />
+    <StepInputs v-if="step === 1" :app-mode="appMode" @assess="assess" />
     <StepAssess v-else-if="step === 2" @plan="plan" />
     <StepPlan v-else-if="step === 3" @next="go(4)" @retry="plan" />
     <StepBrief v-else-if="step === 4" />
