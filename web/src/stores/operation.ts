@@ -101,27 +101,45 @@ export const useOperation = defineStore('operation', () => {
     }))
   }
 
+  async function planJob(extra: Record<string, unknown> = {}): Promise<Plan> {
+    const { job_id } = await api<{ job_id: string }>('plan_start', { houses: assessedList.value, roster: roster.value, rules: rules.value, settings: { ...settings }, ...extra }, lang.value)
+    for (let i = 0; i < 120; i++) { // up to ~6 minutes
+      await sleep(3000)
+      const st = await api<{ status: string; stage: string; result?: Plan; error?: string }>('job_status', { job_id }, lang.value)
+      job.stage = st.stage
+      if (st.status === 'done' && st.result) return st.result
+      if (st.status === 'failed') throw new Error(st.error || 'The crew plan could not be built.')
+    }
+    throw new Error('The crew plan is taking too long. Please try again.')
+  }
+
   async function buildPlan() {
     Object.assign(job, { status: 'running', stage: 'queued', error: '' })
     plan.value = null
     approved.value = []
     briefings.value = []
     try {
-      const { job_id } = await api<{ job_id: string }>('plan_start', { houses: assessedList.value, roster: roster.value, rules: rules.value, settings: { ...settings } }, lang.value)
-      for (let i = 0; i < 120; i++) { // up to ~6 minutes
-        await sleep(3000)
-        const st = await api<{ status: string; stage: string; result?: Plan; error?: string }>('job_status', { job_id }, lang.value)
-        job.stage = st.stage
-        if (st.status === 'done' && st.result) {
-          plan.value = st.result
-          job.status = 'done'
-          return
-        }
-        if (st.status === 'failed') throw new Error(st.error || 'The crew plan could not be built.')
-      }
-      throw new Error('The crew plan is taking too long. Please try again.')
+      plan.value = await planJob()
+      job.status = 'done'
     } catch (e) {
       Object.assign(job, { status: 'error', error: (e as Error).message })
+    }
+  }
+
+  // M9: change the plan with one instruction. On failure the current plan stays and the error is thrown to the caller.
+  async function replan(instruction: string) {
+    const previous = plan.value
+    if (!previous) return
+    Object.assign(job, { status: 'running', stage: 'queued', error: '' })
+    try {
+      const next = await planJob({ replan: { instruction, previous } })
+      const kept = new Set(next.crews.filter((c) => c.status === 'ready' && !c.changed).map(crewKey))
+      approved.value = approved.value.filter((k) => kept.has(k)) // approvals of unchanged crews stay
+      briefings.value = []
+      Object.assign(briefStatus, { status: 'idle', error: '' })
+      plan.value = next
+    } finally {
+      job.status = 'done'
     }
   }
 
@@ -187,13 +205,7 @@ export const useOperation = defineStore('operation', () => {
           h.photoKey = uploads[i].key
         }))
       }
-      const data = {
-        houses: houses.value.map(({ id, notes, photoName, photoKey, credit }) => ({ id, notes, photoName, photoKey, credit })),
-        roster: roster.value, rules: rules.value, settings: { ...settings }, language: lang.value,
-        assessments: Object.fromEntries(Object.entries(assessments).filter(([, a]) => a.data).map(([k, a]) => [k, a.data])),
-        plan: plan.value, approved: approved.value, briefings: briefings.value, status: status.value,
-      }
-      const { id } = await orgApi<{ id: string }>('save', { kind: 'op', id: opId.value ?? undefined, name: opName.value || 'Untitled operation', data })
+      const { id } = await orgApi<{ id: string }>('save', { kind: 'op', id: opId.value ?? undefined, name: opName.value || 'Untitled operation', data: snapshot() })
       opId.value = id
       Object.assign(saving, { status: 'done', at: Date.now() })
     } catch (e) {
@@ -202,13 +214,22 @@ export const useOperation = defineStore('operation', () => {
     if (saveAgain) { saveAgain = false; await save() }
   }
 
-  async function open(id: string) {
-    startNew()
-    const op = await orgApi<{ id: string; name: string; data: Record<string, any> }>('get', { kind: 'op', id })
-    const d = op.data
-    const keys = (d.houses ?? []).map((h: HouseInput) => h.photoKey).filter(Boolean)
-    const { urls } = keys.length ? await orgApi<{ urls: Record<string, string> }>('photo_urls', { keys }) : { urls: {} as Record<string, string> }
-    houses.value = (d.houses ?? []).map((h: HouseInput) => ({ ...h, photoData: '', photoUrl: urls[h.photoKey ?? ''] ?? '' }))
+  // The operation as plain data. Saved operations keep photos in S3; the demo autosave keeps them inline (photoData).
+  function snapshot(withPhotos = false) {
+    return {
+      houses: houses.value.map(({ id, notes, photoName, photoKey, credit, photoData, photoUrl }) =>
+        ({ id, notes, photoName, photoKey, credit, ...(withPhotos ? { photoData, photoUrl: photoUrl.startsWith('blob:') ? '' : photoUrl } : {}) })),
+      roster: roster.value, rules: rules.value, settings: { ...settings }, language: lang.value,
+      assessments: Object.fromEntries(Object.entries(assessments).filter(([, a]) => a.data).map(([k, a]) => [k, a.data])),
+      plan: plan.value, approved: approved.value, briefings: briefings.value, status: status.value,
+      ...(withPhotos ? { sop: sop.value } : {}),
+    }
+  }
+
+  function restore(d: Record<string, any>, urls: Record<string, string> = {}) {
+    houses.value = (d.houses ?? []).map((h: HouseInput) => ({
+      ...h, photoData: h.photoData ?? '', photoUrl: urls[h.photoKey ?? ''] || h.photoUrl || (h.photoData ? `data:image/jpeg;base64,${h.photoData}` : ''),
+    }))
     roster.value = d.roster ?? ''
     rules.value = d.rules ?? ''
     Object.assign(settings, d.settings ?? {})
@@ -218,15 +239,24 @@ export const useOperation = defineStore('operation', () => {
     approved.value = d.approved ?? []
     briefings.value = d.briefings ?? []
     if (briefings.value.length) briefStatus.status = 'done'
+    if (d.sop) sop.value = d.sop
+  }
+
+  async function open(id: string) {
+    startNew()
+    const op = await orgApi<{ id: string; name: string; data: Record<string, any> }>('get', { kind: 'op', id })
+    const keys = (op.data.houses ?? []).map((h: HouseInput) => h.photoKey).filter(Boolean)
+    const { urls } = keys.length ? await orgApi<{ urls: Record<string, string> }>('photo_urls', { keys }) : { urls: {} as Record<string, string> }
+    restore(op.data, urls)
     opId.value = op.id
     opName.value = op.name
   }
 
   return {
     sop,
-    opId, opName, saving, status, save, open, startNew,
+    opId, opName, saving, status, save, open, startNew, snapshot, restore,
     houses, roster, rules, settings, lang, assessments, job, plan, approved, briefings, briefStatus, chat,
     assessedList, allAssessed, approvedCrews, crewKey,
-    addPhotos, removeHouse, loadDemo, resetResults, assessAll, assessOne, buildPlan, toggleApprove, writeBriefings, ask,
+    addPhotos, removeHouse, loadDemo, resetResults, assessAll, assessOne, buildPlan, replan, toggleApprove, writeBriefings, ask,
   }
 })

@@ -1,14 +1,27 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useOperation } from '../../stores/operation'
 import Chip from '../Chip.vue'
 import Icon from '../Icon.vue'
 import StatTile from '../StatTile.vue'
 import CrewCard from './CrewCard.vue'
+import PrintPlan from './PrintPlan.vue'
 
 defineEmits<{ next: []; retry: [] }>()
 const op = useOperation()
 const STAGES = ['roster', 'plan', 'checks'] as const
+const instruction = ref('')
+const replanError = ref('')
+const print = () => window.print()
+async function replan() {
+  replanError.value = ''
+  try {
+    await op.replan(instruction.value.trim())
+    instruction.value = ''
+  } catch (e) {
+    replanError.value = (e as Error).message
+  }
+}
 const stageIndex = computed(() => STAGES.indexOf(op.job.stage as (typeof STAGES)[number]))
 const checks = computed(() => op.plan?.volunteer_checks ?? [])
 const blocked = computed(() => new Set(checks.value.filter((v) => !v.can_be_assigned).map((v) => v.id)))
@@ -56,6 +69,23 @@ const tiles = computed(() => {
         <Icon name="alert" :size="16" class="mr-1 inline" />{{ $t('plan.duplicates', { list: op.plan.possible_duplicates.map((d) => d.join(' / ')).join(', ') }) }}
       </div>
 
+      <section class="glass rounded-3xl p-5">
+        <form class="flex flex-col gap-3 sm:flex-row sm:items-end" @submit.prevent="replan">
+          <label class="flex-1">
+            <span class="font-bold">{{ $t('plan.replan.title') }}</span>
+            <span class="mt-0.5 block text-sm text-muted">{{ $t('plan.replan.hint') }}</span>
+            <input v-model="instruction" maxlength="500" required :placeholder="$t('plan.replan.placeholder')"
+                   class="mt-2 min-h-11 w-full rounded-xl border border-line bg-canvas px-3 text-ink" />
+          </label>
+          <button class="btn-primary" :disabled="!instruction.trim()"><Icon name="refresh" />{{ $t('plan.replan.go') }}</button>
+        </form>
+        <p v-if="replanError" class="mt-2 text-sm font-semibold text-bad" role="alert">{{ replanError }}</p>
+        <div v-if="op.plan.replan" class="mt-3 rounded-2xl bg-accent-soft p-3 text-sm" role="status">
+          <b>{{ $t('plan.replan.done', { n: op.plan.crews.filter((c) => c.changed).length }) }}</b> “{{ op.plan.replan.instruction }}”
+          <span v-if="op.plan.replan.summary" class="block text-muted">{{ op.plan.replan.summary }}</span>
+        </div>
+      </section>
+
       <div class="grid gap-5 md:grid-cols-2">
         <CrewCard v-for="c in op.plan.crews" :key="op.crewKey(c)" :crew="c" :blocked="blocked"
                   :approved="op.approved.includes(op.crewKey(c))" @approve="op.toggleApprove(op.crewKey(c), $event)" />
@@ -85,9 +115,11 @@ const tiles = computed(() => {
         </div>
       </details>
 
-      <div class="flex justify-end">
+      <div class="flex flex-wrap justify-end gap-3">
+        <button class="btn-ghost" @click="print"><Icon name="print" />{{ $t('plan.print') }}</button>
         <button class="btn-primary" :disabled="!op.approvedCrews.length" @click="$emit('next')"><Icon name="send" />{{ $t('plan.toBrief', { n: op.approvedCrews.length }) }}</button>
       </div>
+      <PrintPlan />
     </template>
   </div>
 </template>

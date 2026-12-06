@@ -18,10 +18,12 @@ export interface CodeCheck { check: string; pass: boolean; note: string }
 export interface Crew {
   crew: string; house_id: string; day: string; status: 'ready' | 'not_ready'; transport: string; missing: string
   members: { id: string; name: string; role: string }[]; code_checks: CodeCheck[]
+  changed?: boolean // M9: set on a re-plan when the crew differs from the plan before
 }
 export interface Plan {
   volunteer_checks: VolunteerCheck[]; possible_duplicates: string[][]; crews: Crew[]; gaps: { house_id: string; what_is_needed: string }[]
   model: string; fallback_reason: string | null; seconds: number
+  replan?: { instruction: string; summary: string }
 }
 export interface Briefing { crew: string; house_id: string; message: string }
 export interface Sop { title: string; sections: { id: string; title: string; text: string }[] } // M6

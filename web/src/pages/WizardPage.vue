@@ -24,15 +24,43 @@ const go = (n: number) => { if (reachable(n)) router.push({ query: { step: n } }
 
 const appMode = computed(() => route.path.startsWith('/app'))
 const loadError = ref('')
+
+// M9: demo mode keeps the operation in this browser only, so a refresh does not lose it.
+const DEMO_KEY = 'ccm-demo-v1'
+const restored = ref(false)
+function restoreDemo() {
+  try {
+    const saved = localStorage.getItem(DEMO_KEY)
+    if (saved) { op.restore(JSON.parse(saved)); restored.value = op.houses.length > 0 }
+  } catch { /* storage blocked or old data: start empty */ }
+}
+let timer = 0
+watch(() => [op.houses, op.roster, op.rules, op.settings, op.assessments, op.plan, op.approved, op.briefings, op.sop], () => {
+  if (appMode.value) return
+  clearTimeout(timer)
+  timer = window.setTimeout(() => {
+    try { localStorage.setItem(DEMO_KEY, JSON.stringify(op.snapshot(true))) } catch {
+      // shortcut: over the ~5 MB browser limit the photos are dropped; uploaded photos then need adding again after a refresh
+      try { localStorage.setItem(DEMO_KEY, JSON.stringify(op.snapshot(false))) } catch { /* storage blocked */ }
+    }
+  }, 800)
+}, { deep: true })
+function startOver() {
+  try { localStorage.removeItem(DEMO_KEY) } catch { /* storage blocked */ }
+  op.startNew()
+  restored.value = false
+  router.push({ query: { step: 1 } })
+}
+
 onMounted(async () => {
-  if (!appMode.value) { if (op.opId) op.startNew(); return }
+  if (!appMode.value) { if (op.opId) op.startNew(); if (!op.houses.length) restoreDemo(); return }
   try {
     if (route.params.id) { if (op.opId !== route.params.id) await op.open(String(route.params.id)) }
     else op.startNew()
   } catch (e) { loadError.value = (e as Error).message }
 })
-// Save automatically after each milestone: assessed, planned, approvals changed, briefings written.
-watch(() => [op.status, op.approved.join(), op.briefings.length], () => {
+// Save automatically after each milestone: assessed, planned or re-planned, approvals changed, briefings written.
+watch(() => [op.status, op.approved.join(), op.briefings.length, op.plan], () => {
   if (appMode.value && op.houses.length) op.save().then(() => {
     if (!route.params.id && op.opId) router.replace({ path: `/app/operations/${op.opId}`, query: route.query })
   })
@@ -60,6 +88,10 @@ async function plan() {
         {{ op.saving.status === 'running' ? $t('op.saving') : op.saving.status === 'error' ? op.saving.error : savedAt ? $t('op.savedAt', { time: savedAt }) : '' }}
       </span>
       <button class="btn-primary min-h-10" :disabled="!op.houses.length || op.saving.status === 'running'" @click="op.save()">{{ $t('op.save') }}</button>
+    </div>
+    <div v-if="!appMode && op.houses.length" class="glass mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3 text-sm" role="status">
+      <span class="text-muted">{{ restored ? $t('op.restored') : $t('op.demoNote') }}</span>
+      <button class="btn-ghost min-h-9 px-3 text-sm" @click="startOver"><Icon name="refresh" :size="16" />{{ $t('op.startOver') }}</button>
     </div>
     <p v-if="loadError" class="glass mb-4 rounded-2xl p-4 font-semibold text-bad" role="alert">{{ loadError }}</p>
     <nav class="sticky top-2 z-10 mb-6" aria-label="Steps">
