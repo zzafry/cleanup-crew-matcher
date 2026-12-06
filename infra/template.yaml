@@ -349,7 +349,9 @@ Resources:
         RateLimit: 5
         BurstLimit: 10
       Quota:
-        Limit: 3000 # a 10-house v2 run makes ~15-40 requests (one per house + status checks)
+        # The key is visible in the page, so this caps what a stranger can spend: ~600 x $0.006 = under $4 a day.
+        # A full 4-house demo (assess, plan, status checks, briefings, chat) is ~25-35 requests: ~20 demos a day.
+        Limit: 600
         Period: DAY
 
   CrewUsagePlanKey:
