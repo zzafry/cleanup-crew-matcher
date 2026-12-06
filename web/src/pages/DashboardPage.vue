@@ -3,6 +3,8 @@ import { onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Chip from '../components/Chip.vue'
 import Icon from '../components/Icon.vue'
+import { OfflineError } from '../lib/api'
+import { recall } from '../lib/offline'
 import { orgApi, type SavedSummary } from '../lib/org'
 import { useAccount } from '../stores/account'
 
@@ -15,10 +17,14 @@ const consent = ref(false)
 const busy = ref(false)
 const code = ref('')
 const joinError = ref('')
+const offlineOp = ref<{ id: string; name: string; at: number } | null>(null) // M10
 
 async function load() {
   if (!account.me?.org) return
-  try { ops.value = (await orgApi<{ items: SavedSummary[] }>('list', { kind: 'op' })).items } catch (e) { error.value = (e as Error).message }
+  try { ops.value = (await orgApi<{ items: SavedSummary[] }>('list', { kind: 'op' })).items } catch (e) {
+    error.value = (e as Error).message
+    if (e instanceof OfflineError) offlineOp.value = recall().op ?? null
+  }
 }
 onMounted(load)
 watch(() => account.me?.org?.id, load)
@@ -77,7 +83,12 @@ const TONE = { draft: 'plain', assessed: 'accent', planned: 'warn', approved: 'o
       <RouterLink to="/app/operations/new" class="btn-primary"><Icon name="spark" />{{ $t('dash.newOp') }}</RouterLink>
     </header>
     <p v-if="error" class="mb-4 font-semibold text-bad" role="alert">{{ error }}</p>
-    <p v-if="!ops.length" class="glass rounded-3xl p-6 text-muted">{{ $t('dash.empty') }} <RouterLink to="/demo" class="font-semibold text-accent-strong underline">{{ $t('tryDemo') }}</RouterLink></p>
+    <p v-if="offlineOp" class="glass mb-4 rounded-3xl p-5">
+      <span class="block text-sm text-muted">{{ $t('offline.lastOp') }}</span>
+      <RouterLink :to="`/app/operations/${offlineOp.id}`" class="text-lg font-bold text-accent-strong underline">{{ offlineOp.name }}</RouterLink>
+      <span class="text-sm text-muted"> · {{ when(offlineOp.at / 1000) }}</span>
+    </p>
+    <p v-else-if="!ops.length" class="glass rounded-3xl p-6 text-muted">{{ $t('dash.empty') }} <RouterLink to="/demo" class="font-semibold text-accent-strong underline">{{ $t('tryDemo') }}</RouterLink></p>
     <ul class="grid gap-3">
       <li v-for="op in ops" :key="op.id" class="glass flex flex-wrap items-center justify-between gap-3 rounded-3xl p-5">
         <div>

@@ -131,6 +131,10 @@ export default {
     rosters: 'Saved rosters', rules: 'Saved rule sets', new: 'New', name: 'Name', save: 'Save', saved: 'Saved', delete: 'Delete', empty: 'Nothing saved yet.',
     load: 'Load saved…', saveAs: 'Save for reuse', namePrompt: 'Name for this {kind}:', rosterKind: 'roster', rulesKind: 'rule set',
   },
+  offline: {
+    banner: 'You are offline. Saved plans and the demo still open; assessing, planning and chat need a connection.',
+    copy: 'Offline copy from {time}. Changes are not saved until you are back online.', lastOp: 'No connection. Your last opened operation is on this device:',
+  },
   op: { piiHidden: 'Phone, IC and email numbers in your text were hidden before the AI saw it.', name: 'Operation name', save: 'Save', saving: 'Saving…', savedAt: 'Saved {time}', demoNote: 'Demo mode: kept only in this browser.', restored: 'Your last demo session was restored (kept only in this browser).', startOver: 'Start over', signInToSave: 'Sign in to save', back: 'All operations' },
   settings: {
     title: 'Organisation settings', members: 'Members', invite: 'Invite a coordinator', inviteHint: 'You get a code to send them. They sign up with this email address and enter the code to join.', codeFor: 'Invite code for {email}:', codeExpires: 'Valid for 14 days. Send it by WhatsApp or in person.', email: 'Email',
