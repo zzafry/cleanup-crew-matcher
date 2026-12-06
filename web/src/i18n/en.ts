@@ -117,6 +117,13 @@ export default {
     consent: 'I agree to share these details with {org} to organise the clean-up. They are deleted when no longer needed.',
     send: 'Send', sending: 'Sending…', thanks: 'Thank you!', thanksLead: '{org} has your details. The coordinator will contact you if you are placed in a crew.',
   },
+  sop: {
+    title: 'Safety SOP', lead: 'Upload your organisation’s safety SOP once. The AI copies it into numbered sections, and every hazard hand-off and chat answer then cites the section that applies. A citation is shown only if its quote is really in your SOP.',
+    using: 'Safety SOP:', sections: '{n} section(s)', none: 'No safety SOP: hand-offs follow the crew rules only.', sample: 'Use sample SOP', upload: 'Upload SOP',
+    replace: 'Replace SOP', manage: 'Manage', dontUse: 'Don’t use', reading: 'Reading the SOP… {s} s', checked: '(quote checked against your SOP)',
+    preview: 'Check the copy before saving', previewLead: 'Compare a few sections with your document. Saving replaces the current SOP.', save: 'Save SOP', cancel: 'Cancel',
+    noneSaved: 'No SOP saved yet', uploadLead: 'PDF, Word or a clear photo, up to 3.5 MB.', saved: 'SOP saved. New assessments will cite it.',
+  },
   saved: {
     rosters: 'Saved rosters', rules: 'Saved rule sets', new: 'New', name: 'Name', save: 'Save', saved: 'Saved', delete: 'Delete', empty: 'Nothing saved yet.',
     load: 'Load saved…', saveAs: 'Save for reuse', namePrompt: 'Name for this {kind}:', rosterKind: 'roster', rulesKind: 'rule set',

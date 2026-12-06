@@ -8,3 +8,10 @@ export async function toJpegBase64(blob: Blob, maxSide = 1024): Promise<string> 
   canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height)
   return canvas.toDataURL('image/jpeg', 0.8).split(',')[1]
 }
+
+export const readBase64 = (f: Blob) => new Promise<string>((ok, fail) => {
+  const r = new FileReader()
+  r.onload = () => ok(String(r.result).split(',')[1])
+  r.onerror = fail
+  r.readAsDataURL(f)
+})

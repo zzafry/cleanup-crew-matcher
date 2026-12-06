@@ -7,7 +7,7 @@ export interface Settings {
 
 export interface HouseInput { id: string; notes: string; photoName: string; photoData: string; photoUrl: string; credit?: string; photoKey?: string }
 
-export interface Hazard { category: 'electrical' | 'structural' | 'gas' | 'health'; certainty: 'possible' | 'reported'; seen_or_reported: string; why_it_matters: string; hand_off_to: string }
+export interface Hazard { category: 'electrical' | 'structural' | 'gas' | 'health'; certainty: 'possible' | 'reported'; seen_or_reported: string; why_it_matters: string; hand_off_to: string; sop_section?: string; sop_quote?: string }
 export interface Assessment {
   house_id: string; area: string; photo: string; seen_in_photo: string; from_notes: string; tasks: string[]; tools: string[]
   crew_size_hours: string; bulky_waste: boolean; bulky_items: string; priority: 'High' | 'Medium' | 'Low'; priority_reason: string; hazards: Hazard[]
@@ -24,4 +24,5 @@ export interface Plan {
   model: string; fallback_reason: string | null; seconds: number
 }
 export interface Briefing { crew: string; house_id: string; message: string }
+export interface Sop { title: string; sections: { id: string; title: string; text: string }[] } // M6
 export interface ChatMsg { role: 'user' | 'assistant'; content: string }

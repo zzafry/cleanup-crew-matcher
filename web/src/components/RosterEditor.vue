@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { features } from '../config/features'
 import { api } from '../lib/api'
 import { appendRows, COLUMNS, parseCsv, toCsv } from '../lib/csv'
-import { toJpegBase64 } from '../lib/image'
+import { readBase64, toJpegBase64 } from '../lib/image'
 import Icon from './Icon.vue'
 
 // M5: the roster as an editable table, filled from any file or a photo of a paper list. Stored as CSV text.
@@ -39,12 +39,6 @@ function removeRow(i: number) {
 const busy = ref(false)
 const msg = ref('')
 const DOCS: Record<string, string> = { csv: 'csv', txt: 'txt', md: 'md', xlsx: 'xlsx', xls: 'xls', pdf: 'pdf', docx: 'docx', doc: 'doc', html: 'html', htm: 'html' }
-const readBase64 = (f: Blob) => new Promise<string>((ok, fail) => {
-  const r = new FileReader()
-  r.onload = () => ok(String(r.result).split(',')[1])
-  r.onerror = fail
-  r.readAsDataURL(f)
-})
 
 async function importFile(f: File) {
   msg.value = ''

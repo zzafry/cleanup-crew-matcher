@@ -7,7 +7,7 @@ export const features = {
   accounts: true, // M4
   rosterImport: true, // M5
   signupLink: true, // M5
-  sop: false, // M6
+  sop: true, // M6
   guardrail: false, // M7
   camera: false, // M8
   voice: false, // M8

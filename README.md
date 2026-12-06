@@ -89,7 +89,7 @@ scripts/deploy.sh                                             # build, deploy, u
 
 ### v2 (in progress, branch `feature/v2`)
 
-Vue 3 app in [`web/`](web/), plan and module switches in [`docs/v2/PLAN.md`](docs/v2/PLAN.md). Signed-in organisations (M4) use Amazon Cognito; the demo needs no account. Rosters (M5) import from CSV, Excel, PDF, Word or a photo of a paper list, and volunteers can sign up through a link the coordinator approves. `scripts/deploy.sh` deploys v1 to the site root and v2 to `/v2/index.html` (preview).
+Vue 3 app in [`web/`](web/), plan and module switches in [`docs/v2/PLAN.md`](docs/v2/PLAN.md). Signed-in organisations (M4) use Amazon Cognito; the demo needs no account. Rosters (M5) import from CSV, Excel, PDF, Word or a photo of a paper list, and volunteers can sign up through a link the coordinator approves. Hazard hand-offs and the chat cite the organisation's safety SOP (M6); a citation is shown only if its quote is really in the SOP. `scripts/deploy.sh` deploys v1 to the site root and v2 to `/v2/index.html` (preview).
 
 ```bash
 cd web && npm install && npm run dev                  # local preview at http://localhost:5173, real AI via a proxy

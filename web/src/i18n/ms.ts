@@ -119,6 +119,13 @@ const ms: typeof en = {
     consent: 'Saya bersetuju berkongsi maklumat ini dengan {org} untuk menyusun pembersihan. Ia dipadam apabila tidak lagi diperlukan.',
     send: 'Hantar', sending: 'Sedang menghantar…', thanks: 'Terima kasih!', thanksLead: '{org} telah menerima maklumat anda. Penyelaras akan menghubungi anda jika anda diletakkan dalam krew.',
   },
+  sop: {
+    title: 'SOP keselamatan', lead: 'Muat naik SOP keselamatan organisasi anda sekali sahaja. AI menyalinnya ke dalam seksyen bernombor, dan setiap serahan bahaya serta jawapan sembang akan memetik seksyen yang berkaitan. Petikan hanya ditunjukkan jika ia benar-benar ada dalam SOP anda.',
+    using: 'SOP keselamatan:', sections: '{n} seksyen', none: 'Tiada SOP keselamatan: serahan hanya mengikut peraturan krew.', sample: 'Guna contoh SOP', upload: 'Muat naik SOP',
+    replace: 'Ganti SOP', manage: 'Urus', dontUse: 'Jangan guna', reading: 'Sedang membaca SOP… {s} saat', checked: '(petikan disemak dengan SOP anda)',
+    preview: 'Semak salinan sebelum menyimpan', previewLead: 'Bandingkan beberapa seksyen dengan dokumen anda. Menyimpan akan menggantikan SOP semasa.', save: 'Simpan SOP', cancel: 'Batal',
+    noneSaved: 'Belum ada SOP disimpan', uploadLead: 'PDF, Word atau gambar yang jelas, sehingga 3.5 MB.', saved: 'SOP disimpan. Penilaian baharu akan memetiknya.',
+  },
   saved: {
     rosters: 'Senarai tersimpan', rules: 'Set peraturan tersimpan', new: 'Baharu', name: 'Nama', save: 'Simpan', saved: 'Disimpan', delete: 'Padam', empty: 'Belum ada yang disimpan.',
     load: 'Muatkan yang tersimpan…', saveAs: 'Simpan untuk digunakan semula', namePrompt: 'Nama untuk {kind} ini:', rosterKind: 'senarai', rulesKind: 'set peraturan',

@@ -20,6 +20,7 @@ from botocore.awsrequest import AWSRequest
 from botocore.config import Config
 
 import engine
+import sop as sop_mod
 from app import LANGUAGES, MODEL_ID, BadRequest, arr, bedrock, enum, obj, photo_blocks, S, B, text_field
 
 TABLE = os.environ.get("TABLE", "")
@@ -29,6 +30,8 @@ PLAN_MODEL = os.environ.get("PLAN_MODEL", "none").replace("none", "")  # e.g. "s
 MAX_HOUSES = 10
 _table = boto3.resource("dynamodb").Table(TABLE) if TABLE else None
 _lambda = boto3.client("lambda") if WORKER else None
+PHOTOS = os.environ.get("PHOTO_BUCKET", "")
+_s3 = boto3.client("s3") if PHOTOS else None
 # The background worker may wait much longer than a page request (Lambda timeout 300 s).
 _bedrock_slow = boto3.client("bedrock-runtime", config=Config(connect_timeout=3, read_timeout=150, retries={"max_attempts": 2}))
 
@@ -39,9 +42,11 @@ ASSESS = obj(
     seen_in_photo=S, from_notes=S, tasks=arr(S), tools=arr(S),
     crew_size_hours={**S, "description": "estimate with a one-line reason"},
     bulky_waste=B, bulky_items=S, priority=enum("High", "Medium", "Low"), priority_reason=S,
-    hazards=arr(obj(["category", "certainty", "seen_or_reported", "why_it_matters", "hand_off_to"],
+    hazards=arr(obj(["category", "certainty", "seen_or_reported", "why_it_matters", "hand_off_to", "sop_section", "sop_quote"],
                     category=enum("electrical", "structural", "gas", "health"), certainty=enum("possible", "reported"),
-                    seen_or_reported=S, why_it_matters=S, hand_off_to=S)))
+                    seen_or_reported=S, why_it_matters=S, hand_off_to=S,
+                    sop_section={**S, "description": "SOP section id that covers this hazard, or empty"},
+                    sop_quote={**S, "description": "short exact quote from that SOP section, or empty"})))
 
 ASSESS_PROMPT = """You help a flood-relief coordinator plan post-flood clean-up. You get ONE house: its photo and its notes.
 Write a job card and list its hazards.
@@ -99,19 +104,28 @@ IMAGE_FORMATS = {"jpeg", "png", "webp"}
 MAX_FILE = 3_500_000  # Bedrock takes up to 4.5 MB per document; the request must stay under Lambda's 6 MB
 
 
-def roster_import(body):
+def read_file(body):
+    """The uploaded file (base64) as (format, bytes)."""
     f = body.get("file") if isinstance(body.get("file"), dict) else {}
     fmt = str(f.get("format", "")).lower()
     if fmt not in DOC_FORMATS | IMAGE_FORMATS:
-        raise BadRequest("Use a CSV, Excel, PDF, Word or text file, or a JPEG/PNG photo of the list.")
+        raise BadRequest("Use a CSV, Excel, PDF, Word or text file, or a JPEG/PNG photo.")
     try:
         data = base64.b64decode(f.get("data") or "", validate=True)
     except (TypeError, binascii.Error):
         raise BadRequest("The file could not be read.")
     if not data or len(data) > MAX_FILE:
         raise BadRequest("The file must be smaller than 3.5 MB.")
-    block = ({"image": {"format": fmt, "source": {"bytes": data}}} if fmt in IMAGE_FORMATS
-             else {"document": {"format": fmt, "name": "roster", "source": {"bytes": data}}})
+    return fmt, data
+
+
+def file_block(fmt, data, name):
+    return ({"image": {"format": fmt, "source": {"bytes": data}}} if fmt in IMAGE_FORMATS
+            else {"document": {"format": fmt, "name": name, "source": {"bytes": data}}})
+
+
+def roster_import(body):
+    block = file_block(*read_file(body), "roster")
     try:
         out = bedrock_form(IMPORT_PROMPT, [block, {"text": "Copy the roster above."}], "roster_rows", IMPORT, 4000)
     except RuntimeError as e:
@@ -210,11 +224,15 @@ def assess_house(body, language):
     house_id = str(body.get("house_id") or "").strip()[:40]
     if not house_id:
         raise BadRequest("'house_id' is required.")
+    sop = sop_mod.read(body)
     content = photo_blocks({"images": body.get("images")}) + [{"text": f"## House {house_id} notes\n{text_field(body, 'notes')}\n\n## Crew rules\n{text_field(body, 'rules')}"}]
-    data = bedrock_form(f"{ASSESS_PROMPT}\n\nWrite all free text in {language}. Keep enum values exactly as listed.", content, "assess_house", ASSESS, 2000)
+    if sop:  # the SOP first, then a cache point: houses 2..10 of an operation reuse it instead of paying for it again
+        content = [{"text": f"{sop_mod.CITE}\n\n{sop_mod.as_text(sop)}"}, {"cachePoint": {"type": "default"}}] + content
+    data = bedrock_form(f"{ASSESS_PROMPT}\n\nWrite all free text in {language}. Keep enum values exactly as listed.", content, "assess_house", ASSESS, 2500)
     data["house_id"] = house_id
     data["tasks"], data["tools"] = as_list(data.get("tasks")), as_list(data.get("tools"))
     data["hazards"] = [z for z in data.get("hazards", []) if isinstance(z, dict)] if isinstance(data.get("hazards"), list) else []
+    sop_mod.verify(data["hazards"], sop)
     return data
 
 
@@ -231,6 +249,30 @@ def plan_start(body, language):
                           "expires": int(time.time()) + 86400})
     _lambda.invoke(FunctionName=WORKER, InvocationType="Event", Payload=json.dumps({"job_id": job_id, "job": job}).encode())
     return {"job_id": job_id}
+
+
+def sop_start(body):
+    """M6: copy an SOP into sections in the background (a long SOP takes longer than one API request may)."""
+    fmt, data = read_file(body)
+    job_id = uuid.uuid4().hex
+    _s3.put_object(Bucket=PHOTOS, Key=f"sop-tmp/{job_id}", Body=data)  # too big for the async payload; deleted by the worker
+    _table.put_item(Item={"pk": f"JOB#{job_id}", "sk": "JOB", "status": "running", "stage": "reading", "expires": int(time.time()) + 86400})
+    _lambda.invoke(FunctionName=WORKER, InvocationType="Event", Payload=json.dumps({"job_id": job_id, "kind": "sop", "format": fmt}).encode())
+    return {"job_id": job_id}
+
+
+def read_sop_job(job_id, fmt):
+    key = f"sop-tmp/{job_id}"
+    try:
+        data = _s3.get_object(Bucket=PHOTOS, Key=key)["Body"].read()
+    finally:
+        _s3.delete_object(Bucket=PHOTOS, Key=key)
+    try:
+        out = bedrock_form(sop_mod.PROMPT, [file_block(fmt, data, "sop"), {"text": "Copy the SOP above."}], "sop", sop_mod.SCHEMA, 16000, _bedrock_slow)
+    except RuntimeError as e:
+        raise BadRequest("This SOP is too long to read. Upload only its safety sections.") if "cut off" in str(e) else e
+    sections = [{k: str(x.get(k) or "").strip() for k in ("id", "title", "text")} for x in out.get("sections", []) if isinstance(x, dict)]
+    return sop_mod.read({"sop": {"title": out.get("title"), "sections": [x for x in sections if x["text"] or x["title"]]}})
 
 
 def job_status(body):
@@ -260,6 +302,8 @@ def run(body):
         return plan_start(body, language)
     if task == "roster_import":
         return roster_import(body)
+    if task == "sop_start":
+        return sop_start(body)
     return job_status(body)
 
 
@@ -317,6 +361,13 @@ def build_plan(job, on_stage=lambda stage: None):
 def worker(event, context=None):
     job_id = event["job_id"]
     t0 = time.time()
+    if event.get("kind") == "sop":
+        try:
+            _stage(job_id, "done", status="done", result=json.dumps(read_sop_job(job_id, event["format"]), ensure_ascii=False))
+        except Exception as e:  # noqa: BLE001
+            print(f"SOP job {job_id} failed: {e!r}")
+            _stage(job_id, "failed", status="failed", error=str(e) if isinstance(e, BadRequest) else "The SOP could not be read. Please try again.")
+        return
     try:
         result = build_plan(event["job"], lambda stage: _stage(job_id, stage))
         result["seconds"] = round(time.time() - t0)

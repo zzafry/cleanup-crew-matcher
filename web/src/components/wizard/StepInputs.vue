@@ -4,6 +4,8 @@ import { useI18n } from 'vue-i18n'
 import { features } from '../../config/features'
 import type { DemoSet } from '../../lib/demo'
 import { orgApi, type SavedSummary } from '../../lib/org'
+import { readSop } from '../../lib/sop'
+import type { Sop } from '../../lib/types'
 import { MAX_HOUSES, useOperation } from '../../stores/operation'
 import Icon from '../Icon.vue'
 import RosterEditor from '../RosterEditor.vue'
@@ -22,6 +24,25 @@ async function loadSaved() {
   if (!props.appMode) return
   const [r, s] = await Promise.all([orgApi<{ items: SavedSummary[] }>('list', { kind: 'roster' }), orgApi<{ items: SavedSummary[] }>('list', { kind: 'rules' })])
   saved.value = { roster: r.items, rules: s.items }
+  if (features.sop && !op.sop) { // M6: the organisation's latest SOP applies to every operation
+    const latest = (await orgApi<{ items: SavedSummary[] }>('list', { kind: 'sop' })).items[0]
+    if (latest) op.sop = (await orgApi<{ data: Sop }>('get', { kind: 'sop', id: latest.id })).data
+  }
+}
+
+// M6: demo mode can use the sample SOP or read one without saving it
+const sopBusy = ref(0)
+const sopMsg = ref('')
+async function useSampleSop() { op.sop = await (await fetch(import.meta.env.BASE_URL + 'demo/sop_sample.json')).json() }
+async function onSop(e: Event) {
+  const input = e.target as HTMLInputElement
+  const f = input.files?.[0]
+  input.value = ''
+  if (!f) return
+  sopMsg.value = ''
+  sopBusy.value = 1
+  try { op.sop = await readSop(f, (s) => (sopBusy.value = s)) } catch (err) { sopMsg.value = (err as Error).message }
+  sopBusy.value = 0
 }
 onMounted(() => loadSaved().catch(() => {}))
 async function useSaved(kind: 'roster' | 'rules', id: string) {
@@ -158,6 +179,21 @@ function submit() {
         <label class="flex flex-col text-sm font-semibold">{{ $t('inputs.textRules') }}
           <textarea v-model="op.rules" rows="7" class="mt-1 w-full flex-1 rounded-xl border border-line bg-canvas p-3 text-sm font-normal text-ink" />
         </label>
+        </div>
+        <div v-if="features.sop" class="mt-4 flex flex-wrap items-center gap-2 rounded-2xl bg-surface-solid p-3 text-sm shadow-sm">
+          <Icon name="shield" :size="18" class="text-accent-strong" />
+          <span v-if="op.sop" class="min-w-0 flex-1"><b>{{ $t('sop.using') }}</b> {{ op.sop.title }} · {{ $t('sop.sections', { n: op.sop.sections.length }) }}</span>
+          <span v-else-if="sopBusy" class="flex-1 text-muted" role="status">{{ $t('sop.reading', { s: sopBusy }) }}</span>
+          <span v-else class="flex-1 text-muted">{{ $t('sop.none') }}</span>
+          <template v-if="!appMode">
+            <button type="button" class="btn-ghost min-h-9 px-3" :disabled="!!sopBusy" @click="useSampleSop">{{ $t('sop.sample') }}</button>
+            <label class="btn-ghost min-h-9 cursor-pointer px-3" :class="{ 'pointer-events-none opacity-60': sopBusy }">{{ $t('sop.upload') }}
+              <input type="file" class="sr-only" accept=".pdf,.docx,.doc,.txt,.md,image/jpeg,image/png" @change="onSop" />
+            </label>
+          </template>
+          <RouterLink v-else to="/app/sop" class="btn-ghost min-h-9 px-3">{{ $t('sop.manage') }}</RouterLink>
+          <button v-if="op.sop" type="button" class="btn-ghost min-h-9 px-3" @click="op.sop = null">{{ $t('sop.dontUse') }}</button>
+          <p v-if="sopMsg" class="w-full text-bad" role="alert">{{ sopMsg }}</p>
         </div>
       </section>
     </div>

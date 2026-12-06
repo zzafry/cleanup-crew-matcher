@@ -143,6 +143,9 @@ Resources:
             - Effect: Allow # M4 photos: presigned upload/read, delete-my-data
               Action: [s3:PutObject, s3:GetObject, s3:DeleteObject]
               Resource: !Sub "${PhotoBucket.Arn}/org/*"
+            - Effect: Allow # M6: an uploaded SOP waits here for the worker, which deletes it
+              Action: s3:PutObject
+              Resource: !Sub "${PhotoBucket.Arn}/sop-tmp/*"
             - Effect: Allow
               Action: s3:ListBucket
               Resource: !GetAtt PhotoBucket.Arn
@@ -172,6 +175,9 @@ Resources:
     Properties:
       Handler: app.worker
       Timeout: 300
+      Environment:
+        Variables:
+          PHOTO_BUCKET: !Ref PhotoBucket
       Policies:
         - Statement:
             - Effect: Allow
@@ -183,6 +189,9 @@ Resources:
             - Effect: Allow
               Action: [dynamodb:UpdateItem, dynamodb:GetItem]
               Resource: !GetAtt AppTable.Arn
+            - Effect: Allow # M6: read, then delete, an uploaded SOP
+              Action: [s3:GetObject, s3:DeleteObject]
+              Resource: !Sub "${PhotoBucket.Arn}/sop-tmp/*"
             - Effect: Allow # CendekiAwan AI gateway (program account), signed with this role
               Action: execute-api:Invoke
               Resource: arn:aws:execute-api:ap-southeast-5:147826551593:1g88vhzioi/prod/*/v1/*

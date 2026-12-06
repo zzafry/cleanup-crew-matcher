@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import type { Assessment, HouseInput } from '../../lib/types'
+import { useOperation } from '../../stores/operation'
 import Chip from '../Chip.vue'
 import Icon from '../Icon.vue'
 
 defineProps<{ house: HouseInput; status?: string; data?: Assessment; error?: string }>()
 defineEmits<{ retry: [] }>()
+const op = useOperation()
+const sectionTitle = (id: string) => op.sop?.sections.find((s) => s.id === id)?.title ?? ''
 const PRIO = { High: 'bad', Medium: 'warn', Low: 'ok' } as const
 // One tag per kind of hazard; every hazard is still listed in full below.
 const tags = (d: Assessment) => [...new Map(d.hazards.map((z) => [`${z.category}|${z.certainty}`, z])).values()]
@@ -50,6 +53,11 @@ const tags = (d: Assessment) => [...new Map(d.hazards.map((z) => [`${z.category}
             <p><b>{{ $t(`assess.category.${z.category}`) }} ({{ $t(`assess.certainty.${z.certainty}`) }}):</b> {{ z.seen_or_reported }}</p>
             <p class="mt-1 text-muted">{{ z.why_it_matters }}</p>
             <p class="mt-1"><b>{{ $t('assess.handOff') }}:</b> {{ z.hand_off_to }}</p>
+            <p v-if="z.sop_section" class="mt-2 flex gap-1.5 rounded-lg bg-surface-solid px-2.5 py-1.5 text-xs shadow-sm">
+              <Icon name="check" :size="14" class="mt-0.5 shrink-0 text-ok" />
+              <span><b>SOP §{{ z.sop_section }} {{ sectionTitle(z.sop_section) }}</b>: “{{ z.sop_quote }}”
+                <span class="sr-only">{{ $t('sop.checked') }}</span></span>
+            </p>
           </div>
           <p v-if="!data.hazards.length" class="mt-2 text-sm text-muted">{{ $t('assess.noHazard') }}</p>
         </div>
