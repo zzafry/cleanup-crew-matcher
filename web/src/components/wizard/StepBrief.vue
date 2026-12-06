@@ -23,7 +23,7 @@ async function copy(key: string, text: string) {
     </section>
     <div class="grid gap-5 md:grid-cols-2">
       <article v-for="b in op.briefings" :key="b.crew + b.house_id" class="glass rounded-3xl p-5">
-        <h3 class="font-bold">{{ b.crew }} · {{ b.house_id }}</h3>
+        <h3 class="font-bold">{{ op.crewTitle(b) }}</h3>
         <pre class="mt-3 whitespace-pre-wrap rounded-2xl bg-surface-solid p-4 font-sans text-sm shadow-sm">{{ b.message }}</pre>
         <div class="mt-3 flex flex-wrap gap-2">
           <button class="btn-ghost" @click="copy(b.crew + b.house_id, b.message)"><Icon name="copy" />{{ copied === b.crew + b.house_id ? $t('copied') : $t('copy') }}</button>

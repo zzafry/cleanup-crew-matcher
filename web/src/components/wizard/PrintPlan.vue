@@ -16,7 +16,7 @@ const notAssignable = computed(() => (op.plan?.volunteer_checks ?? []).filter((v
 
       <section v-for="c in op.plan.crews" :key="op.crewKey(c)" class="crew">
         <h2>
-          {{ c.crew !== '-' ? c.crew + ' · ' : '' }}{{ c.house_id }}
+          {{ op.crewTitle(c) }}
           <span v-if="byHouse[c.house_id]"> · {{ byHouse[c.house_id].priority }} · {{ byHouse[c.house_id].area }}</span>
           <b :class="c.status === 'ready' ? 'ok' : 'bad'">{{ c.status === 'ready' ? $t('plan.ready') : $t('plan.notReady') }}</b>
           <b v-if="op.approved.includes(op.crewKey(c))" class="ok">✓ {{ $t('plan.approved') }}</b>

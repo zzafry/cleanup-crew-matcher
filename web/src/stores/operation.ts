@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, reactive, ref } from 'vue'
 import { api, OfflineError, sleep } from '../lib/api'
+import { crewTitle } from '../lib/crew'
 import { DEMO_SETS, SUNDAY, type DemoSet } from '../lib/demo'
 import { toJpegBase64 } from '../lib/image'
 import { recall, remember } from '../lib/offline'
@@ -285,7 +286,7 @@ export const useOperation = defineStore('operation', () => {
     sop,
     opId, opName, saving, offlineAt, status, save, open, startNew, snapshot, restore,
     houses, roster, rules, settings, lang, assessments, job, plan, approved, briefings, briefStatus, chat,
-    assessedList, allAssessed, approvedCrews, crewKey,
+    assessedList, allAssessed, approvedCrews, crewKey, crewTitle,
     addPhotos, removeHouse, loadDemo, resetResults, assessAll, assessOne, buildPlan, replan, toggleApprove, writeBriefings, ask,
   }
 })
