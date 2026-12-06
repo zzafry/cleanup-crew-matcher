@@ -72,7 +72,7 @@ const shown = () => draft.value ?? saved.value?.data ?? null
       <button v-if="draft" class="btn-ghost" @click="draft = null">{{ $t('sop.cancel') }}</button>
       <label v-if="!draft" class="btn-primary cursor-pointer" :class="{ 'pointer-events-none opacity-60': busy }">
         <Icon name="upload" :size="16" />{{ busy ? $t('sop.reading', { s: busy }) : saved ? $t('sop.replace') : $t('sop.upload') }}
-        <input type="file" class="sr-only" accept=".pdf,.docx,.doc,.txt,.md,image/jpeg,image/png" @change="onFile" />
+        <input type="file" class="sr-only" accept=".pdf,.docx,.doc,.txt,.md,image/jpeg,image/png,image/heic,image/heif,.heic,.heif" @change="onFile" />
       </label>
       <button v-if="saved && !draft" class="btn-ghost text-bad" @click="remove"><Icon name="trash" :size="16" />{{ $t('saved.delete') }}</button>
       <p v-if="msg" class="w-full rounded-xl bg-accent-soft px-3 py-2 text-sm" role="status">{{ msg }}</p>

@@ -12,6 +12,7 @@
     "@aws-amplify/ui-vue": "^4.4.8",
     "aws-amplify": "^6.22.2",
     "dompurify": "^3.5.0",
+    "heic-to": "1.6.7",
     "marked": "^14.1.4",
     "pinia": "^3.0.4",
     "qrcode": "^1.5.4",

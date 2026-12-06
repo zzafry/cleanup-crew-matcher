@@ -44,7 +44,7 @@ const ms: typeof en = {
     demoKampung: 'Kampung demo (4 rumah)', demoReal: 'Gambar banjir sebenar (3 rumah)', loading: 'Memuatkan…',
     housesTitle: 'Rumah', housesHint: 'Satu gambar bagi setiap rumah, dinamakan ikut rumah (H1.jpg…). Tiada wajah, nombor plat atau nombor rumah. Paling banyak {max}.',
     addPhotos: 'Tambah gambar rumah', houseId: 'ID rumah', notes: 'Catatan', notesHint: 'ID ; kawasan, jarak ; jenis rumah ; penghuni ; kerja diperlukan', remove: 'Buang {id}',
-    leftOut: '{n} gambar tidak dimasukkan: had ialah {max} rumah.', badPhoto: 'Gambar tidak dapat dibaca. Gunakan JPEG atau PNG (HEIC iPhone belum disokong).',
+    leftOut: '{n} gambar tidak dimasukkan: had ialah {max} rumah.', badPhoto: 'Gambar tidak dapat dibaca. Gunakan JPEG, PNG atau HEIC iPhone.', takePhoto: 'Ambil gambar',
     rosterTitle: 'Senarai sukarelawan', rosterHint: 'Import mana-mana fail senarai atau gambar senarai kertas, kemudian semak dan sunting jadual. Nombor telefon, IC dan e-mel disembunyikan daripada AI secara automatik.',
     rulesTitle: 'Peraturan krew', hardTitle: 'Peraturan wajib (disemak oleh kod)', textRules: 'Peraturan lain (diikut oleh AI)',
     date: 'Tarikh pembersihan', start: 'Mula', end: 'Tamat', minAge: 'Umur minimum', maxCrew: 'Saiz krew maksimum', needs: 'Setiap krew perlukan',

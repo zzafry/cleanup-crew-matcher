@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { features } from '../config/features'
 import { api } from '../lib/api'
 import { appendRows, COLUMNS, parseCsv, toCsv } from '../lib/csv'
-import { readBase64, toJpegBase64 } from '../lib/image'
+import { IMAGE_ACCEPT, isImageFile, readBase64, toJpegBase64 } from '../lib/image'
 import Icon from './Icon.vue'
 
 // M5: the roster as an editable table, filled from any file or a photo of a paper list. Stored as CSV text.
@@ -49,7 +49,7 @@ async function importFile(f: File) {
     asText.value = false
     return commit()
   }
-  const isImage = f.type.startsWith('image/')
+  const isImage = isImageFile(f)
   if (!isImage && !DOCS[ext]) { msg.value = t('roster.badType'); return }
   busy.value = true
   try {
@@ -86,7 +86,7 @@ const input = 'w-full min-w-0 rounded-lg border border-transparent bg-transparen
     <div class="flex flex-wrap items-center gap-2">
       <label class="btn-ghost min-h-10 cursor-pointer px-3 text-sm" :class="{ 'pointer-events-none opacity-60': busy }">
         <Icon name="upload" :size="16" />{{ busy ? $t('roster.reading') : features.rosterImport ? $t('roster.import') : $t('roster.upload') }}
-        <input type="file" class="sr-only" :disabled="busy" :accept="features.rosterImport ? '.csv,.txt,.xlsx,.xls,.pdf,.docx,.doc,.md,image/jpeg,image/png,image/webp' : '.csv,.txt'" @change="onFile" />
+        <input type="file" class="sr-only" :disabled="busy" :accept="features.rosterImport ? '.csv,.txt,.xlsx,.xls,.pdf,.docx,.doc,.md,' + IMAGE_ACCEPT : '.csv,.txt'" @change="onFile" />
       </label>
       <button v-if="sample && features.rosterImport" type="button" class="btn-ghost min-h-10 px-3 text-sm" :disabled="busy" @click="trySample"><Icon name="camera" :size="16" />{{ $t('roster.sample') }}</button>
       <span class="ml-auto inline-flex rounded-full bg-surface-solid p-1 text-sm shadow-sm" role="group" :aria-label="$t('roster.view')">

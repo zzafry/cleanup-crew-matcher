@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { features } from '../../config/features'
 import type { DemoSet } from '../../lib/demo'
+import { IMAGE_ACCEPT } from '../../lib/image'
 import { orgApi, type SavedSummary } from '../../lib/org'
 import { readSop } from '../../lib/sop'
 import type { Sop } from '../../lib/types'
@@ -64,11 +65,11 @@ async function demo(set: DemoSet) {
   try { await op.loadDemo(set) } finally { loading.value = null }
 }
 
-async function onPhotos(e: Event) {
+async function onPhotos(e: Event, fromCamera = false) {
   const input = e.target as HTMLInputElement
   notice.value = ''
   try {
-    const left = await op.addPhotos([...(input.files ?? [])])
+    const left = await op.addPhotos([...(input.files ?? [])], fromCamera)
     if (left) notice.value = t('inputs.leftOut', { n: left, max: MAX_HOUSES })
   } catch {
     notice.value = t('inputs.badPhoto')
@@ -112,10 +113,17 @@ function submit() {
           <h2 id="h-houses" class="flex items-center gap-2 text-lg font-bold"><Icon name="camera" />{{ $t('inputs.housesTitle') }} <span class="text-muted">{{ op.houses.length }}/{{ MAX_HOUSES }}</span></h2>
           <p class="text-sm text-muted">{{ $t('inputs.housesHint', { max: MAX_HOUSES }) }}</p>
         </div>
-        <label class="btn-ghost cursor-pointer" :class="{ 'pointer-events-none opacity-50': op.houses.length >= MAX_HOUSES }">
-          <Icon name="upload" />{{ $t('inputs.addPhotos') }}
-          <input class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" multiple :disabled="op.houses.length >= MAX_HOUSES" @change="onPhotos" />
-        </label>
+        <div class="flex flex-wrap gap-2">
+          <!-- M8: phones open the back camera directly; on a computer this button is hidden -->
+          <label class="btn-primary hidden cursor-pointer [@media(pointer:coarse)]:inline-flex" :class="{ 'pointer-events-none opacity-50': op.houses.length >= MAX_HOUSES }">
+            <Icon name="camera" />{{ $t('inputs.takePhoto') }}
+            <input class="sr-only" type="file" accept="image/*" capture="environment" :disabled="op.houses.length >= MAX_HOUSES" @change="onPhotos($event, true)" />
+          </label>
+          <label class="btn-ghost cursor-pointer" :class="{ 'pointer-events-none opacity-50': op.houses.length >= MAX_HOUSES }">
+            <Icon name="upload" />{{ $t('inputs.addPhotos') }}
+            <input class="sr-only" type="file" :accept="IMAGE_ACCEPT" multiple :disabled="op.houses.length >= MAX_HOUSES" @change="onPhotos" />
+          </label>
+        </div>
       </div>
       <div class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <article v-for="h in op.houses" :key="h.photoUrl" class="rounded-2xl bg-surface-solid p-3 shadow-sm">
@@ -134,7 +142,7 @@ function submit() {
       </div>
     </section>
 
-    <div class="grid gap-5 lg:grid-cols-2">
+    <div class="grid gap-5 lg:grid-cols-2 [&>*]:min-w-0">
       <section class="glass rounded-3xl p-5 lg:col-span-2" aria-labelledby="h-roster">
         <h2 id="h-roster" class="flex items-center gap-2 text-lg font-bold"><Icon name="users" />{{ $t('inputs.rosterTitle') }}</h2>
         <p class="text-sm text-muted">{{ $t('inputs.rosterHint') }}</p>
@@ -188,7 +196,7 @@ function submit() {
           <template v-if="!appMode">
             <button type="button" class="btn-ghost min-h-9 px-3" :disabled="!!sopBusy" @click="useSampleSop">{{ $t('sop.sample') }}</button>
             <label class="btn-ghost min-h-9 cursor-pointer px-3" :class="{ 'pointer-events-none opacity-60': sopBusy }">{{ $t('sop.upload') }}
-              <input type="file" class="sr-only" accept=".pdf,.docx,.doc,.txt,.md,image/jpeg,image/png" @change="onSop" />
+              <input type="file" class="sr-only" accept=".pdf,.docx,.doc,.txt,.md,image/jpeg,image/png,image/heic,image/heif,.heic,.heif" @change="onSop" />
             </label>
           </template>
           <RouterLink v-else to="/app/sop" class="btn-ghost min-h-9 px-3">{{ $t('sop.manage') }}</RouterLink>
