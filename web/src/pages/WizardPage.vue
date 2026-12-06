@@ -9,6 +9,7 @@ import StepAssess from '../components/wizard/StepAssess.vue'
 import StepBrief from '../components/wizard/StepBrief.vue'
 import StepInputs from '../components/wizard/StepInputs.vue'
 import StepPlan from '../components/wizard/StepPlan.vue'
+import { piiHidden } from '../lib/api'
 import { useOperation } from '../stores/operation'
 
 // M2 wizard. The step lives in the URL (?step=3) so the browser's Back button works.
@@ -93,6 +94,9 @@ async function plan() {
       <span class="text-muted">{{ restored ? $t('op.restored') : $t('op.demoNote') }}</span>
       <button class="btn-ghost min-h-9 px-3 text-sm" @click="startOver"><Icon name="refresh" :size="16" />{{ $t('op.startOver') }}</button>
     </div>
+    <p v-if="piiHidden" class="mb-4 flex items-center gap-2 rounded-2xl bg-ok-soft p-3 text-sm font-semibold text-ok" role="status">
+      <Icon name="shield" :size="16" />{{ $t('op.piiHidden') }}
+    </p>
     <p v-if="loadError" class="glass mb-4 rounded-2xl p-4 font-semibold text-bad" role="alert">{{ loadError }}</p>
     <nav class="sticky top-2 z-10 mb-6" aria-label="Steps">
       <ol class="flex gap-1 overflow-x-auto rounded-full border border-line bg-surface-solid p-1.5 shadow-md">

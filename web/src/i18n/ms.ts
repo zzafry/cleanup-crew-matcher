@@ -45,7 +45,7 @@ const ms: typeof en = {
     housesTitle: 'Rumah', housesHint: 'Satu gambar bagi setiap rumah, dinamakan ikut rumah (H1.jpg…). Tiada wajah, nombor plat atau nombor rumah. Paling banyak {max}.',
     addPhotos: 'Tambah gambar rumah', houseId: 'ID rumah', notes: 'Catatan', notesHint: 'ID ; kawasan, jarak ; jenis rumah ; penghuni ; kerja diperlukan', remove: 'Buang {id}',
     leftOut: '{n} gambar tidak dimasukkan: had ialah {max} rumah.', badPhoto: 'Gambar tidak dapat dibaca. Gunakan JPEG atau PNG (HEIC iPhone belum disokong).',
-    rosterTitle: 'Senarai sukarelawan', rosterHint: 'Import mana-mana fail senarai atau gambar senarai kertas, kemudian semak dan sunting jadual.',
+    rosterTitle: 'Senarai sukarelawan', rosterHint: 'Import mana-mana fail senarai atau gambar senarai kertas, kemudian semak dan sunting jadual. Nombor telefon, IC dan e-mel disembunyikan daripada AI secara automatik.',
     rulesTitle: 'Peraturan krew', hardTitle: 'Peraturan wajib (disemak oleh kod)', textRules: 'Peraturan lain (diikut oleh AI)',
     date: 'Tarikh pembersihan', start: 'Mula', end: 'Tamat', minAge: 'Umur minimum', maxCrew: 'Saiz krew maksimum', needs: 'Setiap krew perlukan',
     exactAge: 'Tanya umur sebenar jika tidak jelas (cth. “18+”)', structural: 'Kemungkinan kerosakan struktur → Belum sedia',
@@ -133,7 +133,7 @@ const ms: typeof en = {
     rosters: 'Senarai tersimpan', rules: 'Set peraturan tersimpan', new: 'Baharu', name: 'Nama', save: 'Simpan', saved: 'Disimpan', delete: 'Padam', empty: 'Belum ada yang disimpan.',
     load: 'Muatkan yang tersimpan…', saveAs: 'Simpan untuk digunakan semula', namePrompt: 'Nama untuk {kind} ini:', rosterKind: 'senarai', rulesKind: 'set peraturan',
   },
-  op: { name: 'Nama operasi', save: 'Simpan', saving: 'Menyimpan…', savedAt: 'Disimpan {time}', demoNote: 'Mod demo: disimpan dalam pelayar ini sahaja.', restored: 'Sesi demo terakhir anda telah dipulihkan (disimpan dalam pelayar ini sahaja).', startOver: 'Mula semula', signInToSave: 'Log masuk untuk menyimpan', back: 'Semua operasi' },
+  op: { piiHidden: 'Nombor telefon, IC dan e-mel dalam teks anda disembunyikan sebelum AI membacanya.', name: 'Nama operasi', save: 'Simpan', saving: 'Menyimpan…', savedAt: 'Disimpan {time}', demoNote: 'Mod demo: disimpan dalam pelayar ini sahaja.', restored: 'Sesi demo terakhir anda telah dipulihkan (disimpan dalam pelayar ini sahaja).', startOver: 'Mula semula', signInToSave: 'Log masuk untuk menyimpan', back: 'Semua operasi' },
   settings: {
     title: 'Tetapan organisasi', members: 'Ahli', invite: 'Jemput penyelaras', inviteHint: 'Anda akan mendapat kod untuk dihantar kepada mereka. Mereka mendaftar dengan alamat e-mel ini dan memasukkan kod untuk menyertai.', codeFor: 'Kod jemputan untuk {email}:', codeExpires: 'Sah selama 14 hari. Hantar melalui WhatsApp atau secara bersemuka.', email: 'E-mel',
     send: 'Jemput', role: { admin: 'Pentadbir', coordinator: 'Penyelaras' }, remove: 'Buang', pending: 'Dijemput, belum menyertai', you: 'anda',
