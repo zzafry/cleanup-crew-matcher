@@ -28,7 +28,7 @@ const notAssignable = computed(() => (op.plan?.volunteer_checks ?? []).filter((v
           <p v-if="byHouse[c.house_id].tasks.length"><b>{{ $t('assess.tasks') }}:</b> {{ byHouse[c.house_id].tasks.join('; ') }}</p>
           <ul v-if="byHouse[c.house_id].hazards.length">
             <li v-for="(z, i) in byHouse[c.house_id].hazards" :key="i">
-              <b>⚠ {{ z.category }}:</b> {{ z.seen_or_reported }} → {{ z.hand_off_to }}
+              <b>⚠ {{ $te(`assess.category.${z.category}`) ? $t(`assess.category.${z.category}`) : z.category }}:</b> {{ z.seen_or_reported }} → {{ z.hand_off_to }}
               <i v-if="z.sop_section"> (SOP §{{ z.sop_section }}: “{{ z.sop_quote }}”)</i>
             </li>
           </ul>
