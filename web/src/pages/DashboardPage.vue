@@ -95,7 +95,7 @@ const dayLabel = (iso: string) => d(new Date(`${iso}T00:00:00`), { day: 'numeric
   </section>
 
   <section v-else class="mx-auto max-w-6xl">
-    <header class="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <header class="rise mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
         <h1 class="text-3xl font-bold tracking-tight md:text-4xl">{{ greeting }}, {{ account.me.org.name }}</h1>
         <p class="mt-1 text-sm text-muted">{{ d(new Date(), { dateStyle: 'full' } as never) }} · {{ $t('dash.lead', { n: ops.length }) }}</p>
@@ -114,7 +114,7 @@ const dayLabel = (iso: string) => d(new Date(`${iso}T00:00:00`), { day: 'numeric
 
     <div class="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
       <!-- latest operation -->
-      <section class="card-accent flex flex-col gap-6 rounded-[2rem] p-6 sm:flex-row sm:items-center md:p-8">
+      <section class="card-accent rise flex flex-col gap-6 rounded-[2rem] p-6 sm:flex-row sm:items-center md:p-8" style="--i: 1">
         <template v-if="latest">
           <div class="min-w-0 flex-1">
             <p class="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold">{{ $t('dash.latest') }} · {{ $t(`dash.status.${latest.status || 'draft'}`) }}</p>
@@ -144,7 +144,7 @@ const dayLabel = (iso: string) => d(new Date(`${iso}T00:00:00`), { day: 'numeric
       </section>
 
       <!-- upcoming clean-ups -->
-      <section class="glass rounded-[2rem] p-5" aria-labelledby="h-upcoming">
+      <section class="glass rise rounded-[2rem] p-5" style="--i: 2" aria-labelledby="h-upcoming">
         <h2 id="h-upcoming" class="font-bold">{{ $t('dash.upcoming') }}</h2>
         <ol class="mt-3 grid grid-cols-7 gap-1 text-center">
           <li v-for="(w, i) in week" :key="w.iso" class="rounded-2xl py-1.5 text-xs" :class="i === 0 ? 'card-accent' : 'bg-surface-solid/70'">
@@ -166,15 +166,15 @@ const dayLabel = (iso: string) => d(new Date(`${iso}T00:00:00`), { day: 'numeric
     </div>
 
     <div class="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <StatTile :value="ops.length" :label="$t('dash.tiles.ops')" icon="spark" />
-      <StatTile :value="sum('houses')" :label="$t('dash.tiles.houses')" icon="home" />
-      <StatTile :value="sum('approved')" :label="$t('dash.tiles.approved')" icon="check" />
-      <RouterLink to="/app/rosters" class="block rounded-3xl"><StatTile :value="account.pendingCount" :label="$t('dash.tiles.pending')" icon="users" :highlight="account.pendingCount > 0" :note="account.pendingCount ? $t('dash.review') : undefined" /></RouterLink>
+      <StatTile :value="ops.length" :label="$t('dash.tiles.ops')" icon="spark" class="rise" style="--i: 3" />
+      <StatTile :value="sum('houses')" :label="$t('dash.tiles.houses')" icon="home" class="rise" style="--i: 4" />
+      <StatTile :value="sum('approved')" :label="$t('dash.tiles.approved')" icon="check" class="rise" style="--i: 5" />
+      <RouterLink to="/app/rosters" class="rise block rounded-3xl" style="--i: 6"><StatTile :value="account.pendingCount" :label="$t('dash.tiles.pending')" icon="users" :highlight="account.pendingCount > 0" :note="account.pendingCount ? $t('dash.review') : undefined" /></RouterLink>
     </div>
 
     <h2 class="mb-3 mt-8 text-lg font-bold">{{ $t('dash.title') }}</h2>
     <ul class="grid gap-3">
-      <li v-for="op in ops" :key="op.id" class="glass lift flex flex-wrap items-center justify-between gap-3 rounded-3xl p-5">
+      <li v-for="(op, i) in ops" :key="op.id" :style="{ '--i': Math.min(i, 8) + 7 }" class="glass lift rise flex flex-wrap items-center justify-between gap-3 rounded-3xl p-5">
         <div>
           <RouterLink :to="`/app/operations/${op.id}`" class="text-lg font-bold hover:underline">{{ op.name }}</RouterLink>
           <p class="text-sm text-muted">{{ op.summary?.date ? dayLabel(op.summary.date) + ' · ' : '' }}{{ $t('dash.updated', { when: when(op.updated), who: op.updated_by }) }}</p>

@@ -16,7 +16,7 @@ const notAssignable = computed(() => (op.plan?.volunteer_checks ?? []).filter((v
 
       <section v-for="c in op.plan.crews" :key="op.crewKey(c)" class="crew">
         <h2>
-          {{ c.crew !== '-' ? c.crew + ' · ' : '' }}{{ c.house_id }}
+          {{ op.crewTitle(c) }}
           <span v-if="byHouse[c.house_id]"> · {{ byHouse[c.house_id].priority }} · {{ byHouse[c.house_id].area }}</span>
           <b :class="c.status === 'ready' ? 'ok' : 'bad'">{{ c.status === 'ready' ? $t('plan.ready') : $t('plan.notReady') }}</b>
           <b v-if="op.approved.includes(op.crewKey(c))" class="ok">✓ {{ $t('plan.approved') }}</b>
@@ -28,7 +28,7 @@ const notAssignable = computed(() => (op.plan?.volunteer_checks ?? []).filter((v
           <p v-if="byHouse[c.house_id].tasks.length"><b>{{ $t('assess.tasks') }}:</b> {{ byHouse[c.house_id].tasks.join('; ') }}</p>
           <ul v-if="byHouse[c.house_id].hazards.length">
             <li v-for="(z, i) in byHouse[c.house_id].hazards" :key="i">
-              <b>⚠ {{ z.category }}:</b> {{ z.seen_or_reported }} → {{ z.hand_off_to }}
+              <b>⚠ {{ $te(`assess.category.${z.category}`) ? $t(`assess.category.${z.category}`) : z.category }}:</b> {{ z.seen_or_reported }} → {{ z.hand_off_to }}
               <i v-if="z.sop_section"> (SOP §{{ z.sop_section }}: “{{ z.sop_quote }}”)</i>
             </li>
           </ul>

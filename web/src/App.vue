@@ -11,7 +11,9 @@ watch(locale, (l) => { op.lang = l === 'ms' ? 'Malay' : 'English'; document.docu
 </script>
 
 <template>
-  <RouterView />
+  <RouterView v-slot="{ Component, route }">
+    <Transition name="page" mode="out-in"><component :is="Component" :key="route.matched[0]?.path" /></Transition>
+  </RouterView>
   <p v-if="!online" class="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-2xl bg-ink p-3 text-center text-sm font-semibold text-canvas shadow-lg" role="status">
     {{ $t('offline.banner') }}
   </p>

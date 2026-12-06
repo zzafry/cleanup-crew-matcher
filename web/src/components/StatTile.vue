@@ -10,7 +10,7 @@ function countUp() {
   if (typeof end !== 'number' || end <= 0 || matchMedia('(prefers-reduced-motion: reduce)').matches) { shown.value = end; return }
   const t0 = performance.now()
   const step = (t: number) => {
-    const k = Math.min(1, (t - t0) / 700)
+    const k = Math.min(1, (t - t0) / 1000)
     shown.value = Math.round(end * (1 - (1 - k) ** 3))
     if (k < 1) requestAnimationFrame(step)
   }

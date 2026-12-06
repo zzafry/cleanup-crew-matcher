@@ -1,17 +1,19 @@
 <script setup lang="ts">
 import type { Crew } from '../../lib/types'
+import { useOperation } from '../../stores/operation'
 import Chip from '../Chip.vue'
 import Icon from '../Icon.vue'
 
 defineProps<{ crew: Crew; approved: boolean; blocked: Set<string> }>()
 defineEmits<{ approve: [on: boolean] }>()
+const op = useOperation()
 </script>
 
 <template>
-  <article class="glass rounded-3xl border-l-4 p-5" :class="[crew.status === 'ready' ? 'border-l-[var(--ok)]' : 'border-l-[var(--bad)]', crew.changed ? 'ring-2 ring-[var(--accent)]' : '']">
+  <article class="glass rounded-3xl border-l-4 p-5" :class="[crew.status === 'ready' ? 'border-l-[var(--ok)]' : 'border-l-[var(--bad)]', crew.changed ? 'glow-once ring-2 ring-[var(--accent)]' : '']">
     <header class="flex items-start justify-between gap-3">
       <div>
-        <h3 class="text-lg font-bold">{{ crew.crew !== '-' ? crew.crew + ' · ' : '' }}{{ crew.house_id }}</h3>
+        <h3 class="text-lg font-bold">{{ op.crewTitle(crew) }}</h3>
         <p class="text-sm text-muted">{{ crew.day }}</p>
       </div>
       <span class="flex flex-wrap justify-end gap-1.5">

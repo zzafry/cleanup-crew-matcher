@@ -21,7 +21,7 @@ const done = computed(() => op.houses.filter((h) => op.assessments[h.id]?.status
       <button class="btn-primary" :disabled="!op.allAssessed" @click="$emit('plan')"><Icon name="users" />{{ $t('assess.build') }}</button>
     </div>
     <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-      <HouseResult v-for="h in op.houses" :key="h.id" :house="h" v-bind="op.assessments[h.id]" @retry="op.assessOne(h)" />
+      <HouseResult v-for="(h, i) in op.houses" :key="h.id" class="rise" :style="{ '--i': i }" :house="h" v-bind="op.assessments[h.id]" @retry="op.assessOne(h)" />
     </div>
   </div>
 </template>

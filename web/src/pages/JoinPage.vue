@@ -32,6 +32,7 @@ const field = 'mt-1 min-h-11 w-full rounded-xl border border-line bg-canvas px-3
 </script>
 
 <template>
+  <div><!-- one root element, so page transitions can animate it -->
   <SiteHeader />
   <main class="mx-auto max-w-2xl px-4 pb-16">
     <p v-if="state === 'loading'" class="glass rounded-3xl p-6 text-muted">{{ $t('inputs.loading') }}</p>
@@ -95,4 +96,5 @@ const field = 'mt-1 min-h-11 w-full rounded-xl border border-line bg-canvas px-3
       <button class="btn-primary w-full text-base" :disabled="busy || !f.consent">{{ busy ? $t('join.sending') : $t('join.send') }}</button>
     </form>
   </main>
+  </div>
 </template>

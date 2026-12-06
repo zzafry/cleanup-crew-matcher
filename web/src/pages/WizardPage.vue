@@ -79,6 +79,7 @@ async function plan() {
 </script>
 
 <template>
+  <div><!-- one root element, so page transitions can animate it -->
   <SiteHeader v-if="!appMode" />
   <main class="mx-auto max-w-6xl pb-20" :class="appMode ? '' : 'px-4'">
     <div v-if="appMode" class="glass mb-4 flex flex-wrap items-center gap-3 rounded-3xl p-3">
@@ -113,15 +114,18 @@ async function plan() {
       </ol>
     </nav>
 
-    <StepInputs v-if="step === 1" :app-mode="appMode" @assess="assess" />
-    <StepAssess v-else-if="step === 2" @plan="plan" />
-    <StepPlan v-else-if="step === 3" @next="go(4)" @retry="plan" />
-    <StepBrief v-else-if="step === 4" />
-    <StepAsk v-else />
+    <Transition name="page" mode="out-in">
+      <StepInputs v-if="step === 1" :app-mode="appMode" @assess="assess" />
+      <StepAssess v-else-if="step === 2" @plan="plan" />
+      <StepPlan v-else-if="step === 3" @next="go(4)" @retry="plan" />
+      <StepBrief v-else-if="step === 4" />
+      <StepAsk v-else />
+    </Transition>
 
     <div class="mt-8 flex justify-between">
       <button v-if="step > 1" class="btn-ghost" @click="go(step - 1)"><Icon name="left" />{{ $t('back') }}</button><span v-else />
       <button v-if="step < 5" class="btn-ghost" :disabled="!reachable(step + 1)" @click="go(step + 1)">{{ $t('next') }}<Icon name="right" /></button>
     </div>
   </main>
+  </div>
 </template>

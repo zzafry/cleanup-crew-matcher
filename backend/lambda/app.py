@@ -23,7 +23,9 @@ bedrock = boto3.client("bedrock-runtime", config=Config(connect_timeout=3, read_
 MAX_IMAGES = 4
 MAX_TEXT = 40_000
 MAX_CHAT_TURNS = 21
-LANGUAGES = {"English": "English", "Malay": "Malay (Bahasa Melayu)"}
+# Haiku drifts into Indonesian for "Malay" (rusak, kondisi); Malaysian readers notice, so spell out the variety.
+LANGUAGES = {"English": "English", "Malay": ("Malaysian Malay (Bahasa Melayu as used in Malaysia, with Malaysian spelling and words: "
+                                             "rosak, keadaan, bersepah, elektrik, sukarelawan; never Indonesian words such as rusak, kondisi, berserakan, listrik, relawan)")}
 
 FIELDS = {
     "notes": "House notes",

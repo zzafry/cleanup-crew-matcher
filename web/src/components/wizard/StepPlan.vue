@@ -58,7 +58,7 @@ const tiles = computed(() => [
     </section>
 
     <template v-else-if="op.plan">
-      <section class="card-accent flex flex-col gap-6 rounded-[2rem] p-6 sm:flex-row sm:items-center md:p-8">
+      <section class="card-accent rise flex flex-col gap-6 rounded-[2rem] p-6 sm:flex-row sm:items-center md:p-8">
         <div class="min-w-0 flex-1">
           <p class="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold"><Icon name="shield" :size="14" />{{ $t('plan.by', { model: op.plan.model }) }}</p>
           <h2 class="mt-4 text-3xl font-bold leading-tight tracking-tight md:text-4xl">
@@ -74,7 +74,7 @@ const tiles = computed(() => [
         <Ring :value="crews.length ? ready / crews.length : 0" :text="`${crews.length ? Math.round((100 * ready) / crews.length) : 0}%`" :caption="$t('plan.hero.ring')" />
       </section>
       <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile v-for="t in tiles" :key="t.l" :value="t.v" :label="$t(`plan.tiles.${t.l}`)" :tone="t.tone" :icon="t.icon" :highlight="t.highlight" />
+        <StatTile v-for="(t, i) in tiles" :key="t.l" :value="t.v" :label="$t(`plan.tiles.${t.l}`)" :tone="t.tone" :icon="t.icon" :highlight="t.highlight" class="rise" :style="{ '--i': i + 1 }" />
       </div>
       <p v-if="op.plan.fallback_reason"><Chip tone="warn">{{ $t('plan.fallback', { reason: op.plan.fallback_reason }) }}</Chip></p>
       <div v-if="op.plan.possible_duplicates.length" class="rounded-2xl bg-warn-soft p-4 text-sm font-semibold text-warn">
@@ -99,7 +99,7 @@ const tiles = computed(() => [
       </section>
 
       <div class="grid gap-5 md:grid-cols-2">
-        <CrewCard v-for="c in op.plan.crews" :key="op.crewKey(c)" :crew="c" :blocked="blocked"
+        <CrewCard v-for="(c, i) in op.plan.crews" :key="op.crewKey(c)" class="rise" :style="{ '--i': Math.min(i, 9) + 5 }" :crew="c" :blocked="blocked"
                   :approved="op.approved.includes(op.crewKey(c))" @approve="op.toggleApprove(op.crewKey(c), $event)" />
       </div>
 
