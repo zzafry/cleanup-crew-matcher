@@ -43,7 +43,7 @@ export default {
     housesTitle: 'Houses', housesHint: 'One photo per house, named after the house (H1.jpg…). No faces, number plates or house numbers. Up to {max}.',
     addPhotos: 'Add house photos', houseId: 'House ID', notes: 'Notes', notesHint: 'ID ; area, distance ; house type ; residents ; work needed', remove: 'Remove {id}',
     leftOut: '{n} photo(s) left out: the limit is {max} houses.', badPhoto: 'Could not read a photo. Use JPEG or PNG (iPhone HEIC is not supported yet).',
-    rosterTitle: 'Volunteer roster', rosterHint: 'Import any roster file or a photo of a paper list, then check and edit the table.',
+    rosterTitle: 'Volunteer roster', rosterHint: 'Import any roster file or a photo of a paper list, then check and edit the table. Phone, IC and email numbers are hidden from the AI automatically.',
     rulesTitle: 'Crew rules', hardTitle: 'Hard rules (checked by code)', textRules: 'Other rules (followed by the AI)',
     date: 'Clean-up date', start: 'Start', end: 'End', minAge: 'Minimum age', maxCrew: 'Max crew size', needs: 'Every crew needs',
     exactAge: 'Ask for exact age when it is unclear (e.g. “18+”)', structural: 'Possible structural damage → Not ready',
@@ -131,7 +131,7 @@ export default {
     rosters: 'Saved rosters', rules: 'Saved rule sets', new: 'New', name: 'Name', save: 'Save', saved: 'Saved', delete: 'Delete', empty: 'Nothing saved yet.',
     load: 'Load saved…', saveAs: 'Save for reuse', namePrompt: 'Name for this {kind}:', rosterKind: 'roster', rulesKind: 'rule set',
   },
-  op: { name: 'Operation name', save: 'Save', saving: 'Saving…', savedAt: 'Saved {time}', demoNote: 'Demo mode: kept only in this browser.', restored: 'Your last demo session was restored (kept only in this browser).', startOver: 'Start over', signInToSave: 'Sign in to save', back: 'All operations' },
+  op: { piiHidden: 'Phone, IC and email numbers in your text were hidden before the AI saw it.', name: 'Operation name', save: 'Save', saving: 'Saving…', savedAt: 'Saved {time}', demoNote: 'Demo mode: kept only in this browser.', restored: 'Your last demo session was restored (kept only in this browser).', startOver: 'Start over', signInToSave: 'Sign in to save', back: 'All operations' },
   settings: {
     title: 'Organisation settings', members: 'Members', invite: 'Invite a coordinator', inviteHint: 'You get a code to send them. They sign up with this email address and enter the code to join.', codeFor: 'Invite code for {email}:', codeExpires: 'Valid for 14 days. Send it by WhatsApp or in person.', email: 'Email',
     send: 'Invite', role: { admin: 'Admin', coordinator: 'Coordinator' }, remove: 'Remove', pending: 'Invited, not joined yet', you: 'you',

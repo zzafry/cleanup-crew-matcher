@@ -13,6 +13,8 @@ import os
 import boto3
 from botocore.config import Config
 
+import pii
+
 MODEL_ID = os.environ["MODEL_ID"]
 ALLOWED_ORIGIN = os.environ["ALLOWED_ORIGIN"]
 # API Gateway cuts every request at 29 s and the Lambda at 25 s: give up on Bedrock first so the user sees a real error.
@@ -266,9 +268,10 @@ def handler(event, context):
         if body.get("task") in SIGNUP_TASKS:  # no sign-in: anyone with the organisation's link
             import org
             return reply(*org.public(body))
+        hidden = {"pii_masked": n} if (n := pii.mask_body(body)) else {}  # M7: before anything reaches the AI
         if body.get("task") in V2_TASKS:
             import v2  # imported lazily: v2 builds on this module
-            return reply(200, {"data": v2.run(body)})
+            return reply(200, {"data": v2.run(body), **hidden})
         req = build_request(body)
         resp = bedrock.converse(**req)
     except (BadRequest, json.JSONDecodeError) as e:
@@ -282,11 +285,11 @@ def handler(event, context):
     if resp.get("stopReason") == "max_tokens":
         if "toolConfig" in req:  # a cut-off form is unusable
             return reply(502, {"error": "The answer was too long and got cut off. Try fewer houses at once."})
-        return reply(200, {"text": "".join(b.get("text", "") for b in blocks) + "\n\n_(Answer was cut short.)_"})
+        return reply(200, {"text": "".join(b.get("text", "") for b in blocks) + "\n\n_(Answer was cut short.)_", **hidden})
     if "toolConfig" in req:
         data = next((b["toolUse"]["input"] for b in blocks if "toolUse" in b), None)
         if not isinstance(data, dict):
             print(f"No tool output: {blocks!r}")
             return reply(502, {"error": "The AI did not return the expected form. Please try again."})
-        return reply(200, {"data": guard_crew_plan(data) if body["task"] == "crew_plan" else data})
-    return reply(200, {"text": "".join(b.get("text", "") for b in blocks)})
+        return reply(200, {"data": guard_crew_plan(data) if body["task"] == "crew_plan" else data, **hidden})
+    return reply(200, {"text": "".join(b.get("text", "") for b in blocks), **hidden})
