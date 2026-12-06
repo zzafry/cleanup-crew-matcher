@@ -55,6 +55,43 @@ class BuildPlan(unittest.TestCase):
         self.assertEqual(out["model"], "Claude Haiku 4.5")
 
 
+class Replan(unittest.TestCase):
+    def run_replan(self, ai_answer, instruction="W02 cannot come"):
+        prev, _ = BuildPlan.run_plan(BuildPlan(), lambda *a: json.loads(json.dumps(AI_PLAN)))
+        job = {**JOB, "replan": {"instruction": instruction, "previous": prev}}
+        with mock.patch.object(v2, "bedrock_form", return_value=json.loads(json.dumps(ai_answer))) as bf, mock.patch.object(v2, "PLAN_MODEL", ""):
+            stages = []
+            return v2.build_plan(job, stages.append), stages, bf
+
+    def test_reuses_checks_and_blocks_people_taken_out(self):
+        # the AI says W02 is out but still leaves W02 in crew A: the code must catch it
+        answer = {"unavailable": ["W02"], "summary": "Took W02 out", "gaps": [], "crews": [
+            {"crew": "A", "house_id": "B1", "status": "ready", "missing": "", "members": [{"id": "W01", "role": "team leader"}, {"id": "W02", "role": "first aider"}]},
+            {"crew": "B", "house_id": "B2", "status": "not_ready", "missing": "structure", "members": [{"id": "W01", "role": "team leader"}]}]}
+        out, stages, bf = self.run_replan(answer)
+        self.assertEqual(stages, ["plan", "checks"])  # no second roster reading
+        self.assertEqual(bf.call_args.args[2], "new_crew_plan")
+        self.assertIn("W02 cannot come", bf.call_args.args[1][0]["text"])
+        w02 = next(v for v in out["volunteer_checks"] if v["id"] == "W02")
+        self.assertFalse(w02["can_be_assigned"])
+        self.assertIn("Taken out by the coordinator", w02["reasons"][0])
+        self.assertEqual(out["crews"][0]["status"], "not_ready")
+        self.assertEqual(out["replan"], {"instruction": "W02 cannot come", "summary": "Took W02 out"})
+
+    def test_marks_only_changed_crews(self):
+        answer = {"unavailable": [], "summary": "", "gaps": [], "crews": [
+            {"crew": "A", "house_id": "B1", "status": "not_ready", "missing": "", "members": [{"id": "W01", "role": "team leader"}, {"id": "W02", "role": "first aider"}, {"id": "W06", "role": "cleaner"}]},
+            {"crew": "B", "house_id": "B2", "status": "not_ready", "missing": "", "members": []}]}
+        out, _, _ = self.run_replan(answer)
+        self.assertEqual([c["changed"] for c in out["crews"]], [False, True])
+
+    def test_bad_replan_requests(self):
+        for r in [{"instruction": "", "previous": {"volunteer_checks": [], "crews": []}}, {"instruction": "x" * 501, "previous": {"volunteer_checks": [], "crews": []}},
+                  {"instruction": "W02 out", "previous": {"crews": []}}, "W02 out"]:
+            with self.subTest(r=str(r)[:40]), self.assertRaises(app.BadRequest):
+                v2.read_replan(r)
+
+
 class ListFields(unittest.TestCase):
     def test_string_lists_from_the_model_become_lists(self):
         self.assertEqual(v2.as_list("1. Remove wet carpet 2. Shovel mud (living room, kitchen) 3. Mop"),

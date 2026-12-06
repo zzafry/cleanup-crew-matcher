@@ -8,13 +8,16 @@ defineEmits<{ approve: [on: boolean] }>()
 </script>
 
 <template>
-  <article class="glass rounded-3xl border-l-4 p-5" :class="crew.status === 'ready' ? 'border-l-[var(--ok)]' : 'border-l-[var(--bad)]'">
+  <article class="glass rounded-3xl border-l-4 p-5" :class="[crew.status === 'ready' ? 'border-l-[var(--ok)]' : 'border-l-[var(--bad)]', crew.changed ? 'ring-2 ring-[var(--accent)]' : '']">
     <header class="flex items-start justify-between gap-3">
       <div>
         <h3 class="text-lg font-bold">{{ crew.crew !== '-' ? crew.crew + ' · ' : '' }}{{ crew.house_id }}</h3>
         <p class="text-sm text-muted">{{ crew.day }}</p>
       </div>
+      <span class="flex flex-wrap justify-end gap-1.5">
+      <Chip v-if="crew.changed" tone="accent">{{ $t('plan.replan.changed') }}</Chip>
       <Chip :tone="crew.status === 'ready' ? 'ok' : 'bad'"><Icon :name="crew.status === 'ready' ? 'check' : 'x'" :size="12" />{{ crew.status === 'ready' ? $t('plan.ready') : $t('plan.notReady') }}</Chip>
+      </span>
     </header>
 
     <p v-if="crew.status !== 'ready' && crew.members.length" class="mt-2 text-sm text-muted">{{ $t('plan.proposed') }}</p>

@@ -153,6 +153,20 @@ missing, and you may list the members you would propose. Houses with possible st
 rules say so. Transport: volunteers without their own transport may only travel beyond the stated distance in a crew member's vehicle
 with free seats. Keep every note to 12 words or fewer. Use only the people and facts given; never invent volunteers or qualifications."""
 
+# M9: change an existing plan with one instruction. The AI edits the crews; the code re-checks all of them afterwards.
+REPLAN = {**PLAN, "required": ["unavailable", "summary", *PLAN["required"]], "properties": {
+    "unavailable": arr({**S, "description": "ids of volunteers the instruction says cannot come or must be removed"}),
+    "summary": {**S, "description": "one line: what you changed"}, **PLAN["properties"]}}
+REPLAN_PROMPT = """You change an existing volunteer crew plan for flood-hit houses, following the coordinator's instruction.
+Change only what the instruction needs and keep every other crew exactly as it is (same crew letter, house and members).
+The volunteer checks below were done by code and are final: use ONLY volunteers marked can_be_assigned, and give a member a role of
+team leader, first aider or electrician ONLY if that role is in their counts_as. Never put one person in two crews.
+If the instruction asks for something that breaks a hard rule or crew rule, do not do it: keep the rule and say so in summary.
+Put in unavailable every volunteer the instruction says cannot come or must be taken out. Return every crew, changed or not.
+If a house cannot get a crew that meets all rules, mark it not_ready and say exactly what is missing.
+Keep every note to 12 words or fewer. Use only the people and facts given; never invent volunteers or qualifications."""
+MAX_INSTRUCTION = 500
+
 TASKS = ("assess_house", "plan_start", "job_status")
 
 
@@ -242,6 +256,8 @@ def plan_start(body, language):
         raise BadRequest(f"'houses' must list 1 to {MAX_HOUSES} assessed houses.")
     job = {"houses": houses, "roster": text_field(body, "roster"), "rules": text_field(body, "rules"),
            "settings": read_settings(body), "language": language}
+    if "replan" in body:
+        job["replan"] = read_replan(body["replan"])
     if len(json.dumps(job)) > 200_000:
         raise BadRequest("The operation is too large. Use fewer houses or shorter notes.")
     job_id = uuid.uuid4().hex
@@ -249,6 +265,16 @@ def plan_start(body, language):
                           "expires": int(time.time()) + 86400})
     _lambda.invoke(FunctionName=WORKER, InvocationType="Event", Payload=json.dumps({"job_id": job_id, "job": job}).encode())
     return {"job_id": job_id}
+
+
+def read_replan(r):
+    r = r if isinstance(r, dict) else {}
+    instruction, prev = str(r.get("instruction") or "").strip(), r.get("previous")
+    if not instruction or len(instruction) > MAX_INSTRUCTION:
+        raise BadRequest(f"Write what should change, in {MAX_INSTRUCTION} characters or fewer.")
+    if not isinstance(prev, dict) or not all(isinstance(prev.get(k), list) for k in ("volunteer_checks", "crews")):
+        raise BadRequest("'replan.previous' must be the current crew plan.")
+    return {"instruction": instruction, "previous": prev}
 
 
 def sop_start(body):
@@ -317,12 +343,16 @@ def _stage(job_id, stage, **extra):
 
 def build_plan(job, on_stage=lambda stage: None):
     """The whole crew-plan pipeline. Pure apart from the AI calls, so tests can fake those."""
-    s, lang = job["settings"], job["language"]
-    on_stage("roster")
-    roster = bedrock_form(f"{ROSTER_PROMPT}\n\n{settings_text(s)}", [{"text": job["roster"]}], "roster", ROSTER, 6000, _bedrock_slow)
-    volunteers = roster.get("volunteers", [])
-    checks = [engine.check_volunteer(v, s) for v in volunteers]
-    duplicates = engine.possible_duplicates(volunteers)
+    s, lang, replan = job["settings"], job["language"], job.get("replan")
+    if replan:  # the roster was already checked for the current plan: reuse those checks
+        prev = replan["previous"]
+        checks, duplicates = json.loads(json.dumps(prev["volunteer_checks"])), prev.get("possible_duplicates", [])
+    else:
+        on_stage("roster")
+        roster = bedrock_form(f"{ROSTER_PROMPT}\n\n{settings_text(s)}", [{"text": job["roster"]}], "roster", ROSTER, 6000, _bedrock_slow)
+        volunteers = roster.get("volunteers", [])
+        checks = [engine.check_volunteer(v, s) for v in volunteers]
+        duplicates = engine.possible_duplicates(volunteers)
 
     on_stage("plan")
     houses = {h.get("house_id"): {"hazards": {z.get("category") for z in h.get("hazards", [])}, "bulky": bool(h.get("bulky_waste"))}
@@ -331,12 +361,17 @@ def build_plan(job, on_stage=lambda stage: None):
                for h in job["houses"]]
     text = (f"## Hard rules\n{settings_text(s)}\n\n## Crew rules\n{job['rules']}\n\n## Houses\n{json.dumps(summary, ensure_ascii=False)}\n\n"
             f"## Volunteer checks (by code, final)\n{json.dumps(checks, ensure_ascii=False)}")
-    system = f"{PLAN_PROMPT}\n\nWrite all free text in {lang}. Keep enum values exactly as listed."
+    prompt, schema, form = PLAN_PROMPT, PLAN, "crew_plan"
+    if replan:
+        current = [{k: c.get(k) for k in ("crew", "house_id", "members", "transport", "status", "missing")} for c in replan["previous"]["crews"]]
+        text += f"\n\n## Current plan\n{json.dumps(current, ensure_ascii=False)}\n\n## Coordinator's instruction\n{replan['instruction']}"
+        prompt, schema, form = REPLAN_PROMPT, REPLAN, "new_crew_plan"
+    system = f"{prompt}\n\nWrite all free text in {lang}. Keep enum values exactly as listed."
     model, fallback_reason = "Claude Haiku 4.5", None
     plan = None
     if PLAN_MODEL and GATEWAY_URL:
         try:
-            plan = gateway_json(PLAN_MODEL, system, text, PLAN, 2048)
+            plan = gateway_json(PLAN_MODEL, system, text, schema, 2048)
             model = {"sonnet-5.5": "Claude Sonnet 5.5"}.get(PLAN_MODEL, PLAN_MODEL)
         except urllib.error.HTTPError as e:
             fallback_reason = "gateway daily limit reached" if e.code == 429 else f"gateway error {e.code}"
@@ -345,17 +380,33 @@ def build_plan(job, on_stage=lambda stage: None):
             fallback_reason = f"gateway answer unusable ({type(e).__name__})"
             print(f"Gateway fallback: {e!r}")
     if plan is None:
-        plan = bedrock_form(system, [{"text": text}], "crew_plan", PLAN, 6000, _bedrock_slow)
+        plan = bedrock_form(system, [{"text": text}], form, schema, 6000, _bedrock_slow)
 
     on_stage("checks")
+    if replan:
+        mark_unavailable(checks, plan.get("unavailable"), replan["instruction"])
     names = {c["id"]: c["name"] for c in checks}
     for crew in plan.get("crews", []):
         crew["day"] = s["date"]
         for m in crew.get("members", []):
             m["name"] = names.get(m.get("id"), m.get("id"))
     plan = engine.guard_plan(plan, checks, houses, s)
-    return {"volunteer_checks": checks, "possible_duplicates": duplicates, "crews": plan["crews"], "gaps": plan.get("gaps", []),
-            "model": model, "fallback_reason": fallback_reason}
+    out = {"volunteer_checks": checks, "possible_duplicates": duplicates, "crews": plan["crews"], "gaps": plan.get("gaps", []),
+           "model": model, "fallback_reason": fallback_reason}
+    if replan:
+        before = {(c.get("crew"), c.get("house_id")): ({m.get("id") for m in c.get("members", [])}, c.get("status")) for c in replan["previous"]["crews"]}
+        for c in out["crews"]:
+            c["changed"] = before.get((c.get("crew"), c.get("house_id"))) != ({m.get("id") for m in c.get("members", [])}, c.get("status"))
+        out["replan"] = {"instruction": replan["instruction"], "summary": str(plan.get("summary") or "")[:300]}
+    return out
+
+
+def mark_unavailable(checks, ids, instruction):
+    """Volunteers the coordinator took out are held back, so the code checks block them in any crew."""
+    ids = {str(i) for i in ids} if isinstance(ids, list) else set()
+    for c in checks:
+        if c.get("id") in ids and c.get("can_be_assigned"):
+            c.update(can_be_assigned=False, needs_question=None, reasons=[f"Taken out by the coordinator: {instruction[:120]}", *c.get("reasons", [])])
 
 
 def worker(event, context=None):

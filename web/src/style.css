@@ -93,3 +93,19 @@ body {
 .md p { margin: 0 0 0.5rem; } .md p:last-child { margin: 0; }
 .md ul, .md ol { margin: 0 0 0.5rem; padding-left: 1.25rem; } .md ul { list-style: disc; } .md ol { list-style: decimal; }
 .md strong { font-weight: 700; }
+
+/* M9: printed crew plan (PrintPlan.vue). Only it is printed, black on white, whatever the theme. */
+.print-only { display: none; }
+@media print {
+  @page { margin: 12mm; }
+  #app { display: none !important; }
+  body { background: #fff !important; }
+  .print-only { display: block; color: #000; font: 10.5pt/1.4 system-ui, sans-serif; }
+  .print-only h1 { font-size: 16pt; font-weight: 700; }
+  .print-only .sub { color: #444; margin-bottom: 8pt; }
+  .print-only .crew { border-top: 1px solid #999; padding: 6pt 0; break-inside: avoid; }
+  .print-only h2 { font-size: 12pt; font-weight: 700; }
+  .print-only h2 b { margin-left: 6pt; font-size: 10pt; }
+  .print-only ul { list-style: disc; padding-left: 14pt; }
+  .print-only .ok { color: #0a6b2d; } .print-only .bad { color: #a11a1a; }
+}
