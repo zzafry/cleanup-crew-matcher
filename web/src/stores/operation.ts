@@ -45,12 +45,16 @@ export const useOperation = defineStore('operation', () => {
     chat.value = []
   }
 
-  async function addPhotos(files: File[]) {
+  async function addPhotos(files: File[], fromCamera = false) {
     const room = MAX_HOUSES - houses.value.length
     for (const f of files.slice(0, room)) {
-      const base = f.name.replace(/\.[^.]+$/, '').slice(0, 20) || `H${houses.value.length + 1}`
+      // a camera photo is just "image.jpg": number the house instead
+      const base = (!fromCamera && f.name.replace(/\.[^.]+$/, '').slice(0, 20)) || `H${houses.value.length + 1}`
       const id = houses.value.some((h) => h.id === base) ? `${base}-${houses.value.length + 1}` : base
-      houses.value.push({ id, notes: `${id} ; `, photoName: f.name, photoData: await toJpegBase64(f), photoUrl: URL.createObjectURL(f) })
+      const photoData = await toJpegBase64(f)
+      // a HEIC original cannot be shown by most browsers: preview the converted JPEG instead
+      const photoUrl = /hei[cf]/i.test(f.type + f.name) ? `data:image/jpeg;base64,${photoData}` : URL.createObjectURL(f)
+      houses.value.push({ id, notes: `${id} ; `, photoName: f.name, photoData, photoUrl })
     }
     return files.length - room > 0 ? files.length - room : 0 // how many were left out
   }
@@ -218,7 +222,7 @@ export const useOperation = defineStore('operation', () => {
   function snapshot(withPhotos = false) {
     return {
       houses: houses.value.map(({ id, notes, photoName, photoKey, credit, photoData, photoUrl }) =>
-        ({ id, notes, photoName, photoKey, credit, ...(withPhotos ? { photoData, photoUrl: photoUrl.startsWith('blob:') ? '' : photoUrl } : {}) })),
+        ({ id, notes, photoName, photoKey, credit, ...(withPhotos ? { photoData, photoUrl: /^(blob|data):/.test(photoUrl) ? '' : photoUrl } : {}) })),
       roster: roster.value, rules: rules.value, settings: { ...settings }, language: lang.value,
       assessments: Object.fromEntries(Object.entries(assessments).filter(([, a]) => a.data).map(([k, a]) => [k, a.data])),
       plan: plan.value, approved: approved.value, briefings: briefings.value, status: status.value,

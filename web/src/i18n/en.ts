@@ -42,7 +42,7 @@ export default {
     demoKampung: 'Demo village (4 houses)', demoReal: 'Real flood photos (3 houses)', loading: 'Loading…',
     housesTitle: 'Houses', housesHint: 'One photo per house, named after the house (H1.jpg…). No faces, number plates or house numbers. Up to {max}.',
     addPhotos: 'Add house photos', houseId: 'House ID', notes: 'Notes', notesHint: 'ID ; area, distance ; house type ; residents ; work needed', remove: 'Remove {id}',
-    leftOut: '{n} photo(s) left out: the limit is {max} houses.', badPhoto: 'Could not read a photo. Use JPEG or PNG (iPhone HEIC is not supported yet).',
+    leftOut: '{n} photo(s) left out: the limit is {max} houses.', badPhoto: 'Could not read a photo. Use JPEG, PNG or iPhone HEIC.', takePhoto: 'Take photo',
     rosterTitle: 'Volunteer roster', rosterHint: 'Import any roster file or a photo of a paper list, then check and edit the table. Phone, IC and email numbers are hidden from the AI automatically.',
     rulesTitle: 'Crew rules', hardTitle: 'Hard rules (checked by code)', textRules: 'Other rules (followed by the AI)',
     date: 'Clean-up date', start: 'Start', end: 'End', minAge: 'Minimum age', maxCrew: 'Max crew size', needs: 'Every crew needs',
