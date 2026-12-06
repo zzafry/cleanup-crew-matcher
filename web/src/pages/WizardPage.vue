@@ -62,7 +62,7 @@ onMounted(async () => {
 })
 // Save automatically after each milestone: assessed, planned or re-planned, approvals changed, briefings written.
 watch(() => [op.status, op.approved.join(), op.briefings.length, op.plan], () => {
-  if (appMode.value && op.houses.length) op.save().then(() => {
+  if (appMode.value && op.houses.length && !op.offlineAt) op.save().then(() => {
     if (!route.params.id && op.opId) router.replace({ path: `/app/operations/${op.opId}`, query: route.query })
   })
 })
@@ -94,6 +94,9 @@ async function plan() {
       <span class="text-muted">{{ restored ? $t('op.restored') : $t('op.demoNote') }}</span>
       <button class="btn-ghost min-h-9 px-3 text-sm" @click="startOver"><Icon name="refresh" :size="16" />{{ $t('op.startOver') }}</button>
     </div>
+    <p v-if="op.offlineAt" class="mb-4 rounded-2xl bg-warn-soft p-3 text-sm font-semibold text-warn" role="status">
+      {{ $t('offline.copy', { time: new Date(op.offlineAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) }) }}
+    </p>
     <p v-if="piiHidden" class="mb-4 flex items-center gap-2 rounded-2xl bg-ok-soft p-3 text-sm font-semibold text-ok" role="status">
       <Icon name="shield" :size="16" />{{ $t('op.piiHidden') }}
     </p>

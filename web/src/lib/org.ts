@@ -1,4 +1,4 @@
-import { ApiError } from './api'
+import { ApiError, OfflineError } from './api'
 import { idToken } from './auth'
 
 // Signed-in organisation API (backend/lambda/org.py). The server decides the organisation from the token.
@@ -13,7 +13,7 @@ export async function orgApi<T = unknown>(action: string, body: Record<string, u
       body: JSON.stringify({ action, ...body }),
     })
   } catch (e) {
-    throw new ApiError(e instanceof ApiError ? e.message : 'No connection to the server. Check your internet and try again.')
+    throw e instanceof ApiError ? e : new OfflineError('No connection to the server. Check your internet and try again.')
   }
   const data = await res.json().catch(() => ({}))
   if (!res.ok) throw new ApiError(data.error || data.message || `Request failed (HTTP ${res.status})`)

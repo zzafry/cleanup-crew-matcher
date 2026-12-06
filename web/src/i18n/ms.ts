@@ -133,6 +133,10 @@ const ms: typeof en = {
     rosters: 'Senarai tersimpan', rules: 'Set peraturan tersimpan', new: 'Baharu', name: 'Nama', save: 'Simpan', saved: 'Disimpan', delete: 'Padam', empty: 'Belum ada yang disimpan.',
     load: 'Muatkan yang tersimpan…', saveAs: 'Simpan untuk digunakan semula', namePrompt: 'Nama untuk {kind} ini:', rosterKind: 'senarai', rulesKind: 'set peraturan',
   },
+  offline: {
+    banner: 'Anda di luar talian. Pelan tersimpan dan demo masih boleh dibuka; penilaian, perancangan dan sembang memerlukan sambungan.',
+    copy: 'Salinan luar talian dari {time}. Perubahan tidak disimpan sehingga anda kembali dalam talian.', lastOp: 'Tiada sambungan. Operasi terakhir yang anda buka ada pada peranti ini:',
+  },
   op: { piiHidden: 'Nombor telefon, IC dan e-mel dalam teks anda disembunyikan sebelum AI membacanya.', name: 'Nama operasi', save: 'Simpan', saving: 'Menyimpan…', savedAt: 'Disimpan {time}', demoNote: 'Mod demo: disimpan dalam pelayar ini sahaja.', restored: 'Sesi demo terakhir anda telah dipulihkan (disimpan dalam pelayar ini sahaja).', startOver: 'Mula semula', signInToSave: 'Log masuk untuk menyimpan', back: 'Semua operasi' },
   settings: {
     title: 'Tetapan organisasi', members: 'Ahli', invite: 'Jemput penyelaras', inviteHint: 'Anda akan mendapat kod untuk dihantar kepada mereka. Mereka mendaftar dengan alamat e-mel ini dan memasukkan kod untuk menyertai.', codeFor: 'Kod jemputan untuk {email}:', codeExpires: 'Sah selama 14 hari. Hantar melalui WhatsApp atau secara bersemuka.', email: 'E-mel',

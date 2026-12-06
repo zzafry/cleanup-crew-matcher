@@ -1,8 +1,9 @@
 import { defineStore } from 'pinia'
 import { computed, reactive, ref } from 'vue'
-import { api, sleep } from '../lib/api'
+import { api, OfflineError, sleep } from '../lib/api'
 import { DEMO_SETS, SUNDAY, type DemoSet } from '../lib/demo'
 import { toJpegBase64 } from '../lib/image'
+import { recall, remember } from '../lib/offline'
 import { orgApi, uploadPhoto } from '../lib/org'
 import type { Assessment, Briefing, ChatMsg, HouseInput, Lang, Plan, Settings, Sop } from '../lib/types'
 
@@ -29,6 +30,7 @@ export const useOperation = defineStore('operation', () => {
   const opId = ref<string | null>(null)
   const opName = ref('')
   const saving = reactive({ status: 'idle' as Status, error: '', at: 0 })
+  const offlineAt = ref(0) // M10: > 0 when the open operation is this device's offline copy (time it was saved)
 
   const assessedList = computed(() => houses.value.map((h) => assessments[h.id]?.data).filter((a): a is Assessment => !!a))
   const allAssessed = computed(() => houses.value.length > 0 && houses.value.every((h) => assessments[h.id]?.status === 'done'))
@@ -189,6 +191,7 @@ export const useOperation = defineStore('operation', () => {
     Object.assign(settings, { ...SUNDAY, date: new Date().toISOString().slice(0, 10) })
     opId.value = null
     opName.value = name
+    offlineAt.value = 0
   }
 
   const status = computed(() => (briefings.value.length ? 'briefed' : approved.value.length ? 'approved' : plan.value ? 'planned' : assessedList.value.length ? 'assessed' : 'draft'))
@@ -212,6 +215,7 @@ export const useOperation = defineStore('operation', () => {
       const { id } = await orgApi<{ id: string }>('save', { kind: 'op', id: opId.value ?? undefined, name: opName.value || 'Untitled operation', data: snapshot() })
       opId.value = id
       Object.assign(saving, { status: 'done', at: Date.now() })
+      keepOffline()
     } catch (e) {
       Object.assign(saving, { status: 'error', error: (e as Error).message })
     }
@@ -222,7 +226,7 @@ export const useOperation = defineStore('operation', () => {
   function snapshot(withPhotos = false) {
     return {
       houses: houses.value.map(({ id, notes, photoName, photoKey, credit, photoData, photoUrl }) =>
-        ({ id, notes, photoName, photoKey, credit, ...(withPhotos ? { photoData, photoUrl: /^(blob|data):/.test(photoUrl) ? '' : photoUrl } : {}) })),
+        ({ id, notes, photoName, photoKey, credit, ...(withPhotos ? { photoData, photoUrl: /^(blob|data|https?):/.test(photoUrl) ? '' : photoUrl } : {}) })),
       roster: roster.value, rules: rules.value, settings: { ...settings }, language: lang.value,
       assessments: Object.fromEntries(Object.entries(assessments).filter(([, a]) => a.data).map(([k, a]) => [k, a.data])),
       plan: plan.value, approved: approved.value, briefings: briefings.value, status: status.value,
@@ -246,19 +250,40 @@ export const useOperation = defineStore('operation', () => {
     if (d.sop) sop.value = d.sop
   }
 
+  // shortcut: only the last opened operation is kept on the device; keep more if team leaders juggle several houses offline
+  function keepOffline() {
+    if (!opId.value) return
+    const copy = (withPhotos: boolean) => ({ op: { id: opId.value!, name: opName.value, data: snapshot(withPhotos), at: Date.now() } })
+    const full = copy(true)
+    remember(full)
+    if (recall().op?.at !== full.op.at) remember(copy(false)) // too big with photos: keep the text only
+  }
+
   async function open(id: string) {
     startNew()
-    const op = await orgApi<{ id: string; name: string; data: Record<string, any> }>('get', { kind: 'op', id })
+    let op: { id: string; name: string; data: Record<string, any> }
+    try {
+      op = await orgApi('get', { kind: 'op', id })
+    } catch (e) {
+      const saved = recall().op
+      if (!(e instanceof OfflineError) || saved?.id !== id) throw e
+      restore(saved.data)
+      opId.value = saved.id
+      opName.value = saved.name
+      offlineAt.value = saved.at
+      return
+    }
     const keys = (op.data.houses ?? []).map((h: HouseInput) => h.photoKey).filter(Boolean)
     const { urls } = keys.length ? await orgApi<{ urls: Record<string, string> }>('photo_urls', { keys }) : { urls: {} as Record<string, string> }
     restore(op.data, urls)
     opId.value = op.id
     opName.value = op.name
+    keepOffline()
   }
 
   return {
     sop,
-    opId, opName, saving, status, save, open, startNew, snapshot, restore,
+    opId, opName, saving, offlineAt, status, save, open, startNew, snapshot, restore,
     houses, roster, rules, settings, lang, assessments, job, plan, approved, briefings, briefStatus, chat,
     assessedList, allAssessed, approvedCrews, crewKey,
     addPhotos, removeHouse, loadDemo, resetResults, assessAll, assessOne, buildPlan, replan, toggleApprove, writeBriefings, ask,
