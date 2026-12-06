@@ -31,6 +31,7 @@ const ICONS = ['users', 'shield', 'cloud']
 </script>
 
 <template>
+  <div><!-- one root element, so page transitions can animate it -->
   <SiteHeader />
   <main class="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-16 pt-4 md:grid-cols-[1fr_minmax(0,440px)] md:pt-12">
     <section>
@@ -49,6 +50,7 @@ const ICONS = ['users', 'shield', 'cloud']
       <Authenticator :key="locale" :sign-up-attributes="['email']" :login-mechanisms="['email']" />
     </div>
   </main>
+  </div>
 </template>
 
 <style>

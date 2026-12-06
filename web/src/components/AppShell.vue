@@ -64,7 +64,10 @@ async function signOut() {
     </aside>
     <main class="min-w-0 p-3 md:p-6">
       <p v-if="error" class="glass rounded-2xl p-4 font-semibold text-bad" role="alert">{{ error }}</p>
-      <RouterView v-else-if="account.me" />
+      <RouterView v-else-if="account.me" v-slot="{ Component, route }">
+        <!-- an operation keeps one key: its first save turns /operations/new into /operations/<id> and must not reload the page -->
+        <Transition name="page" mode="out-in"><component :is="Component" :key="route.path.startsWith('/app/operations') ? 'op' : route.path" /></Transition>
+      </RouterView>
     </main>
   </div>
 </template>

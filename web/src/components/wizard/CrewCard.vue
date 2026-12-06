@@ -8,7 +8,7 @@ defineEmits<{ approve: [on: boolean] }>()
 </script>
 
 <template>
-  <article class="glass rounded-3xl border-l-4 p-5" :class="[crew.status === 'ready' ? 'border-l-[var(--ok)]' : 'border-l-[var(--bad)]', crew.changed ? 'ring-2 ring-[var(--accent)]' : '']">
+  <article class="glass rounded-3xl border-l-4 p-5" :class="[crew.status === 'ready' ? 'border-l-[var(--ok)]' : 'border-l-[var(--bad)]', crew.changed ? 'glow-once ring-2 ring-[var(--accent)]' : '']">
     <header class="flex items-start justify-between gap-3">
       <div>
         <h3 class="text-lg font-bold">{{ crew.crew !== '-' ? crew.crew + ' · ' : '' }}{{ crew.house_id }}</h3>

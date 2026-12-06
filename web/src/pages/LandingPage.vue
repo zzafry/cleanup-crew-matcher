@@ -31,10 +31,11 @@ const previewRows = list('landing.preview.rows')
 </script>
 
 <template>
+  <div><!-- one root element, so page transitions can animate it -->
   <SiteHeader cta />
   <main class="mx-auto max-w-6xl px-4 pb-16">
     <section class="grid items-center gap-10 py-12 md:py-20 lg:grid-cols-[1.15fr_1fr]">
-      <div>
+      <div class="rise">
         <p class="glass inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold text-accent-strong"><Icon name="spark" :size="16" />{{ $t('landing.eyebrow') }}</p>
         <h1 class="mt-5 max-w-[17ch] text-5xl font-extrabold leading-[1.02] tracking-tight md:text-7xl">
           {{ title[0] }} <em class="font-serif text-[1.12em] font-normal text-accent-strong">{{ title[1] }}</em>{{ title[2] === '.' ? '' : ' ' }}{{ title[2] }}
@@ -49,7 +50,7 @@ const previewRows = list('landing.preview.rows')
         </ul>
       </div>
       <!-- an example of the crew-plan summary, so visitors see the result before trying the demo -->
-      <div class="card-accent lift rounded-[2rem] p-6 md:p-7" :aria-label="$t('landing.preview.chip')">
+      <div class="card-accent lift rise rounded-[2rem] p-6 md:p-7" style="--i: 3" :aria-label="$t('landing.preview.chip')">
         <p class="inline-flex rounded-full bg-white/20 px-3 py-1 text-xs font-semibold">{{ $t('landing.preview.chip') }}</p>
         <div class="mt-4 flex items-center justify-between gap-4">
           <div>
@@ -69,7 +70,7 @@ const previewRows = list('landing.preview.rows')
     <section aria-labelledby="h-stats">
       <h2 id="h-stats" class="mb-4 text-sm font-bold uppercase tracking-wide text-muted">{{ $t('landing.statsTitle') }}</h2>
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatTile v-for="(s, i) in stats" :key="i" :value="s.v" :label="s.l" :icon="STAT_ICONS[i]" :highlight="i === 0" />
+        <StatTile v-for="(s, i) in stats" :key="i" :value="s.v" :label="s.l" :icon="STAT_ICONS[i]" :highlight="i === 0" class="rise" :style="{ '--i': i + 5 }" />
       </div>
     </section>
 
@@ -141,4 +142,5 @@ const previewRows = list('landing.preview.rows')
       <a :href="credits" class="underline">{{ $t('landing.credits') }}</a>
     </footer>
   </main>
+  </div>
 </template>

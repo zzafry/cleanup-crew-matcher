@@ -25,7 +25,7 @@ const tags = (d: Assessment) => [...new Map(d.hazards.map((z) => [`${z.category}
     <div class="p-5">
       <div v-if="status === 'running' || !status" class="space-y-2" aria-busy="true">
         <p class="text-sm text-muted">{{ $t('assess.waiting') }}</p>
-        <div class="h-3 w-3/4 animate-pulse rounded bg-line" /><div class="h-3 w-1/2 animate-pulse rounded bg-line" /><div class="h-3 w-2/3 animate-pulse rounded bg-line" />
+        <div class="shimmer h-3 w-3/4 rounded" /><div class="shimmer h-3 w-1/2 rounded" /><div class="shimmer h-3 w-2/3 rounded" />
       </div>
       <div v-else-if="status === 'error'" class="space-y-3">
         <p class="text-sm font-semibold text-bad">{{ $t('assess.failed') }}: {{ error }}</p>
