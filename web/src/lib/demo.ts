@@ -18,7 +18,7 @@ export const DEMO_SETS = {
   },
   real: {
     houses: [
-      { id: 'R1', file: 'real/R1.jpg', credit: `Photo: Abdul Hanif Arromy, Wikimedia Commons, ${CC_BY_SA_4}`, notes: 'R1 ; Kg Contoh Seberang, 400 m from Surau Contoh Baru ; single-storey brick house ; elderly couple ; mud and debris in the front yard, front door frame damaged' },
+      { id: 'R1', file: 'real/R1.jpg', credit: `Photo: Abdul Hanif Arromy, Wikimedia Commons, ${CC_BY_SA_4}`, notes: 'R1 ; Kg Contoh Seberang, 400 m from Surau Contoh Baru ; single-storey brick house ; elderly couple ; mud and debris in the front yard and living room ; structure checked by the district engineer: no damage' },
       { id: 'R2', file: 'real/R2.jpg', credit: `Photo: Ceball1923, Wikimedia Commons, ${CC_BY_SA_4}`, notes: 'R2 ; Kg Contoh Baru, 250 m from Surau Contoh Baru ; single-storey house ; family with a toddler ; yard still flooded, debris and rubbish around the house' },
       { id: 'R3', file: 'real/R3.jpg', credit: 'Photo: Ab Rahman, Wikimedia Commons, CC BY-SA 3.0', notes: 'R3 ; Kg Contoh Air, 2 km from Surau Contoh Baru ; wooden house on stilts over water ; fisherman family of 5 ; roof thatch damaged, walkway planks loose' },
     ],

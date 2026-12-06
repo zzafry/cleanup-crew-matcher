@@ -52,7 +52,7 @@ export default {
   steps: ['Inputs', 'Assess', 'Crew plan', 'Approve & brief', 'Ask'],
   inputs: {
     demoTitle: 'Demo mode', demoLead: 'Load a ready-made operation, or use your own photos and roster. Your work stays only in this browser.',
-    demoKampung: 'Demo village (4 houses)', demoReal: 'Real flood photos (3 houses)', loading: 'Loading…',
+    demoKampung: 'Demo village (4 houses)', demoReal: 'Real flood photos (3 houses, shows safety hand-offs)', loading: 'Loading…',
     housesTitle: 'Houses', housesHint: 'One photo per house, named after the house (H1.jpg…). No faces, number plates or house numbers. Up to {max}.',
     addPhotos: 'Add house photos', houseId: 'House ID', notes: 'Notes', notesHint: 'ID ; area, distance ; house type ; residents ; work needed', remove: 'Remove {id}',
     leftOut: '{n} photo(s) left out: the limit is {max} houses.', badPhoto: 'Could not read a photo. Use JPEG, PNG or iPhone HEIC.', takePhoto: 'Take photo',

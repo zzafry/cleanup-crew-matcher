@@ -54,7 +54,7 @@ const ms: typeof en = {
   steps: ['Maklumat', 'Nilai', 'Pelan krew', 'Lulus & taklimat', 'Tanya'],
   inputs: {
     demoTitle: 'Mod demo', demoLead: 'Muatkan operasi siap sedia, atau gunakan gambar dan senarai anda sendiri. Kerja anda kekal dalam pelayar ini sahaja.',
-    demoKampung: 'Kampung demo (4 rumah)', demoReal: 'Gambar banjir sebenar (3 rumah)', loading: 'Memuatkan…',
+    demoKampung: 'Kampung demo (4 rumah)', demoReal: 'Gambar banjir sebenar (3 rumah, tunjuk serahan keselamatan)', loading: 'Memuatkan…',
     housesTitle: 'Rumah', housesHint: 'Satu gambar bagi setiap rumah, dinamakan ikut rumah (H1.jpg…). Tiada wajah, nombor plat atau nombor rumah. Paling banyak {max}.',
     addPhotos: 'Tambah gambar rumah', houseId: 'ID rumah', notes: 'Catatan', notesHint: 'ID ; kawasan, jarak ; jenis rumah ; penghuni ; kerja diperlukan', remove: 'Buang {id}',
     leftOut: '{n} gambar tidak dimasukkan: had ialah {max} rumah.', badPhoto: 'Gambar tidak dapat dibaca. Gunakan JPEG, PNG atau HEIC iPhone.', takePhoto: 'Ambil gambar',
