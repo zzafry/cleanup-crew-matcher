@@ -196,14 +196,17 @@ def build_request(body):
     data = "\n\n".join(f"## {FIELDS[f]}\n{text_field(body, f)}" for f in fields)
     system = f"{system}\n\nWrite all free text in {language}. Keep enum values (High, ready, electrical, ...) exactly as listed."
     if task == "chat":
-        system += "\n\n" + data
+        import sop as sop_mod  # M6: cite the organisation's SOP; it goes before a cache point, the changing data after
+        sop = sop_mod.read(body)
+        head = f"{system}\n\n{sop_mod.CHAT_CITE}\n\n{sop_mod.as_text(sop)}" if sop else system
+        system_blocks = [{"text": head}, {"cachePoint": {"type": "default"}}, {"text": data}] if sop else [{"text": f"{system}\n\n{data}"}]
         messages = chat_messages(body)
     else:
         content = (photo_blocks(body) if uses_photos else []) + [{"text": data}]
         messages = [{"role": "user", "content": content}]
     req = {
         "modelId": MODEL_ID,
-        "system": [{"text": system}],
+        "system": system_blocks if task == "chat" else [{"text": system}],
         "messages": messages,
         "inferenceConfig": {"maxTokens": max_tokens, "temperature": 0.2},
     }
@@ -242,7 +245,7 @@ def reply(status, payload):
     }
 
 
-V2_TASKS = ("assess_house", "plan_start", "job_status", "roster_import")  # docs/v2/PLAN.md M2/M3/M5, see v2.py
+V2_TASKS = ("assess_house", "plan_start", "job_status", "roster_import", "sop_start")  # docs/v2/PLAN.md M2-M6, see v2.py
 SIGNUP_TASKS = ("signup_info", "signup_submit")  # M5: public volunteer sign-up form, see org.py
 
 

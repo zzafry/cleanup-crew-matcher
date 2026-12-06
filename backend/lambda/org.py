@@ -36,7 +36,7 @@ _table = boto3.resource("dynamodb").Table(TABLE) if TABLE else None
 _s3 = boto3.client("s3", config=Config(signature_version="s3v4", s3={"addressing_style": "virtual"})) if PHOTOS else None
 
 MAX_ITEM = 350_000  # DynamoDB items are limited to 400 KB
-KINDS = {"roster": "ROSTER", "rules": "RULES", "op": "OP"}
+KINDS = {"roster": "ROSTER", "rules": "RULES", "op": "OP", "sop": "SOP"}
 ID = re.compile(r"^[a-f0-9]{32}$")
 
 
@@ -214,7 +214,7 @@ def save_item(user, m, body):
     old = _table.get_item(Key=key).get("Item") or {}
     _table.put_item(Item={**key, "name": name, "data": raw, "updated": now(), "updated_by": user["email"],
                           "status": str(data.get("status", ""))[:20]})
-    label = {"ROSTER": "roster", "RULES": "rules", "OP": "operation"}[prefix]
+    label = {"ROSTER": "roster", "RULES": "rules", "OP": "operation", "SOP": "safety SOP"}[prefix]
     status = str(data.get("status", ""))[:20]
     if not old:
         audit(m["org_id"], user, f"created {label}", name)

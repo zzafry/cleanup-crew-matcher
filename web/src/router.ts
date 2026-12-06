@@ -22,7 +22,7 @@ const routes: RouteRecordRaw[] = [
       { path: 'operations/:id', component: () => import('./pages/WizardPage.vue'), meta: { module: 'M2' } },
       { path: 'rosters', component: () => import('./pages/SavedPage.vue'), props: { kind: 'roster' }, meta: { module: 'M4' } },
       { path: 'rules', component: () => import('./pages/SavedPage.vue'), props: { kind: 'rules' }, meta: { module: 'M4' } },
-      { path: 'sop', component: () => import('./pages/PlannedPage.vue'), meta: { feature: 'sop', module: 'M6' } },
+      { path: 'sop', component: () => import('./pages/SopPage.vue'), meta: { feature: 'sop', module: 'M6' } },
       { path: 'settings', component: () => import('./pages/SettingsPage.vue'), meta: { module: 'M4' } },
     ],
   },

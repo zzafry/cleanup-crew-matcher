@@ -4,7 +4,7 @@ import { api, sleep } from '../lib/api'
 import { DEMO_SETS, SUNDAY, type DemoSet } from '../lib/demo'
 import { toJpegBase64 } from '../lib/image'
 import { orgApi, uploadPhoto } from '../lib/org'
-import type { Assessment, Briefing, ChatMsg, HouseInput, Lang, Plan, Settings } from '../lib/types'
+import type { Assessment, Briefing, ChatMsg, HouseInput, Lang, Plan, Settings, Sop } from '../lib/types'
 
 export const MAX_HOUSES = 10
 type Status = 'idle' | 'running' | 'done' | 'error'
@@ -16,6 +16,7 @@ export const useOperation = defineStore('operation', () => {
   const rules = ref('')
   const settings = reactive<Settings>({ ...SUNDAY, date: new Date().toISOString().slice(0, 10) })
   const lang = ref<Lang>('English')
+  const sop = ref<Sop | null>(null) // M6: the organisation's safety SOP, cited in hazards and chat
 
   const assessments = reactive<Record<string, { status: Status; data?: Assessment; error?: string }>>({})
   const job = reactive({ status: 'idle' as Status, stage: '', error: '' })
@@ -77,7 +78,7 @@ export const useOperation = defineStore('operation', () => {
     if (!h.photoData) h.photoData = await toJpegBase64(await fetch(h.photoUrl).then((r) => r.blob())) // reopened operation
     for (let attempt = 0; ; attempt++) {
       try {
-        const data = await api<Assessment>('assess_house', { house_id: h.id, notes: h.notes, rules: rules.value, images: [{ name: h.photoName, data: h.photoData }] }, lang.value)
+        const data = await api<Assessment>('assess_house', { house_id: h.id, notes: h.notes, rules: rules.value, images: [{ name: h.photoName, data: h.photoData }], ...(sop.value ? { sop: sop.value } : {}) }, lang.value)
         assessments[h.id] = { status: 'done', data }
         return
       } catch (e) {
@@ -149,7 +150,7 @@ export const useOperation = defineStore('operation', () => {
     try {
       const answer = await api<string>('chat', {
         messages: chat.value, crew_plan: JSON.stringify(plan.value), job_cards: JSON.stringify(assessedList.value),
-        safety: 'Hazards are listed inside each job card.', roster: roster.value, rules: rules.value,
+        safety: 'Hazards are listed inside each job card.', roster: roster.value, rules: rules.value, ...(sop.value ? { sop: sop.value } : {}),
       }, lang.value)
       chat.value.push({ role: 'assistant', content: answer })
     } catch (e) {
@@ -222,6 +223,7 @@ export const useOperation = defineStore('operation', () => {
   }
 
   return {
+    sop,
     opId, opName, saving, status, save, open, startNew,
     houses, roster, rules, settings, lang, assessments, job, plan, approved, briefings, briefStatus, chat,
     assessedList, allAssessed, approvedCrews, crewKey,

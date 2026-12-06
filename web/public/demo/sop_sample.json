@@ -1,0 +1,18 @@
+{
+  "title": "Contoh Relief: Volunteer Safety SOP for Post-Flood House Clean-up (SAMPLE)",
+  "sections": [
+    {"id": "1", "title": "Purpose", "text": "This SOP applies to every volunteer at a post-flood house clean-up run by Contoh Relief. It is a sample written for the Cleanup Crew Matcher demo, not an official SOP."},
+    {"id": "2.1", "title": "Protective equipment", "text": "Every volunteer wears rubber boots, thick gloves and a face mask. Nobody enters a house in sandals or bare feet."},
+    {"id": "2.2", "title": "Volunteers under 18", "text": "Volunteers under 18 may only clean outside the house, with a parent or guardian, and never lift heavy items or handle debris."},
+    {"id": "3.1", "title": "Power and appliances", "text": "Do not switch on the main switch or touch the switchboard, sockets or any flooded appliance. Treat every wire as live until a licensed electrician has checked it."},
+    {"id": "3.2", "title": "Electrical hand-off", "text": "If water reached the sockets or the switchboard, the team leader stops work in that room and reports it to the coordinator, who arranges a licensed electrician. Report fallen power lines to TNB and keep everyone away from them."},
+    {"id": "4.1", "title": "Signs of structural damage", "text": "Cracks in walls or pillars, a sagging or stained ceiling, a soft or broken floor, or a leaning wall are signs of structural damage."},
+    {"id": "4.2", "title": "Structural hand-off", "text": "If you see any sign in 4.1, nobody enters until the authorities (JKR or Bomba) have checked the house. The coordinator marks the house Not ready."},
+    {"id": "5.1", "title": "Gas", "text": "Do not move or open gas cylinders or turn on gas stoves. If you smell gas, everyone leaves the house at once and the team leader calls Bomba."},
+    {"id": "6.1", "title": "Spoiled food and waste", "text": "Bag rotting food at once and keep it away from children. Wash your hands before eating or drinking."},
+    {"id": "6.2", "title": "Floodwater and mud", "text": "Floodwater and mud can carry leptospirosis. Cover cuts with waterproof plasters, and see a doctor if you get a fever within two weeks."},
+    {"id": "6.3", "title": "Sharp debris", "text": "Pick up broken glass and nails with tools, never with bare hands, and put them in a marked box."},
+    {"id": "7", "title": "First aid and rest", "text": "Every crew has a first aider. Take a 10-minute break every hour and drink water."},
+    {"id": "8", "title": "Reporting", "text": "The team leader reports any injury, hazard or unsafe request from a resident to the coordinator the same day."}
+  ]
+}
