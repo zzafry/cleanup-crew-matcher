@@ -6,6 +6,7 @@ import type { DemoSet } from '../../lib/demo'
 import { orgApi, type SavedSummary } from '../../lib/org'
 import { MAX_HOUSES, useOperation } from '../../stores/operation'
 import Icon from '../Icon.vue'
+import RosterEditor from '../RosterEditor.vue'
 
 const props = defineProps<{ appMode?: boolean }>()
 const emit = defineEmits<{ assess: [] }>()
@@ -52,11 +53,6 @@ async function onPhotos(e: Event) {
     notice.value = t('inputs.badPhoto')
   }
   input.value = ''
-}
-
-async function onRoster(e: Event) {
-  const f = (e.target as HTMLInputElement).files?.[0]
-  if (f) op.roster = await f.text()
 }
 
 function rename(oldId: string, raw: string) {
@@ -118,7 +114,7 @@ function submit() {
     </section>
 
     <div class="grid gap-5 lg:grid-cols-2">
-      <section class="glass rounded-3xl p-5" aria-labelledby="h-roster">
+      <section class="glass rounded-3xl p-5 lg:col-span-2" aria-labelledby="h-roster">
         <h2 id="h-roster" class="flex items-center gap-2 text-lg font-bold"><Icon name="users" />{{ $t('inputs.rosterTitle') }}</h2>
         <p class="text-sm text-muted">{{ $t('inputs.rosterHint') }}</p>
         <div v-if="appMode" class="mt-3 flex flex-wrap gap-2">
@@ -127,11 +123,10 @@ function submit() {
           </select>
           <button type="button" class="btn-ghost min-h-10 px-3 text-sm" :disabled="!op.roster.trim()" @click="saveForReuse('roster')">{{ $t('saved.saveAs') }}</button>
         </div>
-        <input type="file" accept=".csv,.txt,text/csv,text/plain" class="mt-3 text-sm" :aria-label="$t('inputs.rosterTitle')" @change="onRoster" />
-        <textarea v-model="op.roster" rows="12" class="mt-3 w-full rounded-xl border border-line bg-canvas p-3 font-mono text-xs text-ink" :aria-label="$t('inputs.rosterTitle')" placeholder="id,name,age,role_or_skills,certificate,transport,available" />
+        <RosterEditor v-model="op.roster" :sample="!appMode" class="mt-3" />
       </section>
 
-      <section class="glass rounded-3xl p-5" aria-labelledby="h-rules">
+      <section class="glass rounded-3xl p-5 lg:col-span-2" aria-labelledby="h-rules">
         <h2 id="h-rules" class="flex items-center gap-2 text-lg font-bold"><Icon name="shield" />{{ $t('inputs.rulesTitle') }}</h2>
         <div v-if="appMode" class="mt-3 flex flex-wrap gap-2">
           <select class="min-h-10 rounded-xl border border-line bg-canvas px-2 text-sm text-ink" :aria-label="$t('saved.load')" @change="useSaved('rules', ($event.target as HTMLSelectElement).value)">
@@ -139,7 +134,8 @@ function submit() {
           </select>
           <button type="button" class="btn-ghost min-h-10 px-3 text-sm" :disabled="!op.rules.trim()" @click="saveForReuse('rules')">{{ $t('saved.saveAs') }}</button>
         </div>
-        <fieldset class="mt-3 rounded-2xl bg-surface-solid p-4 shadow-sm">
+        <div class="mt-3 grid gap-4 lg:grid-cols-2">
+        <fieldset class="rounded-2xl bg-surface-solid p-4 shadow-sm">
           <legend class="flex items-center gap-1.5 px-1 text-sm font-bold text-accent-strong"><Icon name="code" :size="16" />{{ $t('inputs.hardTitle') }}</legend>
           <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <label class="col-span-2 text-xs font-semibold text-muted">{{ $t('inputs.date') }}<input v-model="op.settings.date" type="date" class="mt-1 w-full rounded-lg border border-line bg-canvas px-2 py-1.5 text-sm text-ink" /></label>
@@ -159,9 +155,10 @@ function submit() {
             <label class="flex items-start gap-2"><input v-model="op.settings.bulky_needs_vehicle" type="checkbox" class="mt-0.5 size-4 accent-[var(--accent-strong)]" />{{ $t('inputs.bulky') }}</label>
           </div>
         </fieldset>
-        <label class="mt-4 block text-sm font-semibold">{{ $t('inputs.textRules') }}
-          <textarea v-model="op.rules" rows="7" class="mt-1 w-full rounded-xl border border-line bg-canvas p-3 text-sm font-normal text-ink" />
+        <label class="flex flex-col text-sm font-semibold">{{ $t('inputs.textRules') }}
+          <textarea v-model="op.rules" rows="7" class="mt-1 w-full flex-1 rounded-xl border border-line bg-canvas p-3 text-sm font-normal text-ink" />
         </label>
+        </div>
       </section>
     </div>
 

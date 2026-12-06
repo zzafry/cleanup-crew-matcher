@@ -71,6 +71,33 @@ class ListFields(unittest.TestCase):
         self.assertEqual((out["tasks"], out["tools"], out["hazards"]), (["Sweep", "Mop"], ["Brooms", "Mops"], []))
 
 
+class RosterImport(unittest.TestCase):
+    def run_import(self, file, form):
+        with mock.patch.object(v2, "bedrock_form", return_value=form) as bf:
+            return v2.roster_import({"file": file}), bf
+
+    def test_document_and_photo_blocks(self):
+        b64 = "aWQsbmFtZQ=="
+        form = {"rows": [{"id": "1", "name": "Ali", "age": "30"}, {"name": ""},
+                         {"id": "2", "name": "Siti", "age": "41", "role_or_skills": "first aider", "available": "Sun", "lives_in": "Kg A", "extra": "x"}], "unclear_rows": [2, 9]}
+        out, bf = self.run_import({"format": "xlsx", "data": b64}, form)
+        self.assertEqual(out["rows"], [["1", "Ali", "30", "", "", "", "", "", ""], ["2", "Siti", "41", "first aider", "", "", "", "Sun", "Kg A"]])
+        self.assertEqual(out["unclear_rows"], [2])  # out-of-range row numbers dropped
+        self.assertEqual(bf.call_args.args[1][0]["document"]["format"], "xlsx")
+        _, bf = self.run_import({"format": "jpeg", "data": b64}, {"rows": []})
+        self.assertIn("image", bf.call_args.args[1][0])
+
+    def test_bad_files(self):
+        for f in [{"format": "exe", "data": "AAAA"}, {"format": "pdf", "data": "not base64!"}, {"format": "pdf", "data": ""}]:
+            with self.subTest(f=f), self.assertRaises(app.BadRequest):
+                v2.roster_import({"file": f})
+
+    def test_too_long_list_asks_to_split(self):
+        with mock.patch.object(v2, "bedrock_form", side_effect=RuntimeError("answer cut off")), self.assertRaises(app.BadRequest) as e:
+            v2.roster_import({"file": {"format": "pdf", "data": "AAAA"}})
+        self.assertIn("Split", str(e.exception))
+
+
 class Requests(unittest.TestCase):
     def call(self, body):
         res = app.handler({"body": json.dumps(body)}, None)

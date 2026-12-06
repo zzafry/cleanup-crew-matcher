@@ -10,7 +10,7 @@ defineProps<{ cta?: boolean }>()
     <Logo />
     <div class="flex items-center gap-2">
       <LangToggle />
-      <RouterLink v-if="features.accounts && $route.path !== '/login'" to="/login" class="btn-ghost">{{ $t('signIn') }}</RouterLink>
+      <RouterLink v-if="features.accounts && $route.path !== '/login' && !$route.path.startsWith('/join')" to="/login" class="btn-ghost">{{ $t('signIn') }}</RouterLink>
       <RouterLink v-if="cta && features.demo" to="/demo" class="btn-primary hidden sm:inline-flex">{{ $t('tryDemo') }}</RouterLink>
     </div>
   </header>

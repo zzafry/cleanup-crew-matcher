@@ -4,6 +4,8 @@ Flow: assess_house (sync, per house) -> plan_start (returns job_id, runs `worker
 Worker: roster facts extracted by the AI -> hard rules checked by code (engine.py) -> crews proposed by
 Sonnet 5.5 via the program gateway (fallback Haiku 4.5) -> every crew re-checked by code.
 """
+import base64
+import binascii
 import json
 import os
 import re
@@ -77,6 +79,50 @@ ROSTER_PROMPT = """Extract every volunteer from the roster exactly as written. D
   'yes' if it covers the whole session (for a Sunday 08:00-12:00 session: "Sun 8am-12pm", "Sat, Sun", "Sunday" are yes);
   'no' if it clearly does not ("Sun after 2pm only", "Sat only", "Sun only" on a Saturday); 'unclear' only if it is blank or truly ambiguous.
 Answer by calling the roster tool."""
+
+# M5: any roster file or a photo of a paper list -> rows in our roster columns (copied, not judged).
+COLUMNS = ["id", "name", "age", "role_or_skills", "certificate_or_licence", "transport", "free_seats", "available", "lives_in"]
+# named fields, not a list of cells: a skipped empty cell would shift every later value into the wrong column
+IMPORT = obj(["rows", "unclear_rows"], rows=arr(obj(COLUMNS, **{c: S for c in COLUMNS})), unclear_rows=arr({"type": "integer"}))
+IMPORT_PROMPT = f"""Copy every volunteer in this roster (a file, a table, or a photo of a printed or handwritten list) into rows.
+Each row has these fields: {", ".join(COLUMNS)}.
+- Copy what is written. Do not translate, judge, correct or guess. Use "" for a field the roster does not give.
+- id: the roster's own volunteer id if it has one (e.g. W01, V-12); a plain row number (Bil, No.) is not an id, use "".
+- Malay headers: nama=name, umur=age, kemahiran/peranan/tugas=role_or_skills, sijil/lesen=certificate_or_licence,
+  kenderaan/pengangkutan=transport, tempat duduk/seat=free_seats, masa/hari/kekosongan=available, kampung/taman/tinggal=lives_in.
+- Put other useful details about the person (e.g. "coming with his mother") in brackets in role_or_skills.
+- Never copy phone numbers, IC numbers or full addresses; for lives_in keep only the area name.
+- unclear_rows: the 1-based numbers of rows where the writing was hard to read.
+Answer by calling the roster_rows tool."""
+DOC_FORMATS = {"pdf", "csv", "xlsx", "xls", "docx", "doc", "txt", "html", "md"}
+IMAGE_FORMATS = {"jpeg", "png", "webp"}
+MAX_FILE = 3_500_000  # Bedrock takes up to 4.5 MB per document; the request must stay under Lambda's 6 MB
+
+
+def roster_import(body):
+    f = body.get("file") if isinstance(body.get("file"), dict) else {}
+    fmt = str(f.get("format", "")).lower()
+    if fmt not in DOC_FORMATS | IMAGE_FORMATS:
+        raise BadRequest("Use a CSV, Excel, PDF, Word or text file, or a JPEG/PNG photo of the list.")
+    try:
+        data = base64.b64decode(f.get("data") or "", validate=True)
+    except (TypeError, binascii.Error):
+        raise BadRequest("The file could not be read.")
+    if not data or len(data) > MAX_FILE:
+        raise BadRequest("The file must be smaller than 3.5 MB.")
+    block = ({"image": {"format": fmt, "source": {"bytes": data}}} if fmt in IMAGE_FORMATS
+             else {"document": {"format": fmt, "name": "roster", "source": {"bytes": data}}})
+    try:
+        out = bedrock_form(IMPORT_PROMPT, [block, {"text": "Copy the roster above."}], "roster_rows", IMPORT, 4000)
+    except RuntimeError as e:
+        if "cut off" in str(e):
+            raise BadRequest("This list is too long to read at once. Split it into files of about 40 volunteers.")
+        raise
+    rows = [[str(r.get(c) or "").strip() for c in COLUMNS] for r in out.get("rows", []) if isinstance(r, dict)]
+    rows = [r for r in rows if any(r)]
+    unclear = sorted({n for n in out.get("unclear_rows", []) if isinstance(n, int) and 1 <= n <= len(rows)})
+    return {"columns": COLUMNS, "rows": rows, "unclear_rows": unclear}
+
 
 # Kept small on purpose: the program gateway caps answers at 2048 tokens. Names and the day are filled in by code.
 PLAN = obj(["crews", "gaps"], crews=arr(obj(
@@ -212,6 +258,8 @@ def run(body):
         return assess_house(body, language)
     if task == "plan_start":
         return plan_start(body, language)
+    if task == "roster_import":
+        return roster_import(body)
     return job_status(body)
 
 
