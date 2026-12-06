@@ -6,6 +6,7 @@ import RosterEditor from '../components/RosterEditor.vue'
 import SignupPanel from '../components/SignupPanel.vue'
 import { features } from '../config/features'
 import { orgApi, type SavedSummary } from '../lib/org'
+import { useAccount } from '../stores/account'
 
 // M4: rosters and rule sets saved by the organisation, reusable in every operation.
 const props = defineProps<{ kind: 'roster' | 'rules' }>()
@@ -76,6 +77,6 @@ const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'medium' } as nev
         <span class="text-sm text-muted" role="status">{{ status }}</span>
       </div>
     </form>
-    <SignupPanel v-if="kind === 'roster' && features.signupLink" :rosters="items" class="lg:col-span-2" @changed="load(); current?.id && open(current.id)" />
+    <SignupPanel v-if="kind === 'roster' && features.signupLink" :rosters="items" class="lg:col-span-2" @changed="load(); current?.id && open(current.id); useAccount().loadPending()" />
   </section>
 </template>

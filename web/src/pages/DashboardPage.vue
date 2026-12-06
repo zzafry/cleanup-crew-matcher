@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Chip from '../components/Chip.vue'
 import Icon from '../components/Icon.vue'
+import Ring from '../components/Ring.vue'
+import StatTile from '../components/StatTile.vue'
 import { OfflineError } from '../lib/api'
 import { recall } from '../lib/offline'
 import { orgApi, type SavedSummary } from '../lib/org'
@@ -48,6 +50,21 @@ async function remove(op: SavedSummary) {
 }
 const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'medium', timeStyle: 'short' } as never)
 const TONE = { draft: 'plain', assessed: 'accent', planned: 'warn', approved: 'ok', briefed: 'ok' } as const
+const STAGES = ['draft', 'assessed', 'planned', 'approved', 'briefed']
+
+// Dashboard numbers come from each operation's saved summary (operations saved before it existed have none).
+const latest = computed(() => ops.value[0])
+const sum = (k: 'houses' | 'approved' | 'ready') => ops.value.reduce((n, o) => n + (o.summary?.[k] ?? 0), 0)
+const greeting = computed(() => { const h = new Date().getHours(); return t(h < 12 ? 'dash.morning' : h < 19 ? 'dash.afternoon' : 'dash.evening') })
+const localIso = (x: Date) => x.toLocaleDateString('en-CA') // YYYY-MM-DD in the coordinator's time zone (UTC+8), not UTC
+const today = localIso(new Date())
+const week = computed(() => Array.from({ length: 7 }, (_, i) => {
+  const day = new Date(Date.now() + i * 86400000)
+  const iso = localIso(day)
+  return { iso, n: day.getDate(), w: d(day, { weekday: 'narrow' } as never), busy: ops.value.some((o) => o.summary?.date === iso) }
+}))
+const upcoming = computed(() => ops.value.filter((o) => (o.summary?.date ?? '') >= today).sort((a, b) => a.summary!.date.localeCompare(b.summary!.date)).slice(0, 4))
+const dayLabel = (iso: string) => d(new Date(`${iso}T00:00:00`), { day: 'numeric', month: 'short' } as never)
 </script>
 
 <template>
@@ -77,23 +94,90 @@ const TONE = { draft: 'plain', assessed: 'accent', planned: 'warn', approved: 'o
     </form>
   </section>
 
-  <section v-else class="mx-auto max-w-5xl">
-    <header class="mb-6 flex flex-wrap items-center justify-between gap-3">
-      <h1 class="text-3xl font-bold tracking-tight">{{ $t('dash.title') }}</h1>
-      <RouterLink to="/app/operations/new" class="btn-primary"><Icon name="spark" />{{ $t('dash.newOp') }}</RouterLink>
+  <section v-else class="mx-auto max-w-6xl">
+    <header class="mb-6 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 class="text-3xl font-bold tracking-tight md:text-4xl">{{ greeting }}, {{ account.me.org.name }}</h1>
+        <p class="mt-1 text-sm text-muted">{{ d(new Date(), { dateStyle: 'full' } as never) }} · {{ $t('dash.lead', { n: ops.length }) }}</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <RouterLink to="/app/settings" class="btn-ghost min-h-10 text-sm"><Icon name="code" :size="16" />{{ $t('dash.audit') }}</RouterLink>
+        <RouterLink to="/app/operations/new" class="btn-dark min-h-10 text-sm"><Icon name="spark" :size="16" />{{ $t('dash.newOp') }}</RouterLink>
+      </div>
     </header>
-    <p v-if="error" class="mb-4 font-semibold text-bad" role="alert">{{ error }}</p>
     <p v-if="offlineOp" class="glass mb-4 rounded-3xl p-5">
       <span class="block text-sm text-muted">{{ $t('offline.lastOp') }}</span>
       <RouterLink :to="`/app/operations/${offlineOp.id}`" class="text-lg font-bold text-accent-strong underline">{{ offlineOp.name }}</RouterLink>
       <span class="text-sm text-muted"> · {{ when(offlineOp.at / 1000) }}</span>
     </p>
-    <p v-else-if="!ops.length" class="glass rounded-3xl p-6 text-muted">{{ $t('dash.empty') }} <RouterLink to="/demo" class="font-semibold text-accent-strong underline">{{ $t('tryDemo') }}</RouterLink></p>
+    <p v-if="error" class="mb-4 font-semibold text-bad" role="alert">{{ error }}</p>
+
+    <div class="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
+      <!-- latest operation -->
+      <section class="card-accent flex flex-col gap-6 rounded-[2rem] p-6 sm:flex-row sm:items-center md:p-8">
+        <template v-if="latest">
+          <div class="min-w-0 flex-1">
+            <p class="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold">{{ $t('dash.latest') }} · {{ $t(`dash.status.${latest.status || 'draft'}`) }}</p>
+            <h2 class="mt-4 text-3xl font-bold leading-tight tracking-tight">{{ latest.name }}</h2>
+            <p class="mt-1 text-sm text-white/90">{{ $t('dash.updated', { when: when(latest.updated), who: latest.updated_by }) }}</p>
+            <dl v-if="latest.summary" class="mt-5 flex flex-wrap gap-x-8 gap-y-3">
+              <div><dt class="text-xs text-white/80">{{ $t('dash.tiles.houses') }}</dt><dd class="text-2xl font-bold">{{ latest.summary.houses }}</dd></div>
+              <div><dt class="text-xs text-white/80">{{ $t('plan.tiles.ready') }}</dt><dd class="text-2xl font-bold">{{ latest.summary.ready }}/{{ latest.summary.crews }}</dd></div>
+              <div><dt class="text-xs text-white/80">{{ $t('plan.approvedN') }}</dt><dd class="text-2xl font-bold">{{ latest.summary.approved }}</dd></div>
+            </dl>
+            <div class="mt-6 flex flex-wrap gap-2">
+              <RouterLink :to="`/app/operations/${latest.id}`" class="btn-light min-h-10 text-sm">{{ $t('dash.open') }}<Icon name="right" :size="16" /></RouterLink>
+              <RouterLink to="/app/operations/new" class="btn-outline-light min-h-10 text-sm"><Icon name="spark" :size="16" />{{ $t('dash.newOp') }}</RouterLink>
+            </div>
+          </div>
+          <Ring v-if="latest.summary?.crews" :value="latest.summary.ready / latest.summary.crews" :text="`${Math.round((100 * latest.summary.ready) / latest.summary.crews)}%`" :caption="$t('plan.hero.ring')" />
+          <Ring v-else :value="(STAGES.indexOf(latest.status || 'draft') + 1) / STAGES.length" :text="`${STAGES.indexOf(latest.status || 'draft') + 1}/5`" :caption="$t('dash.stage')" />
+        </template>
+        <div v-else>
+          <h2 class="text-3xl font-bold leading-tight tracking-tight">{{ $t('dash.firstTitle') }} <em class="font-serif text-[1.15em] font-normal">{{ $t('dash.firstEm') }}</em></h2>
+          <p class="mt-2 text-white/90">{{ $t('dash.empty') }}</p>
+          <div class="mt-6 flex flex-wrap gap-2">
+            <RouterLink to="/app/operations/new" class="btn-light min-h-10 text-sm"><Icon name="spark" :size="16" />{{ $t('dash.newOp') }}</RouterLink>
+            <RouterLink to="/demo" class="btn-outline-light min-h-10 text-sm">{{ $t('tryDemo') }}</RouterLink>
+          </div>
+        </div>
+      </section>
+
+      <!-- upcoming clean-ups -->
+      <section class="glass rounded-[2rem] p-5" aria-labelledby="h-upcoming">
+        <h2 id="h-upcoming" class="font-bold">{{ $t('dash.upcoming') }}</h2>
+        <ol class="mt-3 grid grid-cols-7 gap-1 text-center">
+          <li v-for="(w, i) in week" :key="w.iso" class="rounded-2xl py-1.5 text-xs" :class="i === 0 ? 'card-accent' : 'bg-surface-solid/70'">
+            <span class="block opacity-80">{{ w.w }}</span><span class="block text-base font-bold">{{ w.n }}</span>
+            <span class="mx-auto mt-0.5 block size-1.5 rounded-full" :class="w.busy ? (i === 0 ? 'bg-white' : 'bg-accent') : 'bg-transparent'" />
+          </li>
+        </ol>
+        <ul class="mt-4 space-y-2">
+          <li v-for="o in upcoming" :key="o.id">
+            <RouterLink :to="`/app/operations/${o.id}`" class="flex items-center gap-3 rounded-2xl bg-surface-solid/80 p-3 text-sm shadow-sm hover:bg-surface-solid">
+              <span class="w-14 shrink-0 font-bold text-accent-strong">{{ dayLabel(o.summary!.date) }}</span>
+              <span class="min-w-0 flex-1 truncate font-semibold">{{ o.name }}</span>
+              <Chip :tone="TONE[(o.status || 'draft') as keyof typeof TONE]">{{ $t(`dash.status.${o.status || 'draft'}`) }}</Chip>
+            </RouterLink>
+          </li>
+          <li v-if="!upcoming.length" class="rounded-2xl bg-surface-solid/60 p-3 text-sm text-muted">{{ $t('dash.noUpcoming') }}</li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <StatTile :value="ops.length" :label="$t('dash.tiles.ops')" icon="spark" />
+      <StatTile :value="sum('houses')" :label="$t('dash.tiles.houses')" icon="home" />
+      <StatTile :value="sum('approved')" :label="$t('dash.tiles.approved')" icon="check" />
+      <RouterLink to="/app/rosters" class="block rounded-3xl"><StatTile :value="account.pendingCount" :label="$t('dash.tiles.pending')" icon="users" :highlight="account.pendingCount > 0" :note="account.pendingCount ? $t('dash.review') : undefined" /></RouterLink>
+    </div>
+
+    <h2 class="mb-3 mt-8 text-lg font-bold">{{ $t('dash.title') }}</h2>
     <ul class="grid gap-3">
-      <li v-for="op in ops" :key="op.id" class="glass flex flex-wrap items-center justify-between gap-3 rounded-3xl p-5">
+      <li v-for="op in ops" :key="op.id" class="glass lift flex flex-wrap items-center justify-between gap-3 rounded-3xl p-5">
         <div>
           <RouterLink :to="`/app/operations/${op.id}`" class="text-lg font-bold hover:underline">{{ op.name }}</RouterLink>
-          <p class="text-sm text-muted">{{ $t('dash.updated', { when: when(op.updated), who: op.updated_by }) }}</p>
+          <p class="text-sm text-muted">{{ op.summary?.date ? dayLabel(op.summary.date) + ' · ' : '' }}{{ $t('dash.updated', { when: when(op.updated), who: op.updated_by }) }}</p>
         </div>
         <div class="flex items-center gap-2">
           <Chip :tone="TONE[(op.status || 'draft') as keyof typeof TONE]">{{ $t(`dash.status.${op.status || 'draft'}`) }}</Chip>
