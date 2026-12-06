@@ -3,6 +3,7 @@ import { computed, reactive, ref } from 'vue'
 import { api, sleep } from '../lib/api'
 import { DEMO_SETS, SUNDAY, type DemoSet } from '../lib/demo'
 import { toJpegBase64 } from '../lib/image'
+import { orgApi, uploadPhoto } from '../lib/org'
 import type { Assessment, Briefing, ChatMsg, HouseInput, Lang, Plan, Settings } from '../lib/types'
 
 export const MAX_HOUSES = 10
@@ -23,6 +24,10 @@ export const useOperation = defineStore('operation', () => {
   const briefings = ref<Briefing[]>([])
   const briefStatus = reactive({ status: 'idle' as Status, error: '' })
   const chat = ref<ChatMsg[]>([])
+  // M4: a saved operation (signed-in mode). null = demo mode, nothing is saved.
+  const opId = ref<string | null>(null)
+  const opName = ref('')
+  const saving = reactive({ status: 'idle' as Status, error: '', at: 0 })
 
   const assessedList = computed(() => houses.value.map((h) => assessments[h.id]?.data).filter((a): a is Assessment => !!a))
   const allAssessed = computed(() => houses.value.length > 0 && houses.value.every((h) => assessments[h.id]?.status === 'done'))
@@ -69,6 +74,7 @@ export const useOperation = defineStore('operation', () => {
 
   async function assessOne(h: HouseInput) {
     assessments[h.id] = { status: 'running' }
+    if (!h.photoData) h.photoData = await toJpegBase64(await fetch(h.photoUrl).then((r) => r.blob())) // reopened operation
     for (let attempt = 0; ; attempt++) {
       try {
         const data = await api<Assessment>('assess_house', { house_id: h.id, notes: h.notes, rules: rules.value, images: [{ name: h.photoName, data: h.photoData }] }, lang.value)
@@ -152,7 +158,71 @@ export const useOperation = defineStore('operation', () => {
     }
   }
 
+  function startNew(name = '') {
+    resetResults()
+    houses.value = []
+    roster.value = ''
+    rules.value = ''
+    Object.assign(settings, { ...SUNDAY, date: new Date().toISOString().slice(0, 10) })
+    opId.value = null
+    opName.value = name
+  }
+
+  const status = computed(() => (briefings.value.length ? 'briefed' : approved.value.length ? 'approved' : plan.value ? 'planned' : assessedList.value.length ? 'assessed' : 'draft'))
+
+  // Save to the organisation: photos go to private S3 first, then the operation (without photo bytes) to DynamoDB.
+  // A save asked for while one is running is queued, so no change (e.g. an approval) is ever dropped.
+  let saveAgain = false
+  async function save(): Promise<void> {
+    if (saving.status === 'running') { saveAgain = true; return }
+    Object.assign(saving, { status: 'running', error: '' })
+    try {
+      const missing = houses.value.filter((h) => !h.photoKey)
+      if (missing.length) {
+        const { uploads } = await orgApi<{ uploads: { key: string; url: string }[] }>('photo_upload', { count: missing.length })
+        await Promise.all(missing.map(async (h, i) => {
+          if (!h.photoData) h.photoData = await toJpegBase64(await fetch(h.photoUrl).then((r) => r.blob()))
+          await uploadPhoto(uploads[i].url, h.photoData)
+          h.photoKey = uploads[i].key
+        }))
+      }
+      const data = {
+        houses: houses.value.map(({ id, notes, photoName, photoKey, credit }) => ({ id, notes, photoName, photoKey, credit })),
+        roster: roster.value, rules: rules.value, settings: { ...settings }, language: lang.value,
+        assessments: Object.fromEntries(Object.entries(assessments).filter(([, a]) => a.data).map(([k, a]) => [k, a.data])),
+        plan: plan.value, approved: approved.value, briefings: briefings.value, status: status.value,
+      }
+      const { id } = await orgApi<{ id: string }>('save', { kind: 'op', id: opId.value ?? undefined, name: opName.value || 'Untitled operation', data })
+      opId.value = id
+      Object.assign(saving, { status: 'done', at: Date.now() })
+    } catch (e) {
+      Object.assign(saving, { status: 'error', error: (e as Error).message })
+    }
+    if (saveAgain) { saveAgain = false; await save() }
+  }
+
+  async function open(id: string) {
+    startNew()
+    const op = await orgApi<{ id: string; name: string; data: Record<string, any> }>('get', { kind: 'op', id })
+    const d = op.data
+    const keys = (d.houses ?? []).map((h: HouseInput) => h.photoKey).filter(Boolean)
+    const { urls } = keys.length ? await orgApi<{ urls: Record<string, string> }>('photo_urls', { keys }) : { urls: {} as Record<string, string> }
+    houses.value = (d.houses ?? []).map((h: HouseInput) => ({ ...h, photoData: '', photoUrl: urls[h.photoKey ?? ''] ?? '' }))
+    roster.value = d.roster ?? ''
+    rules.value = d.rules ?? ''
+    Object.assign(settings, d.settings ?? {})
+    for (const [k, a] of Object.entries(d.assessments ?? {})) assessments[k] = { status: 'done', data: a as Assessment }
+    plan.value = d.plan ?? null
+    if (plan.value) job.status = 'done'
+    approved.value = d.approved ?? []
+    briefings.value = d.briefings ?? []
+    if (briefings.value.length) briefStatus.status = 'done'
+    opId.value = op.id
+    opName.value = op.name
+  }
+
   return {
+    opId, opName, saving, status, save, open, startNew,
     houses, roster, rules, settings, lang, assessments, job, plan, approved, briefings, briefStatus, chat,
     assessedList, allAssessed, approvedCrews, crewKey,
     addPhotos, removeHouse, loadDemo, resetResults, assessAll, assessOne, buildPlan, toggleApprove, writeBriefings, ask,

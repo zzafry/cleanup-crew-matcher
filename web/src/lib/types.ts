@@ -5,7 +5,7 @@ export interface Settings {
   required_roles: string[]; structural_not_ready: boolean; electrical_needs_electrician: boolean; bulky_needs_vehicle: boolean
 }
 
-export interface HouseInput { id: string; notes: string; photoName: string; photoData: string; photoUrl: string; credit?: string }
+export interface HouseInput { id: string; notes: string; photoName: string; photoData: string; photoUrl: string; credit?: string; photoKey?: string }
 
 export interface Hazard { category: 'electrical' | 'structural' | 'gas' | 'health'; certainty: 'possible' | 'reported'; seen_or_reported: string; why_it_matters: string; hand_off_to: string }
 export interface Assessment {

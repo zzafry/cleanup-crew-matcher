@@ -77,6 +77,32 @@ const ms: typeof en = {
     lead: 'Taklimat hanya ditulis untuk krew yang anda luluskan di langkah 3.', none: 'Luluskan sekurang-kurangnya satu krew yang sedia di langkah 3 dahulu.',
     write: 'Tulis taklimat untuk {n} krew', wa: 'Hantar melalui WhatsApp', waHint: 'WhatsApp akan bertanya kumpulan atau kenalan mana untuk dihantar.',
   },
+  account: {
+    signOut: 'Log keluar', createTitle: 'Cipta organisasi anda', createLead: 'NGO, pejabat daerah atau kumpulan sukarelawan anda. Anda menjadi pentadbirnya dan boleh menjemput penyelaras.',
+    orgName: 'Nama organisasi', create: 'Cipta organisasi', joinTitle: 'Dijemput oleh organisasi anda?', joinLead: 'Masukkan kod jemputan daripada pentadbir anda. Kod hanya sah untuk alamat e-mel yang dijemput.', code: 'Kod jemputan', join: 'Sertai organisasi',
+    consent: 'Kami hanya akan memasukkan maklumat sukarelawan dan gambar rumah yang dipersetujui untuk dikongsi, dan memadamnya apabila tidak lagi diperlukan. Data disimpan di AWS Asia Pasifik (Malaysia); gambar rumah dipadam secara automatik selepas 30 hari.',
+    eyebrow: 'Untuk penyelaras', signInTitle: 'Simpan setiap operasi di satu tempat.',
+    signInLead: 'Log masuk untuk menyimpan senarai, peraturan dan operasi organisasi anda. Akaun dicipta dalam beberapa saat, tanpa kod e-mel.',
+    perks: ['Pasukan anda berkongsi senarai dan set peraturan yang disimpan, dengan peranan pentadbir dan penyelaras.', 'Setiap kelulusan krew direkodkan dalam log audit.', 'Data kekal di AWS Malaysia; gambar rumah dipadam selepas 30 hari.'],
+    noAccount: 'Sekadar melihat? Cuba demo tanpa akaun',
+  },
+  dash: {
+    title: 'Operasi', newOp: 'Operasi baharu', empty: 'Belum ada operasi. Mulakan satu, atau cuba demo dahulu.', updated: 'Dikemas kini {when} oleh {who}', open: 'Buka', delete: 'Padam',
+    confirmDelete: 'Padam “{name}”? Tindakan ini tidak boleh dibatalkan.',
+    status: { draft: 'Draf', assessed: 'Dinilai', planned: 'Pelan krew sedia', approved: 'Krew diluluskan', briefed: 'Taklimat ditulis' },
+  },
+  saved: {
+    rosters: 'Senarai tersimpan', rules: 'Set peraturan tersimpan', new: 'Baharu', name: 'Nama', save: 'Simpan', saved: 'Disimpan', delete: 'Padam', empty: 'Belum ada yang disimpan.',
+    load: 'Muatkan yang tersimpan…', saveAs: 'Simpan untuk digunakan semula', namePrompt: 'Nama untuk {kind} ini:', rosterKind: 'senarai', rulesKind: 'set peraturan',
+  },
+  op: { name: 'Nama operasi', save: 'Simpan', saving: 'Menyimpan…', savedAt: 'Disimpan {time}', demoNote: 'Mod demo: tiada apa disimpan.', signInToSave: 'Log masuk untuk menyimpan', back: 'Semua operasi' },
+  settings: {
+    title: 'Tetapan organisasi', members: 'Ahli', invite: 'Jemput penyelaras', inviteHint: 'Anda akan mendapat kod untuk dihantar kepada mereka. Mereka mendaftar dengan alamat e-mel ini dan memasukkan kod untuk menyertai.', codeFor: 'Kod jemputan untuk {email}:', codeExpires: 'Sah selama 14 hari. Hantar melalui WhatsApp atau secara bersemuka.', email: 'E-mel',
+    send: 'Jemput', role: { admin: 'Pentadbir', coordinator: 'Penyelaras' }, remove: 'Buang', pending: 'Dijemput, belum menyertai', you: 'anda',
+    audit: 'Log audit', auditLead: 'Siapa melakukan apa, termasuk setiap kelulusan krew.', when: 'Bila', who: 'Siapa', what: 'Apa',
+    deleteTitle: 'Padam semua data organisasi', deleteLead: 'Memadam setiap senarai, set peraturan, operasi, gambar, ahli dan entri log organisasi ini. Tindakan ini tidak boleh dibatalkan.',
+    deleteType: 'Taip DELETE untuk mengesahkan', deleteBtn: 'Padam semuanya', adminOnly: 'Hanya pentadbir boleh mengubah tetapan ini.',
+  },
   chat: { title: 'Pembantu penyelaras', hint: 'Tanya soalan “bagaimana jika”, cth. “W02 Grace tidak dapat datang. Apa yang berubah?”', placeholder: 'Tanya soalan…', send: 'Tanya', thinking: 'Sedang berfikir…', needPlan: 'Bina pelan krew dahulu.' },
 }
 export default ms

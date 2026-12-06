@@ -1,17 +1,40 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { features } from '../../config/features'
 import type { DemoSet } from '../../lib/demo'
+import { orgApi, type SavedSummary } from '../../lib/org'
 import { MAX_HOUSES, useOperation } from '../../stores/operation'
 import Icon from '../Icon.vue'
 
+const props = defineProps<{ appMode?: boolean }>()
 const emit = defineEmits<{ assess: [] }>()
 const op = useOperation()
 const { t } = useI18n()
 const loading = ref<DemoSet | null>(null)
 const notice = ref('')
 const ROLES = ['team leader', 'first aider', 'electrician'] as const
+
+// M4: reuse the organisation's saved rosters and rule sets
+const saved = ref<{ roster: SavedSummary[]; rules: SavedSummary[] }>({ roster: [], rules: [] })
+async function loadSaved() {
+  if (!props.appMode) return
+  const [r, s] = await Promise.all([orgApi<{ items: SavedSummary[] }>('list', { kind: 'roster' }), orgApi<{ items: SavedSummary[] }>('list', { kind: 'rules' })])
+  saved.value = { roster: r.items, rules: s.items }
+}
+onMounted(() => loadSaved().catch(() => {}))
+async function useSaved(kind: 'roster' | 'rules', id: string) {
+  if (!id) return
+  const item = await orgApi<{ data: Record<string, any> }>('get', { kind, id })
+  if (kind === 'roster') op.roster = item.data.text ?? ''
+  else { op.rules = item.data.rules ?? ''; if (item.data.settings) Object.assign(op.settings, item.data.settings) }
+}
+async function saveForReuse(kind: 'roster' | 'rules') {
+  const name = prompt(t('saved.namePrompt', { kind: t(kind === 'roster' ? 'saved.rosterKind' : 'saved.rulesKind') }))
+  if (!name) return
+  const data = kind === 'roster' ? { text: op.roster } : { rules: op.rules, settings: { ...op.settings } }
+  try { await orgApi('save', { kind, name, data }); notice.value = t('saved.saved'); await loadSaved() } catch (e) { notice.value = (e as Error).message }
+}
 
 async function demo(set: DemoSet) {
   loading.value = set
@@ -98,12 +121,24 @@ function submit() {
       <section class="glass rounded-3xl p-5" aria-labelledby="h-roster">
         <h2 id="h-roster" class="flex items-center gap-2 text-lg font-bold"><Icon name="users" />{{ $t('inputs.rosterTitle') }}</h2>
         <p class="text-sm text-muted">{{ $t('inputs.rosterHint') }}</p>
+        <div v-if="appMode" class="mt-3 flex flex-wrap gap-2">
+          <select class="min-h-10 rounded-xl border border-line bg-canvas px-2 text-sm text-ink" :aria-label="$t('saved.load')" @change="useSaved('roster', ($event.target as HTMLSelectElement).value)">
+            <option value="">{{ $t('saved.load') }}</option><option v-for="s in saved.roster" :key="s.id" :value="s.id">{{ s.name }}</option>
+          </select>
+          <button type="button" class="btn-ghost min-h-10 px-3 text-sm" :disabled="!op.roster.trim()" @click="saveForReuse('roster')">{{ $t('saved.saveAs') }}</button>
+        </div>
         <input type="file" accept=".csv,.txt,text/csv,text/plain" class="mt-3 text-sm" :aria-label="$t('inputs.rosterTitle')" @change="onRoster" />
         <textarea v-model="op.roster" rows="12" class="mt-3 w-full rounded-xl border border-line bg-canvas p-3 font-mono text-xs text-ink" :aria-label="$t('inputs.rosterTitle')" placeholder="id,name,age,role_or_skills,certificate,transport,available" />
       </section>
 
       <section class="glass rounded-3xl p-5" aria-labelledby="h-rules">
         <h2 id="h-rules" class="flex items-center gap-2 text-lg font-bold"><Icon name="shield" />{{ $t('inputs.rulesTitle') }}</h2>
+        <div v-if="appMode" class="mt-3 flex flex-wrap gap-2">
+          <select class="min-h-10 rounded-xl border border-line bg-canvas px-2 text-sm text-ink" :aria-label="$t('saved.load')" @change="useSaved('rules', ($event.target as HTMLSelectElement).value)">
+            <option value="">{{ $t('saved.load') }}</option><option v-for="s in saved.rules" :key="s.id" :value="s.id">{{ s.name }}</option>
+          </select>
+          <button type="button" class="btn-ghost min-h-10 px-3 text-sm" :disabled="!op.rules.trim()" @click="saveForReuse('rules')">{{ $t('saved.saveAs') }}</button>
+        </div>
         <fieldset class="mt-3 rounded-2xl bg-surface-solid p-4 shadow-sm">
           <legend class="flex items-center gap-1.5 px-1 text-sm font-bold text-accent-strong"><Icon name="code" :size="16" />{{ $t('inputs.hardTitle') }}</legend>
           <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">

@@ -21,8 +21,9 @@ sed -e "s|__API_URL__|$(out ApiUrl)|" -e "s|__API_KEY__|$API_KEY_VALUE|" fronten
 
 # v2 (Vue, docs/v2/PLAN.md) at /v2/. The key is baked into the built JS, like v1's page.
 API_URL="$(out ApiUrl)"
-printf 'DEV_API_URL=%s\n' "$API_URL" > web/.env.local  # for `npm run dev` (proxy); git-ignored
-(cd web && npm ci --silent && VITE_API_URL="$API_URL" VITE_API_KEY="$API_KEY_VALUE" npm run build)
+# For `npm run dev` (proxy + sign-in). Cognito IDs are not secrets; the file is git-ignored anyway.
+printf 'DEV_API_URL=%s\nVITE_USER_POOL_ID=%s\nVITE_USER_POOL_CLIENT_ID=%s\n' "$API_URL" "$(out UserPoolId)" "$(out UserPoolClientId)" > web/.env.local
+(cd web && npm ci --silent && VITE_API_URL="$API_URL" VITE_API_KEY="$API_KEY_VALUE" VITE_ORG_URL="$(out OrgUrl)" npm run build)
 "${AWS[@]}" s3 sync web/dist/ "s3://$(out FrontendBucketName)/v2/" --cache-control no-cache --delete
 
 "${AWS[@]}" cloudfront create-invalidation --distribution-id "$(out DistributionId)" --paths "/*" --query Invalidation.Id --output text

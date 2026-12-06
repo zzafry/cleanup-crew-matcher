@@ -9,6 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@aws-amplify/ui-vue": "^4.4.8",
+    "aws-amplify": "^6.22.2",
     "dompurify": "^3.2.4",
     "marked": "^14.1.4",
     "pinia": "^3.0.4",

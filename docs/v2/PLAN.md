@@ -105,6 +105,7 @@ Isolation rule: the Lambda takes the organisation ID **only from the Cognito tok
 | M3c | ⏸ built, switched off | The program gateway caps answers at 2048 tokens including Sonnet 5.5's hidden reasoning, which a crew plan exceeds. Turn on with `PLAN_MODEL=sonnet-5.5 scripts/deploy.sh` if the cap is raised. |
 | M3d | ✅ built | Weekday given to the AI; hazards only with a concrete sign; electrical hazards and bulky waste are hand-off gaps, not blocks (crew rules 3 and 8) |
 | M3e | ✅ built | `python3 backend/eval/run_eval.py --runs 3` against the live API: **74/75 checks passed (98%)** on 6 Dec 2026 |
-| M4–M12 | planned | |
+| M4 | ✅ built | Cognito sign-in (open sign-up, confirmed instantly by a pre sign-up trigger, no emailed code); organisation with admin/coordinator roles; invite by email + one-time 8-character code (14 days) the admin shares; saved rosters, rule sets and operations (autosave after each step, reopen with photos from private S3); audit log (status changes, approvals, withdrawals, invites); delete-everything (DynamoDB + S3); photos expire after 30 days. Organisation is resolved only from the verified token. Browser-tested with 3 accounts: 13/13 checks incl. isolation between organisations. Demo stays login-free. |
+| M5–M12 | planned | |
 
 Changes from the plan made while building: electrical hazard = hand-off gap (the NGO rule only forbids volunteers touching wiring; blocking every crew left one electrician for every house).

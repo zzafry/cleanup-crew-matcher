@@ -1,0 +1,73 @@
+<script setup lang="ts">
+import { computed, onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import Icon from '../components/Icon.vue'
+import { orgApi, type SavedSummary } from '../lib/org'
+
+// M4: rosters and rule sets saved by the organisation, reusable in every operation.
+const props = defineProps<{ kind: 'roster' | 'rules' }>()
+const { t, d } = useI18n()
+const items = ref<SavedSummary[]>([])
+const current = ref<{ id?: string; name: string; data: Record<string, unknown> } | null>(null)
+const status = ref('')
+const textKey = computed(() => (props.kind === 'roster' ? 'text' : 'rules'))
+
+async function load() {
+  items.value = (await orgApi<{ items: SavedSummary[] }>('list', { kind: props.kind })).items
+  current.value = null
+}
+onMounted(load)
+watch(() => props.kind, load)
+
+async function open(id: string) { current.value = await orgApi('get', { kind: props.kind, id }) }
+function create() { current.value = { name: '', data: { [textKey.value]: '' } } }
+async function save() {
+  if (!current.value) return
+  status.value = ''
+  try {
+    const { id } = await orgApi<{ id: string }>('save', { kind: props.kind, id: current.value.id, name: current.value.name, data: current.value.data })
+    status.value = t('saved.saved')
+    await load()
+    await open(id)
+  } catch (e) { status.value = (e as Error).message }
+}
+async function remove(it: SavedSummary) {
+  if (!confirm(t('dash.confirmDelete', { name: it.name }))) return
+  await orgApi('delete', { kind: props.kind, id: it.id })
+  await load()
+}
+const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'medium' } as never)
+</script>
+
+<template>
+  <section class="mx-auto grid max-w-6xl gap-5 lg:grid-cols-[320px_1fr]">
+    <div>
+      <header class="mb-4 flex items-center justify-between">
+        <h1 class="text-2xl font-bold">{{ kind === 'roster' ? $t('saved.rosters') : $t('saved.rules') }}</h1>
+        <button class="btn-ghost min-h-9 px-3 text-sm" @click="create"><Icon name="spark" :size="16" />{{ $t('saved.new') }}</button>
+      </header>
+      <p v-if="!items.length" class="glass rounded-2xl p-4 text-sm text-muted">{{ $t('saved.empty') }}</p>
+      <ul class="space-y-2">
+        <li v-for="it in items" :key="it.id" class="glass flex items-center justify-between gap-2 rounded-2xl p-3"
+            :class="{ 'ring-2 ring-[var(--accent)]': current?.id === it.id }">
+          <button class="min-w-0 flex-1 text-left" @click="open(it.id)">
+            <span class="block truncate font-semibold">{{ it.name }}</span><span class="text-xs text-muted">{{ when(it.updated) }} · {{ it.updated_by }}</span>
+          </button>
+          <button class="grid size-9 place-items-center rounded-full text-bad hover:bg-bad-soft" :aria-label="`${$t('saved.delete')} ${it.name}`" @click="remove(it)"><Icon name="trash" :size="16" /></button>
+        </li>
+      </ul>
+    </div>
+    <form v-if="current" class="glass rounded-3xl p-5" @submit.prevent="save">
+      <label class="block text-sm font-semibold">{{ $t('saved.name') }}
+        <input v-model="current.name" required maxlength="120" class="mt-1 min-h-11 w-full rounded-xl border border-line bg-canvas px-3 font-normal text-ink" />
+      </label>
+      <label class="mt-4 block text-sm font-semibold">{{ kind === 'roster' ? $t('inputs.rosterTitle') : $t('inputs.textRules') }}
+        <textarea v-model="current.data[textKey] as string" rows="16" class="mt-1 w-full rounded-xl border border-line bg-canvas p-3 font-mono text-xs font-normal text-ink" />
+      </label>
+      <div class="mt-4 flex items-center gap-3">
+        <button class="btn-primary">{{ $t('saved.save') }}</button>
+        <span class="text-sm text-muted" role="status">{{ status }}</span>
+      </div>
+    </form>
+  </section>
+</template>

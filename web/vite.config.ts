@@ -14,7 +14,11 @@ export default defineConfig(({ mode }) => {
     base: './', // the build also works under the /v2/ preview path
     plugins: [vue(), tailwindcss()],
     server: target ? {
-      proxy: { '/api': { target: target.origin, changeOrigin: true, rewrite: () => target.pathname, headers: { 'x-api-key': key } } },
+      proxy: {
+        '/api': { target: target.origin, changeOrigin: true, rewrite: () => target.pathname, headers: { 'x-api-key': key } },
+        // M4: signed-in route; the Authorization header from the page passes through
+        '/org-api': { target: target.origin, changeOrigin: true, rewrite: () => target.pathname.replace(/invoke$/, 'org') },
+      },
     } : undefined,
   }
 })
