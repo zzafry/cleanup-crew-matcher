@@ -85,11 +85,11 @@ scripts/deploy.sh                                             # build, deploy, u
 ```
 
 **Team workflow:** edit → push → team lead pulls and runs `scripts/deploy.sh`. Preview the design by opening `frontend/index.html` locally (AI buttons only work on the live site).
-**Tests:** `python3 -m unittest discover backend/tests` (needs boto3; Bedrock is faked). Full steps: [`GUIDE.md`](GUIDE.md).
+**Tests:** `python3 -m unittest discover backend/tests` (needs boto3; Bedrock is faked) and `node --test web/tests/*.test.ts`. Full steps: [`GUIDE.md`](GUIDE.md).
 
 ### v2 (in progress, branch `feature/v2`)
 
-Vue 3 app in [`web/`](web/), plan and module switches in [`docs/v2/PLAN.md`](docs/v2/PLAN.md). Signed-in organisations (M4) use Amazon Cognito; the demo needs no account. `scripts/deploy.sh` deploys v1 to the site root and v2 to `/v2/index.html` (preview).
+Vue 3 app in [`web/`](web/), plan and module switches in [`docs/v2/PLAN.md`](docs/v2/PLAN.md). Signed-in organisations (M4) use Amazon Cognito; the demo needs no account. Rosters (M5) import from CSV, Excel, PDF, Word or a photo of a paper list, and volunteers can sign up through a link the coordinator approves. `scripts/deploy.sh` deploys v1 to the site root and v2 to `/v2/index.html` (preview).
 
 ```bash
 cd web && npm install && npm run dev                  # local preview at http://localhost:5173, real AI via a proxy

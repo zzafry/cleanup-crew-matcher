@@ -5,8 +5,8 @@ export const features = {
   hardRules: true, // M3a (code-checked rules form in the wizard)
   sonnetPlan: false, // M3c (backend also needs FEATURES=sonnetPlan)
   accounts: true, // M4
-  rosterImport: false, // M5
-  signupLink: false, // M5
+  rosterImport: true, // M5
+  signupLink: true, // M5
   sop: false, // M6
   guardrail: false, // M7
   camera: false, // M8

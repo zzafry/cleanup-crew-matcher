@@ -194,6 +194,67 @@ class OrgTest(unittest.TestCase):
         self.assertEqual(status, 500)
         self.assertIn("Saving or loading", out["error"])
 
+    # ---------- M5: volunteer sign-up link ----------
+    FORM = {"name": "Aisyah", "age": 25, "skills": ["first aider", "cleaning"], "certificate": "first aid valid until 2027",
+            "transport": "car", "seats": 3, "available": "Sun 8am-12pm", "area": "Kg Contoh Baru", "phone": "+60 12-345 6789", "consent": True}
+
+    def public(self, task, **body):
+        status, payload = org.public({"task": task, **body})
+        return status, json.loads(app.reply(status, payload)["body"]).get("data", payload)
+
+    def test_signup_link_flow(self):
+        self.make_org(self.ALICE, "NGO A")
+        _, saved = self.call(self.ALICE, "save", kind="roster", name="Kampung", data={"text": "id,name,age\nW01,Syafiq,27\nW07,Kavitha,29"})
+        token = self.call(self.ALICE, "signup_link", mode="new")[1]["token"]
+        self.assertEqual(self.public("signup_info", token=token)[1]["org"], "NGO A")
+        self.assertEqual(self.public("signup_submit", token=token, form=self.FORM)[0], 200)
+        items = self.call(self.ALICE, "pending")[1]["items"]
+        self.assertEqual((len(items), items[0]["phone"]), (1, "+60 12-345 6789"))
+        self.assertEqual(self.call(self.BOB, "pending")[0], 403)  # Bob has no organisation
+        status, out = self.call(self.ALICE, "pending_decide", id=items[0]["id"], decision="approve", roster_id=saved["id"])
+        self.assertEqual((status, out["volunteer_id"]), (200, "W08"))
+        text = self.call(self.ALICE, "get", kind="roster", id=saved["id"])[1]["data"]["text"]
+        self.assertIn('W08,Aisyah,25,"first aider, cleaning",first aid valid until 2027,own car,3,Sun 8am-12pm,Kg Contoh Baru', text)
+        self.assertNotIn("345", text)  # the phone number never goes into the roster the AI reads
+        self.assertEqual(self.call(self.ALICE, "pending")[1]["items"], [])
+        self.assertIn("approved sign-up", [e["action"] for e in self.call(self.ALICE, "audit")[1]["entries"]])
+
+    def test_new_link_replaces_old_and_off_disables(self):
+        self.make_org(self.ALICE, "NGO A")
+        old = self.call(self.ALICE, "signup_link", mode="new")[1]["token"]
+        new = self.call(self.ALICE, "signup_link", mode="new")[1]["token"]
+        self.assertEqual(self.public("signup_info", token=old)[0], 400)
+        self.assertEqual(self.public("signup_info", token=new)[0], 200)
+        self.call(self.ALICE, "signup_link", mode="off")
+        self.assertEqual(self.public("signup_submit", token=new, form=self.FORM)[0], 400)
+        self.assertEqual(self.public("signup_info", token="../../x")[0], 400)
+
+    def test_signup_form_validation_and_honeypot(self):
+        self.make_org(self.ALICE, "NGO A")
+        token = self.call(self.ALICE, "signup_link", mode="new")[1]["token"]
+        for bad in [{"consent": False}, {"age": "25"}, {"age": 9}, {"skills": ["hacker"]}, {"transport": "jet"}, {"phone": "call me"}, {"name": ""}]:
+            with self.subTest(bad=bad):
+                self.assertEqual(self.public("signup_submit", token=token, form={**self.FORM, **bad})[0], 400)
+        self.assertEqual(self.public("signup_submit", token=token, form={**self.FORM, "website": "spam.example"})[0], 200)
+        self.assertEqual(self.call(self.ALICE, "pending")[1]["items"], [])  # the bot's entry was dropped
+
+    def test_reject_and_delete_org_removes_link(self):
+        o1 = self.make_org(self.ALICE, "NGO A")
+        token = self.call(self.ALICE, "signup_link", mode="new")[1]["token"]
+        self.public("signup_submit", token=token, form=self.FORM)
+        pid = self.call(self.ALICE, "pending")[1]["items"][0]["id"]
+        self.assertEqual(self.call(self.ALICE, "pending_decide", id=pid, decision="reject")[0], 200)
+        self.assertEqual(self.call(self.ALICE, "pending_decide", id=pid, decision="approve", roster_id="a" * 32)[0], 400)
+        self.call(self.ALICE, "delete_org", confirm="DELETE")
+        self.assertEqual(self.public("signup_info", token=token)[0], 400)
+        self.assertFalse([k for k in self.table.items if k[0] == f"SIGNUP#{token}"])
+
+    def test_add_to_roster_numbers_and_quotes(self):
+        text, new_id = org.add_to_roster("", ["Ali", "30", "cleaning, cooking", "-", "none", "0", "Sun", ""])
+        self.assertEqual(new_id, "W01")
+        self.assertTrue(text.startswith("id,name,age,role_or_skills"))
+        self.assertEqual(org.add_to_roster(text, ["Bo", "31", "-", "-", "none", "0", "Sun", ""])[1], "W02")
+
     def test_bad_input(self):
         self.make_org(self.ALICE, "NGO A")
         for action, body in [("list", {"kind": "secrets"}), ("get", {"kind": "op", "id": "../x"}), ("save", {"kind": "op", "name": "x", "data": "str"}),

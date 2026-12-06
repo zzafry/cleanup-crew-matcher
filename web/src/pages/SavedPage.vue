@@ -2,6 +2,9 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Icon from '../components/Icon.vue'
+import RosterEditor from '../components/RosterEditor.vue'
+import SignupPanel from '../components/SignupPanel.vue'
+import { features } from '../config/features'
 import { orgApi, type SavedSummary } from '../lib/org'
 
 // M4: rosters and rule sets saved by the organisation, reusable in every operation.
@@ -14,10 +17,9 @@ const textKey = computed(() => (props.kind === 'roster' ? 'text' : 'rules'))
 
 async function load() {
   items.value = (await orgApi<{ items: SavedSummary[] }>('list', { kind: props.kind })).items
-  current.value = null
 }
 onMounted(load)
-watch(() => props.kind, load)
+watch(() => props.kind, () => { current.value = null; load() })
 
 async function open(id: string) { current.value = await orgApi('get', { kind: props.kind, id }) }
 function create() { current.value = { name: '', data: { [textKey.value]: '' } } }
@@ -34,6 +36,7 @@ async function save() {
 async function remove(it: SavedSummary) {
   if (!confirm(t('dash.confirmDelete', { name: it.name }))) return
   await orgApi('delete', { kind: props.kind, id: it.id })
+  if (current.value?.id === it.id) current.value = null
   await load()
 }
 const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'medium' } as never)
@@ -61,7 +64,11 @@ const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'medium' } as nev
       <label class="block text-sm font-semibold">{{ $t('saved.name') }}
         <input v-model="current.name" required maxlength="120" class="mt-1 min-h-11 w-full rounded-xl border border-line bg-canvas px-3 font-normal text-ink" />
       </label>
-      <label class="mt-4 block text-sm font-semibold">{{ kind === 'roster' ? $t('inputs.rosterTitle') : $t('inputs.textRules') }}
+      <div v-if="kind === 'roster'" class="mt-4">
+        <p class="mb-2 text-sm font-semibold">{{ $t('inputs.rosterTitle') }}</p>
+        <RosterEditor v-model="current.data.text as string" />
+      </div>
+      <label v-else class="mt-4 block text-sm font-semibold">{{ $t('inputs.textRules') }}
         <textarea v-model="current.data[textKey] as string" rows="16" class="mt-1 w-full rounded-xl border border-line bg-canvas p-3 font-mono text-xs font-normal text-ink" />
       </label>
       <div class="mt-4 flex items-center gap-3">
@@ -69,5 +76,6 @@ const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'medium' } as nev
         <span class="text-sm text-muted" role="status">{{ status }}</span>
       </div>
     </form>
+    <SignupPanel v-if="kind === 'roster' && features.signupLink" :rosters="items" class="lg:col-span-2" @changed="load(); current?.id && open(current.id)" />
   </section>
 </template>

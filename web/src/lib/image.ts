@@ -1,7 +1,7 @@
-// Keep each request well under Lambda's 6 MB limit: max 1024 px, JPEG quality 0.8.
-export async function toJpegBase64(blob: Blob): Promise<string> {
+// Keep each request well under Lambda's 6 MB limit: max 1024 px (larger for handwriting), JPEG quality 0.8.
+export async function toJpegBase64(blob: Blob, maxSide = 1024): Promise<string> {
   const img = await createImageBitmap(blob)
-  const scale = Math.min(1, 1024 / Math.max(img.width, img.height))
+  const scale = Math.min(1, maxSide / Math.max(img.width, img.height))
   const canvas = document.createElement('canvas')
   canvas.width = Math.round(img.width * scale)
   canvas.height = Math.round(img.height * scale)
