@@ -13,21 +13,19 @@ sam deploy --stack-name "$STACK" --resolve-s3 --capabilities CAPABILITY_IAM \
 
 out() { "${AWS[@]}" cloudformation describe-stacks --stack-name "$STACK" --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text; }
 
-# The filled-in page holds the API key: it lives only in build/ (git-ignored) and the bucket.
-mkdir -p build
-sed -e "s|__API_URL__|$(out ApiUrl)|" -e "s|__API_KEY__|$API_KEY_VALUE|" frontend/index.html > build/index.html
-# v1 at the site root; --exclude keeps the v2 preview folder.
-"${AWS[@]}" s3 sync build/ "s3://$(out FrontendBucketName)/" --cache-control no-cache --delete --exclude "v2/*"
-
-# v2 (Vue, docs/v2/PLAN.md) at /v2/. The key is baked into the built JS, like v1's page.
+# v2 (Vue, docs/v2/PLAN.md) is the live site. The key is baked into the built JS (the usage plan caps its daily use).
+# v1 (frontend/index.html) is no longer deployed; it stays in git.
 API_URL="$(out ApiUrl)"
 # For `npm run dev` (proxy + sign-in). Cognito IDs are not secrets; the file is git-ignored anyway.
 printf 'DEV_API_URL=%s\nVITE_USER_POOL_ID=%s\nVITE_USER_POOL_CLIENT_ID=%s\n' "$API_URL" "$(out UserPoolId)" "$(out UserPoolClientId)" > web/.env.local
 (cd web && npm ci --silent && VITE_API_URL="$API_URL" VITE_API_KEY="$API_KEY_VALUE" VITE_ORG_URL="$(out OrgUrl)" npm run build)
-"${AWS[@]}" s3 sync web/dist/ "s3://$(out FrontendBucketName)/v2/" --cache-control no-cache --delete
+BUCKET="s3://$(out FrontendBucketName)"
+# site root; --exclude keeps the /v2/ copy, so links and QR codes made during the preview keep working
+"${AWS[@]}" s3 sync web/dist/ "$BUCKET/" --cache-control no-cache --delete --exclude "v2/*"
+"${AWS[@]}" s3 sync web/dist/ "$BUCKET/v2/" --cache-control no-cache --delete
 
 "${AWS[@]}" cloudfront create-invalidation --distribution-id "$(out DistributionId)" --paths "/*" --query Invalidation.Id --output text
 
-echo "v1 (live): $(out FrontendUrl)"
-echo "v2 (preview): $(out FrontendUrl)/v2/index.html"
+echo "Live:     $(out FrontendUrl)"
+echo "Also at:  $(out FrontendUrl)/v2/index.html (old preview links)"
 echo "API:      $(out ApiUrl)"
