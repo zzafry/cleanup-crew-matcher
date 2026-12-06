@@ -1,51 +1,53 @@
 @import "tailwindcss";
 
-/* "Warm glass" design tokens (docs/v2/PLAN.md M0). Light is the main look; dark follows the device. */
+/* "Glassy" design tokens: frosted panels over a blurred warm photo, coral accent (design pass after M10).
+   Coral is the brand accent; danger (not ready, hazards) is a deeper crimson and always has an icon. */
 :root {
-  --canvas: #ECEEF1;
-  --canvas-warm: #F4F1EE;
-  --dot: #D9D2CB;
-  --surface: rgb(255 255 255 / 0.62);
+  --canvas: #F3E9E3;
+  --surface: rgb(255 251 248 / 0.68);
   --surface-solid: #FFFFFF;
-  --surface-border: rgb(255 255 255 / 0.75);
-  --line: #E2DDD7;
-  --ink: #1E1E1E;
-  --muted: #6B5F55; /* warm grey, 5.6:1 on canvas */
-  --accent: #FE4F02; /* safety orange: fills, glows, large text */
-  --accent-strong: #C23B00; /* buttons + small orange text (AA on white) */
+  --surface-border: rgb(255 255 255 / 0.7);
+  --line: #E6D9D1;
+  --ink: #1F1A17;
+  --muted: #5E524A;
+  --accent: #E0553F; /* coral: fills, rings, large text */
+  --accent-strong: #B23A2B; /* small coral text and outlines (AA on white) */
+  --accent-grad: linear-gradient(135deg, #CC4632 0%, #B83C2C 55%, #942B21 100%); /* white text >= 4.5:1 everywhere */
   --on-accent: #FFFFFF;
-  --accent-soft: #FFE4D4;
+  --accent-soft: #FBE0D8;
   --ok: #15803D; --ok-soft: #DCFCE7;
   --warn: #A16207; --warn-soft: #FEF3C7;
-  --bad: #B91C1C; --bad-soft: #FEE2E2;
-  --glow: radial-gradient(circle at 72% 0%, #FFE2D1 0%, #FFF3EB00 55%);
+  --bad: #9F1239; --bad-soft: #FFE4E6;
+  --veil: linear-gradient(160deg, rgb(255 244 238 / 0.55), rgb(236 205 192 / 0.35));
+  --shadow: 0 1px 1px rgb(60 25 15 / 0.04), 0 18px 40px rgb(60 25 15 / 0.13);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --canvas: #121110;
-    --canvas-warm: #1A1715;
-    --dot: #2E2925;
-    --surface: rgb(255 255 255 / 0.06);
-    --surface-solid: #1C1917;
+    --canvas: #15100E;
+    --surface: rgb(30 22 19 / 0.62);
+    --surface-solid: #221A17;
     --surface-border: rgb(255 255 255 / 0.10);
-    --line: #2E2925;
-    --ink: #F3EEE9;
-    --muted: #B3A79C;
-    --accent: #FF7A3D;
-    --accent-strong: #FF8A52;
-    --on-accent: #1E0B02; /* dark text on the lighter dark-mode orange */
-    --accent-soft: #3A1E10;
+    --line: #3A2E29;
+    --ink: #F5EEEA;
+    --muted: #C2B4AA;
+    --accent: #F0705A;
+    --accent-strong: #FF9580;
+    --accent-grad: linear-gradient(135deg, #D9533E 0%, #B23A2B 55%, #8A2A20 100%);
+    --on-accent: #FFFFFF;
+    --accent-soft: #3D1C15;
     --ok: #86EFAC; --ok-soft: #0F2E1D;
     --warn: #FCD34D; --warn-soft: #33240A;
-    --bad: #FCA5A5; --bad-soft: #3A1414;
-    --glow: radial-gradient(circle at 72% 0%, #FE4F0233 0%, #FE4F0200 55%);
+    --bad: #FDA4AF; --bad-soft: #3B1220;
+    --veil: linear-gradient(160deg, rgb(18 12 10 / 0.78), rgb(30 16 12 / 0.7));
+    --shadow: 0 1px 1px rgb(0 0 0 / 0.2), 0 18px 40px rgb(0 0 0 / 0.35);
     color-scheme: dark;
   }
 }
 
 @theme inline {
   --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
   --color-surface-solid: var(--surface-solid);
@@ -66,25 +68,45 @@ body {
   font-family: var(--font-sans);
   color: var(--ink);
   background-color: var(--canvas);
-  /* faint dotted grid + warm glow */
-  background-image: var(--glow), radial-gradient(circle, var(--dot) 1px, transparent 1.5px);
-  background-size: 100% 100%, 22px 22px;
-  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
+}
+/* blurred warm room photo behind everything (a fixed layer: background-attachment: fixed is ignored on iPhones) */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1;
+  background: var(--veil), url("./assets/bg.jpg") center / cover no-repeat, var(--canvas);
 }
 
 @utility glass {
   background: var(--surface);
   border: 1px solid var(--surface-border);
-  backdrop-filter: blur(18px) saturate(1.4);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
-  box-shadow: 0 1px 2px rgb(30 30 30 / 0.04), 0 12px 32px rgb(30 30 30 / 0.06);
+  backdrop-filter: blur(22px) saturate(1.5);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow: var(--shadow);
+}
+/* the highlighted coral card (main summary, one key number) */
+@utility card-accent {
+  background-image: var(--accent-grad);
+  color: #fff;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  box-shadow: 0 18px 40px rgb(154 47 36 / 0.32);
+}
+@utility lift {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  &:hover { transform: translateY(-4px); }
 }
 @utility btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 font-semibold transition-colors;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 font-semibold transition;
 }
-@utility btn-primary { @apply btn bg-accent-strong text-on-accent hover:bg-accent; }
-@utility btn-ghost { @apply btn glass text-ink hover:border-accent; }
+@utility btn-primary {
+  @apply btn text-on-accent hover:-translate-y-px hover:brightness-110;
+  background-image: var(--accent-grad);
+  box-shadow: 0 8px 20px rgb(178 58 43 / 0.3);
+}
+@utility btn-ghost { @apply btn glass text-ink hover:bg-surface-solid; }
+@utility btn-dark { @apply btn bg-ink text-canvas hover:-translate-y-px; }
+/* buttons on a coral card */
+@utility btn-light { @apply btn bg-white text-[#9A2F24] hover:-translate-y-px; }
+@utility btn-outline-light { @apply btn border border-white/60 text-white hover:bg-white/15; }
 
 :focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; border-radius: 8px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useOperation } from '../../stores/operation'
 import Chip from '../Chip.vue'
 import Icon from '../Icon.vue'
+import Ring from '../Ring.vue'
 import StatTile from '../StatTile.vue'
 import CrewCard from './CrewCard.vue'
 import PrintPlan from './PrintPlan.vue'
@@ -25,16 +26,15 @@ async function replan() {
 const stageIndex = computed(() => STAGES.indexOf(op.job.stage as (typeof STAGES)[number]))
 const checks = computed(() => op.plan?.volunteer_checks ?? [])
 const blocked = computed(() => new Set(checks.value.filter((v) => !v.can_be_assigned).map((v) => v.id)))
-const tiles = computed(() => {
-  const crews = op.plan?.crews ?? []
-  return [
-    { v: op.houses.length, l: 'houses' }, { v: crews.filter((c) => c.status === 'ready').length, l: 'ready', tone: 'ok' as const },
-    { v: crews.filter((c) => c.status !== 'ready').length, l: 'notReady', tone: 'bad' as const },
-    { v: checks.value.filter((v) => !v.can_be_assigned && !v.needs_question).length, l: 'held', tone: 'warn' as const },
-    { v: checks.value.filter((v) => v.needs_question).length, l: 'ask', tone: 'accent' as const },
-    { v: op.assessedList.reduce((n, a) => n + a.hazards.length, 0), l: 'hazards', tone: 'bad' as const },
-  ]
-})
+const crews = computed(() => op.plan?.crews ?? [])
+const ready = computed(() => crews.value.filter((c) => c.status === 'ready').length)
+const hazards = computed(() => op.assessedList.reduce((n, a) => n + a.hazards.length, 0))
+const tiles = computed(() => [
+  { v: op.houses.length, l: 'houses', icon: 'home' },
+  { v: checks.value.filter((v) => !v.can_be_assigned && !v.needs_question).length, l: 'held', tone: 'warn' as const, icon: 'users' },
+  { v: checks.value.filter((v) => v.needs_question).length, l: 'ask', tone: 'accent' as const, icon: 'chat' },
+  { v: hazards.value, l: 'hazards', icon: 'alert', highlight: true },
+])
 </script>
 
 <template>
@@ -58,13 +58,25 @@ const tiles = computed(() => {
     </section>
 
     <template v-else-if="op.plan">
-      <div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        <StatTile v-for="t in tiles" :key="t.l" :value="t.v" :label="$t(`plan.tiles.${t.l}`)" :tone="t.tone" />
+      <section class="card-accent flex flex-col gap-6 rounded-[2rem] p-6 sm:flex-row sm:items-center md:p-8">
+        <div class="min-w-0 flex-1">
+          <p class="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold"><Icon name="shield" :size="14" />{{ $t('plan.by', { model: op.plan.model }) }}</p>
+          <h2 class="mt-4 text-3xl font-bold leading-tight tracking-tight md:text-4xl">
+            {{ $t('plan.hero.a', { ready, total: crews.length }) }} <em class="font-serif text-[1.15em] font-normal">{{ $t('plan.hero.em') }}</em>
+          </h2>
+          <p class="mt-2 text-white/90">{{ $t('plan.hero.lead', { hazards, s: op.plan.seconds }) }}</p>
+          <dl class="mt-5 flex flex-wrap gap-x-8 gap-y-3">
+            <div><dt class="text-xs text-white/80">{{ $t('plan.tiles.ready') }}</dt><dd class="text-2xl font-bold">{{ ready }}</dd></div>
+            <div><dt class="text-xs text-white/80">{{ $t('plan.tiles.notReady') }}</dt><dd class="text-2xl font-bold">{{ crews.length - ready }}</dd></div>
+            <div><dt class="text-xs text-white/80">{{ $t('plan.approvedN') }}</dt><dd class="text-2xl font-bold">{{ op.approved.length }}</dd></div>
+          </dl>
+        </div>
+        <Ring :value="crews.length ? ready / crews.length : 0" :text="`${crews.length ? Math.round((100 * ready) / crews.length) : 0}%`" :caption="$t('plan.hero.ring')" />
+      </section>
+      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatTile v-for="t in tiles" :key="t.l" :value="t.v" :label="$t(`plan.tiles.${t.l}`)" :tone="t.tone" :icon="t.icon" :highlight="t.highlight" />
       </div>
-      <p class="flex flex-wrap items-center gap-2 text-sm text-muted">
-        <Icon name="shield" :size="16" />{{ $t('plan.by', { model: op.plan.model }) }} <span>{{ $t('plan.took', { s: op.plan.seconds }) }}</span>
-        <Chip v-if="op.plan.fallback_reason" tone="warn">{{ $t('plan.fallback', { reason: op.plan.fallback_reason }) }}</Chip>
-      </p>
+      <p v-if="op.plan.fallback_reason"><Chip tone="warn">{{ $t('plan.fallback', { reason: op.plan.fallback_reason }) }}</Chip></p>
       <div v-if="op.plan.possible_duplicates.length" class="rounded-2xl bg-warn-soft p-4 text-sm font-semibold text-warn">
         <Icon name="alert" :size="16" class="mr-1 inline" />{{ $t('plan.duplicates', { list: op.plan.possible_duplicates.map((d) => d.join(' / ')).join(', ') }) }}
       </div>

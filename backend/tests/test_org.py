@@ -187,6 +187,15 @@ class OrgTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIsInstance(out["items"][0]["updated"], int)
 
+    def test_operation_list_has_a_summary_for_the_dashboard(self):
+        self.make_org(self.ALICE, "NGO A")
+        plan = {"crews": [{"status": "ready"}, {"status": "not_ready"}, "junk"]}
+        self.call(self.ALICE, "save", kind="op", name="Op", data={"houses": [{}, {}], "settings": {"date": "2026-11-15"}, "plan": plan, "approved": ["A|B1"]})
+        self.call(self.ALICE, "save", kind="op", name="Bad date", data={"settings": {"date": "<b>"}})
+        items = {i["name"]: i for i in self.call(self.ALICE, "list", kind="op")[1]["items"]}
+        self.assertEqual(items["Op"]["summary"], {"date": "2026-11-15", "houses": 2, "crews": 2, "ready": 1, "approved": 1})
+        self.assertEqual(items["Bad date"]["summary"]["date"], "")
+
     def test_unexpected_error_is_a_data_error_not_an_ai_error(self):
         self.make_org(self.ALICE, "NGO A")
         with mock.patch.dict(org.WITH_ORG, {"list": mock.Mock(side_effect=RuntimeError("boom"))}):

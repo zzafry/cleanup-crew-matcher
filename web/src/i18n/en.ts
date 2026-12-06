@@ -1,17 +1,18 @@
 export default {
   brand: 'Cleanup Crew Matcher',
   tryDemo: 'Try the demo', signIn: 'Sign in', planned: 'Planned in {module}', back: 'Back', next: 'Next', retry: 'Retry', copy: 'Copy', copied: 'Copied',
+  shell: { main: 'Main', workspace: 'Workspace', system: 'System', collapse: 'Collapse menu', expand: 'Expand menu' },
   nav: { dashboard: 'Dashboard', newOp: 'New operation', rosters: 'Rosters', rules: 'Rules', sop: 'Safety SOP', settings: 'Settings' },
   landing: {
     eyebrow: 'Flood relief · AI on Amazon Bedrock',
-    title: 'Send the right crew to every flood-hit home.',
+    title: ['Send the right crew to every', 'flood-hit', 'home.'], // the middle word is set in italic serif
     lead: 'Photos, notes, your roster and your NGO rules in. Rule-checked crews and WhatsApp briefings out, in minutes. A coordinator approves every crew.',
     cta2: 'How it works',
     badges: ['Rules checked by code, not guessed', 'Coordinator approves every crew', 'Hosted in AWS Malaysia', 'English & Bahasa Melayu'],
     statsTitle: 'Measured on our safety test suite',
     stats: [
-      { v: '98%', l: 'of safety test checks passed: 74 of 75 over 3 runs (age, certificates, availability, hazards, duplicates)' },
-      { v: '< 30 s', l: 'from 4 house photos to a rule-checked crew plan' },
+      { v: '97%', l: 'of safety test checks passed: 73 of 75 over 3 runs (age, certificates, availability, hazards, duplicates)' },
+      { v: '< 1 min', l: 'from 4 house photos to a rule-checked crew plan' },
       { v: '10', l: 'houses per operation' },
       { v: '0', l: 'crews sent without a coordinator approving them' },
     ],
@@ -20,6 +21,18 @@ export default {
       { t: 'Matching by hand is slow', d: 'Checking every volunteer’s age, certificates, availability and transport takes hours.' },
       { t: 'Mistakes are unsafe', d: 'A 17-year-old, an expired first-aid certificate or an unlicensed person near wet wiring slips through.' },
       { t: 'The vulnerable wait', d: 'Homes with babies, elderly or disabled residents should go first, but get lost in the list.' },
+    ],
+    preview: { chip: 'Example · demo village', title: '3 of 4 crews', em: 'ready', lead: 'Every crew checked by code against 10 rules.', ring: 'ready', rows: ['B1 · team leader, first aider, 2 cleaners', 'B3 · electrician on site for the switchboard', 'B2 · not ready: structure to be checked'] },
+    featuresTitle: 'Everything a coordinator needs on the day',
+    features: [
+      { t: 'Cites your own safety SOP', d: 'Upload the NGO’s SOP once. Every hazard quotes the rule that applies, checked word for word.' },
+      { t: 'Re-plan in one sentence', d: '“W02 can’t come.” The AI changes only the crews affected; the code re-checks every rule.' },
+      { t: 'Any roster, even on paper', d: 'Excel, PDF, Word or a photo of a handwritten list becomes a clean table.' },
+      { t: 'Volunteer sign-up QR', d: 'Share a link or QR in the WhatsApp group. Nobody joins a roster until you approve.' },
+      { t: 'Personal numbers stay private', d: 'Phone, IC and email numbers are hidden by Amazon Bedrock Guardrails before the AI reads anything.' },
+      { t: 'Works with no signal', d: 'Install it on a phone. The last crew plan still opens in a flooded area.' },
+      { t: 'Print or save as PDF', d: 'A one-sheet crew plan with hazards and SOP rules for each team leader.' },
+      { t: 'Camera and iPhone photos', d: 'Take house photos straight from the phone; iPhone HEIC photos just work.' },
     ],
     howTitle: 'How it works',
     how: [
@@ -67,6 +80,7 @@ export default {
     proposed: 'Proposed only: cannot go until the gap is fixed.',
     volunteers: 'Volunteer checks ({n})', colId: 'ID', colName: 'Name', colStatus: 'Status', colRoles: 'Counts as', colWhy: 'Why',
     ok: 'Can be assigned', askQ: 'Ask first', blocked: 'Held back', duplicates: 'Possible duplicate volunteers: {list}', gaps: 'Gaps to fill',
+    hero: { a: '{ready} of {total} crews', em: 'ready to go', lead: '{hazards} hazards handed off to qualified people. Planned in {s} s.', ring: 'crews ready' }, approvedN: 'Approved',
     toBrief: 'Approve & brief ({n})',
     replan: { title: 'Change the plan', hint: 'Say what changed in one sentence. The AI edits the crews; the code re-checks every rule.',
       placeholder: 'e.g. W02 Grace can’t come · Move W05 to B3 · Add one more cleaner to B1', go: 'Re-plan', done: 'Re-planned: {n} crew(s) changed.', changed: 'Changed' },
@@ -88,6 +102,9 @@ export default {
     noAccount: 'Just looking? Try the demo without an account',
   },
   dash: {
+    morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening', lead: '{n} operation(s) in your organisation', audit: 'Audit log',
+    latest: 'Latest operation', stage: 'stage', firstTitle: 'Plan your first', firstEm: 'clean-up', upcoming: 'Upcoming clean-ups', noUpcoming: 'No clean-up dates coming up.',
+    review: 'Review', tiles: { ops: 'operations', houses: 'houses planned', approved: 'crews approved', pending: 'volunteer sign-ups waiting' },
     title: 'Operations', newOp: 'New operation', empty: 'No operations yet. Start one, or try the demo first.', updated: 'Updated {when} by {who}', open: 'Open', delete: 'Delete',
     confirmDelete: 'Delete “{name}”? This cannot be undone.',
     status: { draft: 'Draft', assessed: 'Assessed', planned: 'Crew plan ready', approved: 'Crews approved', briefed: 'Briefings written' },

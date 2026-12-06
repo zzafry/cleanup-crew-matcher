@@ -185,7 +185,8 @@ def list_items(user, m, body):
     prefix = kind_of(body)
     items = query(org_key(m["org_id"]), prefix + "#")
     return {"items": sorted(({"id": i["sk"].split("#", 1)[1], "name": i.get("name", ""), "updated": i.get("updated"),
-                              "updated_by": i.get("updated_by"), "status": i.get("status")} for i in items),
+                              "updated_by": i.get("updated_by"), "status": i.get("status"),
+                              **({"summary": json.loads(i["summary"])} if i.get("summary") else {})} for i in items),
                              key=lambda x: x["updated"] or 0, reverse=True)}
 
 
@@ -195,6 +196,14 @@ def get_item(user, m, body):
     if not item:
         raise BadInput("Not found.")
     return {"id": iid, "name": item.get("name", ""), "data": json.loads(item.get("data", "{}")), "updated": item.get("updated")}
+
+
+def op_summary(data):
+    """A few numbers for the dashboard, so the list does not have to load every operation."""
+    crews = [c for c in ((data.get("plan") or {}).get("crews") or []) if isinstance(c, dict)]
+    date = str((data.get("settings") or {}).get("date", ""))[:10]
+    return json.dumps({"date": date if re.match(r"^\d{4}-\d{2}-\d{2}$", date) else "", "houses": len(data.get("houses") or []),
+                       "crews": len(crews), "ready": sum(c.get("status") == "ready" for c in crews), "approved": len(data.get("approved") or [])})
 
 
 def save_item(user, m, body):
@@ -213,7 +222,7 @@ def save_item(user, m, body):
     key = {"pk": org_key(m["org_id"]), "sk": f"{prefix}#{iid}"}
     old = _table.get_item(Key=key).get("Item") or {}
     _table.put_item(Item={**key, "name": name, "data": raw, "updated": now(), "updated_by": user["email"],
-                          "status": str(data.get("status", ""))[:20]})
+                          "status": str(data.get("status", ""))[:20], **({"summary": op_summary(data)} if prefix == "OP" else {})})
     label = {"ROSTER": "roster", "RULES": "rules", "OP": "operation", "SOP": "safety SOP"}[prefix]
     status = str(data.get("status", ""))[:20]
     if not old:
