@@ -183,7 +183,15 @@ async function next(i: number) {
   const el = i < 0 ? document.querySelector('.action-bar') : document.querySelector('[aria-expanded="true"]')
   el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
-onMounted(() => { const first = partStatus.value.findIndex((x) => x === 'todo'); openPart.value = first < 0 ? -1 : first })
+// a fresh start opens the first question (the date is pre-filled, but it should still be seen); a resumed one opens where it was left
+function openWhereLeft() {
+  const fresh = !op.houses.length && !op.roster.trim() && !op.rules.trim()
+  openPart.value = fresh ? 0 : partStatus.value.findIndex((x) => x === 'todo')
+}
+// after the page has restored the demo (its onMounted runs after ours), and again when a saved operation finishes loading
+onMounted(async () => { await nextTick(); openWhereLeft() })
+watch(() => op.opId, openWhereLeft)
+watch(() => !op.houses.length && !op.roster.trim() && !op.rules.trim(), (fresh) => { if (fresh) openPart.value = 0 }) // Start over
 function submit() {
   const firstMissing = partStatus.value.findIndex((x) => x === 'todo')
   if (firstMissing >= 0) openPart.value = firstMissing // show the part that still needs filling in

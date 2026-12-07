@@ -9,8 +9,10 @@ import Icon from '../Icon.vue'
 const router = useRouter()
 const name = ref('')
 const signedIn = ref(false)
+const needName = ref(false)
 onMounted(async () => { signedIn.value = await isSignedIn() })
 function save() {
+  if (!name.value.trim()) { needName.value = true; document.getElementById('save-demo-name')?.focus(); return }
   askToSaveDemo(name.value.trim())
   router.push(signedIn.value ? '/app' : '/login')
 }
@@ -32,9 +34,10 @@ function save() {
       </div>
       <form class="rounded-3xl bg-white p-5 text-[#1F1A17] shadow-lg" @submit.prevent="save">
         <label class="block text-sm font-bold">{{ $t('saveDemo.name') }}
-          <input v-model="name" required maxlength="120" :placeholder="$t('inputs.opNamePlaceholder')" class="mt-1.5 min-h-12 w-full rounded-xl border border-[#E5D5CB] bg-[#FBF6F2] px-3 font-normal" />
+          <input id="save-demo-name" v-model="name" maxlength="120" :aria-invalid="needName && !name.trim()" aria-describedby="save-demo-need" :placeholder="$t('inputs.opNamePlaceholder')" class="mt-1.5 min-h-12 w-full rounded-xl border bg-[#FBF6F2] px-3 font-normal" :class="needName && !name.trim() ? 'border-2 border-[#B42318]' : 'border-[#E5D5CB]'" />
         </label>
-        <button class="btn-primary mt-4 min-h-12 w-full text-base" :disabled="!name.trim()"><Icon name="cloud" />{{ signedIn ? $t('saveDemo.saveSignedIn') : $t('saveDemo.save') }}</button>
+        <p v-if="needName && !name.trim()" id="save-demo-need" class="mt-1.5 text-sm font-semibold text-[#B42318]" role="alert">{{ $t('saveDemo.needName') }}</p>
+        <button class="btn-primary mt-4 min-h-12 w-full text-base" ><Icon name="cloud" />{{ signedIn ? $t('saveDemo.saveSignedIn') : $t('saveDemo.save') }}</button>
         <p class="mt-3 text-center text-xs text-[#5E524A]">{{ $t('saveDemo.note') }}</p>
       </form>
     </div>

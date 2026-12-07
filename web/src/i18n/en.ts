@@ -99,7 +99,7 @@ export default {
     ready: 'Ready', notReady: 'Not ready', members: 'Members', transport: 'Transport', checks: 'Code checks', approve: 'Approve this team',
     proposed: 'Proposed only: cannot go until the gap is fixed.',
     volunteers: 'Volunteer checks ({n})', colId: 'ID', colName: 'Name', colStatus: 'Status', colRoles: 'Counts as', colWhy: 'Why',
-    ok: 'Can be assigned', askQ: 'Ask first', blocked: 'Not assigned', duplicates: 'Possible duplicate volunteers: {list}', gaps: 'Gaps to fill',
+    view: 'View', ok: 'Can be assigned', askQ: 'Ask first', blocked: 'Not assigned', duplicates: 'Possible duplicate volunteers: {list}', gaps: 'Gaps to fill',
     hero: { a: '{ready} of {total} teams', em: 'ready to go', lead: '{hazards} hazards handed off to qualified people. Planned in {s} s.', ring: 'teams ready' }, approvedN: 'Approved',
     toBrief: 'Approve & brief ({n})',
     replan: { title: 'Change the plan', hint: 'Say what changed in one sentence. The AI edits the teams; the code re-checks every rule.',
@@ -157,7 +157,7 @@ export default {
   },
   saveDemo: {
     badge: 'Free · takes about a minute', perks: ['Keep these houses, teams and WhatsApp briefings', 'Save your roster and rules to reuse every time', 'Plan your next real clean-up in minutes'], note: 'Free. No payment details needed.', title: 'Sign in / Sign up to save this plan and plan your real clean-ups.', lead: 'Your houses, teams and briefings are saved to your account. Nothing to redo.',
-    name: 'Name this operation', save: 'Sign in / Sign up to save', saveSignedIn: 'Save to my account',
+    name: 'Name this operation', needName: 'Please name this operation first.', save: 'Sign in / Sign up to save', saveSignedIn: 'Save to my account',
     saving: 'Saving your demo plan to your account…', done: 'Your demo plan was saved as “{name}”.', open: 'Open it', failed: 'Your demo could not be saved. Open the demo and try again.',
   },
   saved: {
