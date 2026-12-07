@@ -23,7 +23,7 @@ const links = [
     <ThemeToggle class="ml-auto sm:hidden" />
     <div class="hidden items-center gap-3 sm:flex">
       <LangToggle />
-      <RouterLink v-if="features.accounts && $route.path !== '/login' && !$route.path.startsWith('/join')" to="/login" class="btn-ghost">{{ $t('signIn') }}</RouterLink>
+      <RouterLink v-if="features.accounts && $route.path !== '/login'" to="/login" class="btn-ghost">{{ $t('signIn') }}</RouterLink>
       <RouterLink v-if="cta && features.demo" to="/demo" class="btn-primary">{{ $t('tryDemo') }}</RouterLink>
       <ThemeToggle />
     </div>

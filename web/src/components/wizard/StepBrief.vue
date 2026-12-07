@@ -26,7 +26,7 @@ async function copy(key: string, text: string) {
         <p class="mt-2 text-xs text-muted">{{ $t('brief.waHint') }}</p>
       </article>
     </div>
-    <div class="action-bar">
+    <div class="action-bar sm:mr-auto"><!-- centred: the bar already has ml-auto -->
       <p v-if="op.briefStatus.status === 'error'" class="w-full px-2 text-sm font-semibold text-bad" role="alert">{{ op.briefStatus.error }}</p>
       <RouterLink v-if="op.briefings.length" :to="{ query: { step: 5 } }" class="btn-primary px-7 text-base"><Icon name="chat" />{{ $t('brief.toAsk') }}</RouterLink>
       <button v-else class="btn-primary px-7 text-base" :disabled="!op.approvedCrews.length || op.briefStatus.status === 'running'" @click="op.writeBriefings()">

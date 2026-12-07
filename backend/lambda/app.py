@@ -250,7 +250,6 @@ def reply(status, payload):
 
 
 V2_TASKS = ("assess_house", "plan_start", "job_status", "roster_import", "sop_start")  # docs/v2/PLAN.md M2-M6, see v2.py
-SIGNUP_TASKS = ("signup_info", "signup_submit")  # M5: public volunteer sign-up form, see org.py
 
 
 def worker(event, context):
@@ -267,9 +266,6 @@ def handler(event, context):
         if event.get("resource") == "/org":  # signed-in organisation data (M4), see org.py
             import org
             return reply(*org.run(event, body))
-        if body.get("task") in SIGNUP_TASKS:  # no sign-in: anyone with the organisation's link
-            import org
-            return reply(*org.public(body))
         hidden = {"pii_masked": n} if (n := pii.mask_body(body)) else {}  # M7: before anything reaches the AI
         if body.get("task") in V2_TASKS:
             import v2  # imported lazily: v2 builds on this module

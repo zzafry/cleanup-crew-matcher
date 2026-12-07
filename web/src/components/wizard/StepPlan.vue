@@ -38,12 +38,10 @@ const checks = computed(() => op.plan?.volunteer_checks ?? [])
 const blocked = computed(() => new Set(checks.value.filter((v) => !v.can_be_assigned).map((v) => v.id)))
 const crews = computed(() => op.plan?.crews ?? [])
 const ready = computed(() => crews.value.filter((c) => c.status === 'ready').length)
-const hazards = computed(() => op.assessedList.reduce((n, a) => n + a.hazards.length, 0))
 const tiles = computed(() => [
   { v: op.houses.length, l: 'houses', icon: 'home' },
   { v: checks.value.filter((v) => !v.can_be_assigned && !v.needs_question).length, l: 'held', tone: 'warn' as const, icon: 'users' },
   { v: checks.value.filter((v) => v.needs_question).length, l: 'ask', tone: 'accent' as const, icon: 'chat' },
-  { v: hazards.value, l: 'hazards', icon: 'alert', highlight: true },
 ])
 </script>
 
@@ -72,21 +70,20 @@ const tiles = computed(() => [
     <template v-else-if="op.plan">
       <section class="card-accent rise flex flex-col gap-6 rounded-[2rem] p-6 sm:flex-row sm:items-center md:p-8">
         <div class="min-w-0 flex-1">
-          <p class="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold"><Icon name="shield" :size="14" />{{ $t('plan.by', { model: op.plan.model }) }}</p>
-          <h2 class="mt-4 text-3xl font-bold leading-tight tracking-normal md:text-4xl">
+          <h2 class="text-3xl font-bold leading-tight tracking-normal md:text-4xl">
             {{ $t('plan.hero.a', { ready, total: crews.length }) }} <em class="font-serif text-[1.15em] font-normal">{{ $t('plan.hero.em') }}</em>
           </h2>
-          <p class="mt-2 text-white/90">{{ $t('plan.hero.lead', { hazards, s: op.plan.seconds }) }}</p>
           <dl class="mt-5 flex flex-wrap gap-x-8 gap-y-3">
             <div><dt class="text-xs text-white/80">{{ $t('plan.tiles.ready') }}</dt><dd class="text-2xl font-bold">{{ ready }}</dd></div>
             <div><dt class="text-xs text-white/80">{{ $t('plan.tiles.notReady') }}</dt><dd class="text-2xl font-bold">{{ crews.length - ready }}</dd></div>
             <div><dt class="text-xs text-white/80">{{ $t('plan.approvedN') }}</dt><dd class="text-2xl font-bold">{{ op.approved.length }}</dd></div>
           </dl>
+          <p class="mt-5 inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold"><Icon name="shield" :size="14" />{{ $t('plan.by', { model: op.plan.model }) }}</p>
         </div>
         <Ring :value="crews.length ? ready / crews.length : 0" :text="`${ready}/${crews.length}`" :caption="$t('plan.hero.ring')" />
       </section>
-      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile v-for="(t, i) in tiles" :key="t.l" :value="t.v" :label="$t(`plan.tiles.${t.l}`)" :tone="t.tone" :icon="t.icon" :highlight="t.highlight" class="rise" :style="{ '--i': i + 1 }" />
+      <div class="grid grid-cols-3 gap-3">
+        <StatTile v-for="(t, i) in tiles" :key="t.l" :value="t.v" :label="$t(`plan.tiles.${t.l}`)" :tone="t.tone" :icon="t.icon" class="rise" :style="{ '--i': i + 1 }" />
       </div>
       <p v-if="op.plan.fallback_reason"><Chip tone="warn">{{ $t('plan.fallback', { reason: op.plan.fallback_reason }) }}</Chip></p>
       <div v-if="op.plan.possible_duplicates.length" class="rounded-2xl bg-warn-soft p-4 text-sm font-semibold text-warn">

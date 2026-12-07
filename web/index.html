@@ -8,8 +8,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
-    <meta name="theme-color" content="#FE4F02" />
-    <script>try { var t = localStorage.getItem('ccm-theme'); if (t) document.documentElement.dataset.theme = t } catch (e) {}</script>
+    <meta name="theme-color" content="#15100E" />
+    <!-- dark by default for first-time visitors; a saved choice wins -->
+    <script>var t = 'dark'; try { t = localStorage.getItem('ccm-theme') || t } catch (e) {} document.documentElement.dataset.theme = t; if (t === 'light') document.querySelector('meta[name=theme-color]').setAttribute('content', '#FE4F02')</script>
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
     <title>Cleanup Crew Matcher</title>
   </head>

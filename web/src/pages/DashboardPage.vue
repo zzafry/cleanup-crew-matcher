@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import Chip from '../components/Chip.vue'
 import Icon from '../components/Icon.vue'
 import Ring from '../components/Ring.vue'
@@ -30,6 +31,8 @@ async function load() {
 }
 onMounted(load)
 watch(() => account.me?.org?.id, load)
+const route = useRoute()
+watch(() => route.query.savedDemo, load) // a demo saved after sign-in: show it in the list
 
 async function create() {
   busy.value = true
@@ -53,7 +56,11 @@ const TONE = { draft: 'plain', assessed: 'accent', planned: 'warn', approved: 'o
 const STAGES = ['draft', 'assessed', 'planned', 'approved', 'briefed']
 
 // Dashboard numbers come from each operation's saved summary (operations saved before it existed have none).
-const latest = computed(() => ops.value[0])
+const latest = computed(() => ops.value[0]) // the operation edited most recently
+// the step "Continue" opens (same rule as WizardPage: finished or approved goes to the Team plan)
+const STEP_OF = { draft: 1, assessed: 2, planned: 3, approved: 3, briefed: 3 } as const
+const latestStep = computed(() => STEP_OF[(latest.value?.status || 'draft') as keyof typeof STEP_OF] ?? 1)
+const byWho = (email: string) => (email === account.me?.email ? t('dash.you') : email)
 const sum = (k: 'houses' | 'approved' | 'ready') => ops.value.reduce((n, o) => n + (o.summary?.[k] ?? 0), 0)
 const greeting = computed(() => { const h = new Date().getHours(); return t(h < 12 ? 'dash.morning' : h < 19 ? 'dash.afternoon' : 'dash.evening') })
 const localIso = (x: Date) => x.toLocaleDateString('en-CA') // YYYY-MM-DD in the coordinator's time zone (UTC+8), not UTC
@@ -73,8 +80,13 @@ const dayLabel = (iso: string) => d(new Date(`${iso}T00:00:00`), { day: 'numeric
     <p class="mt-2 text-muted">{{ $t('account.createLead') }}</p>
     <form class="mt-5 space-y-4" @submit.prevent="create">
       <label class="block text-sm font-semibold">{{ $t('account.orgName') }}
-        <input v-model="orgName" required maxlength="100" class="mt-1 min-h-11 w-full rounded-xl border border-line bg-canvas px-3 font-normal text-ink" />
+        <input v-model="orgName" required maxlength="100" :placeholder="$t('account.orgPlaceholder')" class="mt-1 min-h-11 w-full rounded-xl border border-line bg-canvas px-3 font-normal text-ink" />
       </label>
+      <!-- suggested names: one tap fills the box, still editable -->
+      <div class="flex flex-wrap items-center gap-2 text-sm">
+        <span class="text-muted">{{ $t('account.suggest') }}</span>
+        <button v-for="s in ($tm('account.suggestions') as string[])" :key="s" type="button" class="rounded-full bg-accent-soft px-3 py-1 font-semibold text-accent-strong hover:brightness-95" @click="orgName = $rt(s)">{{ $rt(s) }}</button>
+      </div>
       <label class="flex gap-3 rounded-2xl bg-surface-solid p-4 text-sm shadow-sm">
         <input v-model="consent" type="checkbox" required class="mt-0.5 size-5 shrink-0 accent-[var(--accent-strong)]" />{{ $t('account.consent') }}
       </label>
@@ -110,6 +122,10 @@ const dayLabel = (iso: string) => d(new Date(`${iso}T00:00:00`), { day: 'numeric
       <RouterLink :to="`/app/operations/${offlineOp.id}`" class="text-lg font-bold text-accent-strong underline">{{ offlineOp.name }}</RouterLink>
       <span class="text-sm text-muted"> · {{ when(offlineOp.at / 1000) }}</span>
     </p>
+    <p v-if="$route.query.savedDemo" class="rise mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-ok-soft p-4 text-sm font-semibold text-ok" role="status">
+      <span class="flex items-center gap-2"><Icon name="check" :size="16" />{{ $t('saveDemo.done', { name: $route.query.name }) }}</span>
+      <RouterLink :to="`/app/operations/${$route.query.savedDemo}?step=3`" class="underline">{{ $t('saveDemo.open') }}</RouterLink>
+    </p>
     <p v-if="error" class="mb-4 font-semibold text-bad" role="alert">{{ error }}</p>
 
     <div class="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
@@ -117,16 +133,17 @@ const dayLabel = (iso: string) => d(new Date(`${iso}T00:00:00`), { day: 'numeric
       <section class="card-accent rise flex flex-col gap-6 rounded-[2rem] p-6 sm:flex-row sm:items-center md:p-8" style="--i: 1">
         <template v-if="latest">
           <div class="min-w-0 flex-1">
-            <p class="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold">{{ $t('dash.latest') }} · {{ $t(`dash.status.${latest.status || 'draft'}`) }}</p>
-            <h2 class="mt-4 text-3xl font-bold leading-tight tracking-normal">{{ latest.name }}</h2>
-            <p class="mt-1 text-sm text-white/90">{{ $t('dash.updated', { when: when(latest.updated), who: latest.updated_by }) }}</p>
+            <p class="flex items-center gap-1.5 text-base font-bold"><Icon name="refresh" :size="18" />{{ $t('dash.continueTitle') }}</p>
+            <h2 class="mt-3 text-3xl font-bold leading-tight tracking-normal">{{ latest.name }}</h2>
+            <p class="mt-1 text-sm text-white/90">{{ $t('dash.lastEdited', { when: when(latest.updated), who: byWho(latest.updated_by) }) }} · {{ $t(`dash.status.${latest.status || 'draft'}`) }}</p>
+            <p class="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-3 py-1.5 text-sm font-semibold"><Icon name="right" :size="16" />{{ $t(`dash.next.${latest.status || 'draft'}`) }}</p>
             <dl v-if="latest.summary" class="mt-5 flex flex-wrap gap-x-8 gap-y-3">
               <div><dt class="text-xs text-white/80">{{ $t('dash.tiles.houses') }}</dt><dd class="text-2xl font-bold">{{ latest.summary.houses }}</dd></div>
               <div><dt class="text-xs text-white/80">{{ $t('plan.tiles.ready') }}</dt><dd class="text-2xl font-bold">{{ latest.summary.ready }}/{{ latest.summary.crews }}</dd></div>
               <div><dt class="text-xs text-white/80">{{ $t('plan.approvedN') }}</dt><dd class="text-2xl font-bold">{{ latest.summary.approved }}</dd></div>
             </dl>
             <div class="mt-6 flex flex-wrap gap-2">
-              <RouterLink :to="`/app/operations/${latest.id}`" class="btn-light min-h-10 text-sm">{{ $t('dash.open') }}<Icon name="right" :size="16" /></RouterLink>
+              <RouterLink :to="`/app/operations/${latest.id}?step=${latestStep}`" class="btn-light min-h-10 text-sm">{{ $t('dash.continue', { step: $t(`steps.${latestStep - 1}`) }) }}<Icon name="right" :size="16" /></RouterLink>
               <RouterLink to="/app/operations/new" class="btn-outline-light min-h-10 text-sm"><Icon name="plus" :size="16" />{{ $t('dash.newOp') }}</RouterLink>
             </div>
           </div>
@@ -165,11 +182,10 @@ const dayLabel = (iso: string) => d(new Date(`${iso}T00:00:00`), { day: 'numeric
       </section>
     </div>
 
-    <div class="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div class="mt-5 grid grid-cols-3 gap-3">
       <StatTile :value="ops.length" :label="$t('dash.tiles.ops')" icon="spark" class="rise" style="--i: 3" />
       <StatTile :value="sum('houses')" :label="$t('dash.tiles.houses')" icon="home" class="rise" style="--i: 4" />
       <StatTile :value="sum('approved')" :label="$t('dash.tiles.approved')" icon="check" class="rise" style="--i: 5" />
-      <RouterLink to="/app/rosters" class="rise block rounded-3xl" style="--i: 6"><StatTile :value="account.pendingCount" :label="$t('dash.tiles.pending')" icon="users" :highlight="account.pendingCount > 0" :note="account.pendingCount ? $t('dash.review') : undefined" /></RouterLink>
     </div>
 
     <h2 class="mb-3 mt-8 text-lg font-bold">{{ $t('dash.title') }}</h2>

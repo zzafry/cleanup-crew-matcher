@@ -28,6 +28,7 @@ export async function uploadPhoto(url: string, base64: string) {
 
 export interface SavedSummary {
   id: string; name: string; updated: number; updated_by: string; status?: string
+  count?: number // rosters: volunteers; rule sets: rules
   summary?: { date: string; houses: number; crews: number; ready: number; approved: number } // operations only
 }
 export type Kind = 'roster' | 'rules' | 'op'

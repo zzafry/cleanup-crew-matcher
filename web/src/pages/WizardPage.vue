@@ -10,6 +10,8 @@ import StepBrief from '../components/wizard/StepBrief.vue'
 import StepInputs from '../components/wizard/StepInputs.vue'
 import StepPlan from '../components/wizard/StepPlan.vue'
 import { piiHidden } from '../lib/api'
+import { DEMO_KEY } from '../lib/demoSave'
+import SaveDemoCard from '../components/wizard/SaveDemoCard.vue'
 import { useOperation } from '../stores/operation'
 
 // M2 wizard. The step lives in the URL (?step=3) so the browser's Back button works.
@@ -28,7 +30,6 @@ const appMode = computed(() => route.path.startsWith('/app'))
 const loadError = ref('')
 
 // M9: demo mode keeps the operation in this browser only, so a refresh does not lose it.
-const DEMO_KEY = 'ccm-demo-v2' // v2: the demo roster is added by the visitor; v1 sessions had it filled in
 const restored = ref(false)
 function restoreDemo() {
   try {
@@ -57,7 +58,11 @@ function startOver() {
 onMounted(async () => {
   if (!appMode.value) { if (op.opId) op.startNew(); if (!op.houses.length) restoreDemo(); return }
   try {
-    if (route.params.id) { if (op.opId !== route.params.id) await op.open(String(route.params.id)) }
+    if (route.params.id) {
+      if (op.opId !== route.params.id) await op.open(String(route.params.id))
+      // no step in the link: approved or finished opens the Team plan; anything else where it was left
+      if (!route.query.step) router.replace({ query: { step: { draft: 1, assessed: 2, planned: 3, approved: 3, briefed: 3 }[op.status] } })
+    }
     else op.startNew()
   } catch (e) { loadError.value = (e as Error).message }
 })
@@ -85,8 +90,7 @@ async function plan() {
   <main class="mx-auto max-w-6xl pb-20" :class="appMode ? '' : 'px-4'">
     <div v-if="appMode" class="glass mb-4 flex flex-wrap items-center gap-3 rounded-3xl p-3">
       <RouterLink to="/app/operations" class="btn-ghost min-h-9 px-3 text-sm"><Icon name="left" :size="16" />{{ $t('op.back') }}</RouterLink>
-      <input v-model="op.opName" :placeholder="$t('op.name')" :aria-label="$t('op.name')" maxlength="120"
-             class="min-h-10 min-w-48 flex-1 rounded-xl border border-line bg-canvas px-3 font-semibold text-ink" />
+      <b class="min-w-0 flex-1 truncate">{{ op.opName || $t('op.untitled') }}</b>
       <span class="text-sm" :class="op.saving.status === 'error' ? 'font-semibold text-bad' : 'text-muted'" role="status">
         {{ op.saving.status === 'running' ? $t('op.saving') : op.saving.status === 'error' ? op.saving.error : savedAt ? $t('op.savedAt', { time: savedAt }) : '' }}
       </span>
@@ -125,7 +129,8 @@ async function plan() {
         </li>
       </ol>
     </nav>
-    <p class="mb-5 px-1 text-sm text-muted sm:text-base">{{ stepHints[step - 1] }}</p>
+    <p v-if="step > 1" class="mb-5 px-1 text-sm text-muted sm:text-base">{{ stepHints[step - 1] }}</p>
+    <div v-else class="mb-3" />
 
     <Transition name="page" mode="out-in">
       <StepInputs v-if="step === 1" :app-mode="appMode" @assess="assess" />
@@ -134,6 +139,7 @@ async function plan() {
       <StepBrief v-else-if="step === 4" />
       <StepAsk v-else />
     </Transition>
+    <SaveDemoCard v-if="!appMode && step === 5 && op.plan" class="mt-14 md:mt-20" />
 
   </main>
   </div>

@@ -4,7 +4,6 @@ export const features = {
   demo: true, // M1
   accounts: true, // M4
   rosterImport: true, // M5
-  signupLink: true, // M5
   sop: true, // M6
 } as const
 
