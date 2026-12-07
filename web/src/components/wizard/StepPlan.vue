@@ -79,7 +79,7 @@ const tiles = computed(() => [
             <div><dt class="text-xs text-white/80">{{ $t('plan.approvedN') }}</dt><dd class="text-2xl font-bold">{{ op.approved.length }}</dd></div>
           </dl>
         </div>
-        <Ring :value="crews.length ? ready / crews.length : 0" :text="`${crews.length ? Math.round((100 * ready) / crews.length) : 0}%`" :caption="$t('plan.hero.ring')" />
+        <Ring :value="crews.length ? ready / crews.length : 0" :text="`${ready}/${crews.length}`" :caption="$t('plan.hero.ring')" />
       </section>
       <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile v-for="(t, i) in tiles" :key="t.l" :value="t.v" :label="$t(`plan.tiles.${t.l}`)" :tone="t.tone" :icon="t.icon" :highlight="t.highlight" class="rise" :style="{ '--i': i + 1 }" />

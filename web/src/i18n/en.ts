@@ -23,7 +23,7 @@ export default {
       { t: 'Mistakes are unsafe', d: 'A 17-year-old or an expired certificate slips through.' },
       { t: 'The vulnerable wait', d: 'Babies and the elderly get lost in the list.' },
     ],
-    preview: { chip: 'Example · demo village', title: '3 of 4 teams', em: 'ready', lead: 'Every team checked by code against 10 rules.', ring: 'teams ready', rows: ['B1 · team leader, first aider, 2 cleaners', 'B3 · electrician on site for the switchboard', 'B2 · not ready: structure to be checked'] },
+    preview: { chip: 'Example · demo village', title: '4 houses', em: 'planned', lead: 'Every team checked by code against 10 rules.', ring: 'teams ready', rows: ['House 1 · team leader, first aider, 2 cleaners', 'House 2 · electrician on site for the switchboard', 'House 3 · not ready: structure to be checked'] },
     featuresTitle: 'Everything a coordinator needs on the day',
     features: [
       { t: 'Cites your safety SOP', d: 'Every hazard quotes your own rule.' },
@@ -47,7 +47,7 @@ export default {
       'It never says a house is safe; risky work goes to qualified people.', 'Demo data stays in your browser. Photos only with consent.'],
     awsTitle: 'Built on AWS', awsLead: 'Serverless in AWS Malaysia: almost free when idle, scales up in a flood.',
     disclaimerTitle: 'Disclaimer', ctaSub: '2 minutes · no sign-up', 
-    ctaTitle: 'See it plan a real operation', ctaLead: 'Load a demo village with one click. No sign-up.',
+    ctaTitle: 'See it plan a real operation', ctaLead: 'Load the demo photos with one click. No sign-up.',
     disclaimer: 'Cleanup Crew Matcher suggests job cards and crews from the photos, notes and rules you enter. It cannot judge safety from a photo and does not replace a site check by a team leader or advice from qualified people and the authorities. A coordinator approves every crew. In an emergency call 999 and follow the district disaster operations control centre.',
     footer: 'Team Z++, IIUM · AWS CendekiAwan 2026 · GovTech & Social Impact', credits: 'Photo credits',
   },
@@ -62,7 +62,7 @@ export default {
   steps: ['Inputs', 'Assess', 'Team plan', 'Approve & brief', 'Ask'],
   inputs: {
     otherNeed: 'Other, e.g. someone who speaks Tamil', addNeed: 'Add', removeNeed: 'Remove {x}', otherNeedHint: 'Followed by the AI (code checks only the roles above).', demoTry: 'No photos yet? Try:', clearRoster: 'Clear roster', clearRules: 'Clear rules', confirmClear: 'Clear the {what}? This cannot be undone.', opTitle: 'Operation', opHint: 'When the clean-up happens. Availability and certificates are checked against this day.', rulesHint: 'Who can be in a team, and when a team may go. The first three boxes are checked by code; other rules are followed by the AI.', whoJoin: 'Who can join', safetyGroup: 'Safety hand-offs', textRulesHint: 'Anything else, in plain words, e.g. transport, breaks, priorities.', demoRules: 'Use demo rules', sopTitle: 'Safety SOP', sopHint: 'Your organisation’s safety rulebook. Every hazard quotes the rule that applies.', optional: '(optional)', hide: 'Hide', show: 'Show', demoRoster: 'Upload demo roster (18 volunteers)', edit: 'Edit', ruleCount: '{n} rules', demoTitle: 'Demo mode', demoLead: 'Load demo house photos, or add your own below. Your work stays only in this browser.',
-    demoKampung: 'Demo Photos 1 (4 houses)', demoReal: 'Demo Photos 2 (3 houses)', loading: 'Loading…',
+    demoKampung: 'Demo Photos 1 (4 houses)', demoReal: 'Demo Photos (3 houses)', loading: 'Loading…',
     housesTitle: 'Houses', housesHint: 'One photo per house, named after the house (H1.jpg…). No faces, number plates or house numbers. Up to {max}.',
     addPhotos: 'Add house photos', houseId: 'House ID', notes: 'Notes', notesHint: 'ID ; area, distance ; house type ; residents ; work needed', remove: 'Remove {id}',
     leftOut: '{n} photo(s) left out: the limit is {max} houses.', badPhoto: 'Could not read a photo. Use JPEG, PNG or iPhone HEIC.', takePhoto: 'Take photo',
@@ -123,7 +123,7 @@ export default {
   },
   dash: {
     morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening', lead: '{n} operation(s) in your organisation', audit: 'Audit log',
-    latest: 'Latest operation', stage: 'stage', firstTitle: 'Plan your first', firstEm: 'clean-up', upcoming: 'Upcoming clean-ups', noUpcoming: 'No clean-up dates coming up.',
+    latest: 'Latest operation', stage: 'step', firstTitle: 'Plan your first', firstEm: 'clean-up', upcoming: 'Upcoming clean-ups', noUpcoming: 'No clean-up dates coming up.',
     review: 'Review', tiles: { ops: 'operations', houses: 'houses planned', approved: 'teams approved', pending: 'volunteer sign-ups waiting' },
     title: 'Operations', newOp: 'New operation', empty: 'No operations yet. Start one, or try the demo first.', updated: 'Updated {when} by {who}', open: 'Open', delete: 'Delete',
     confirmDelete: 'Delete “{name}”? This cannot be undone.',

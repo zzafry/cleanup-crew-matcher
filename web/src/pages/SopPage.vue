@@ -51,7 +51,6 @@ async function remove() {
   await load()
 }
 const shown = () => draft.value ?? saved.value?.data ?? null
-const HOW = [{ icon: 'upload', title: 'sop.how1', text: 'sop.how1d' }, { icon: 'alert', title: 'sop.how2', text: 'sop.how2d' }, { icon: 'send', title: 'sop.how3', text: 'sop.how3d' }]
 const jump = (id: string) => document.getElementById(`sop-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 </script>
 
@@ -63,16 +62,8 @@ const jump = (id: string) => document.getElementById(`sop-${id}`)?.scrollIntoVie
       <p class="mt-2 max-w-[70ch] text-muted">{{ $t('sop.lead') }}</p>
     </header>
 
-    <!-- how the app uses it -->
-    <ol class="rise grid gap-3 sm:grid-cols-3" style="--i: 1" :aria-label="$t('sop.howTitle')">
-      <li v-for="(x, i) in HOW" :key="i" class="glass flex items-center gap-3 rounded-3xl p-4">
-        <span class="grid size-10 shrink-0 place-items-center rounded-2xl bg-accent-soft text-accent-strong"><Icon :name="x.icon" :size="18" /></span>
-        <span class="text-sm"><b class="block">{{ i + 1 }}. {{ $t(x.title) }}</b><span class="text-muted">{{ $t(x.text) }}</span></span>
-      </li>
-    </ol>
-
     <!-- one card: no SOP yet / checking a new copy / the SOP in use -->
-    <div class="rise rounded-3xl p-5 shadow-sm" style="--i: 2" :class="draft ? 'glass ring-2 ring-[var(--accent)]' : saved ? 'bg-ok-soft' : 'glass'">
+    <div class="rise rounded-3xl p-5 shadow-sm" style="--i: 1" :class="draft ? 'glass ring-2 ring-[var(--accent)]' : saved ? 'bg-ok-soft' : 'glass'">
       <div class="flex flex-wrap items-center gap-3">
         <span class="grid size-11 shrink-0 place-items-center rounded-2xl" :class="draft ? 'bg-accent-soft text-accent-strong' : saved ? 'bg-ok text-white' : 'bg-surface-solid text-muted'">
           <Icon :name="draft ? 'alert' : saved ? 'check' : 'upload'" :size="20" />
@@ -100,7 +91,7 @@ const jump = (id: string) => document.getElementById(`sop-${id}`)?.scrollIntoVie
     </div>
 
     <!-- the sections, with a contents list to jump to one -->
-    <div v-if="shown()" class="rise grid gap-5 lg:grid-cols-[240px_1fr]" style="--i: 3">
+    <div v-if="shown()" class="rise grid gap-5 lg:grid-cols-[240px_1fr]" style="--i: 2">
       <nav class="glass h-max rounded-3xl p-4 lg:sticky lg:top-4" :aria-label="$t('sop.contents')">
         <p class="text-xs font-bold uppercase tracking-wide text-muted">{{ $t('sop.contents') }}</p>
         <ol class="mt-2 max-h-72 space-y-0.5 overflow-auto text-sm lg:max-h-[70vh]">

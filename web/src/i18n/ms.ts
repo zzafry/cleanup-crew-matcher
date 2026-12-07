@@ -19,7 +19,7 @@ const ms: typeof en = {
       { v: '10', l: 'rumah bagi setiap operasi' },
       { v: '0', l: 'pasukan dihantar tanpa kelulusan' },
     ],
-    preview: { chip: 'Contoh · kampung demo', title: '3 daripada 4 pasukan', em: 'sedia', lead: 'Setiap pasukan disemak oleh kod berdasarkan 10 peraturan.', ring: 'pasukan sedia', rows: ['B1 · ketua pasukan, pertolongan cemas, 2 pembersih', 'B3 · juruelektrik untuk papan suis', 'B2 · belum sedia: struktur perlu diperiksa'] },
+    preview: { chip: 'Contoh · kampung demo', title: '4 rumah', em: 'dirancang', lead: 'Setiap pasukan disemak oleh kod berdasarkan 10 peraturan.', ring: 'pasukan sedia', rows: ['Rumah 1 · ketua pasukan, pertolongan cemas, 2 pembersih', 'Rumah 2 · juruelektrik untuk papan suis', 'Rumah 3 · belum sedia: struktur perlu diperiksa'] },
     featuresTitle: 'Semua yang penyelaras perlukan pada hari itu',
     features: [
       { t: 'Memetik SOP keselamatan', d: 'Setiap bahaya memetik peraturan anda.' },
@@ -49,7 +49,7 @@ const ms: typeof en = {
       'Ia tidak pernah menyatakan rumah selamat; kerja berisiko diserahkan kepada pihak yang layak.', 'Data demo kekal dalam pelayar anda. Gambar hanya dengan izin.'],
     awsTitle: 'Dibina di AWS', awsLead: 'Tanpa pelayan di AWS Malaysia: hampir percuma ketika tidak digunakan, berkembang semasa banjir.',
     disclaimerTitle: 'Penafian', ctaSub: '2 minit · tanpa pendaftaran', 
-    ctaTitle: 'Lihat ia merancang operasi sebenar', ctaLead: 'Muatkan kampung demo dengan satu klik. Tanpa pendaftaran.',
+    ctaTitle: 'Lihat ia merancang operasi sebenar', ctaLead: 'Muatkan gambar demo dengan satu klik. Tanpa pendaftaran.',
     disclaimer: 'Cleanup Crew Matcher mencadangkan kad kerja dan krew berdasarkan gambar, catatan dan peraturan yang anda masukkan. Ia tidak dapat menilai keselamatan daripada gambar dan tidak menggantikan pemeriksaan tapak oleh ketua pasukan atau nasihat pihak yang layak dan pihak berkuasa. Penyelaras meluluskan setiap krew. Dalam kecemasan, hubungi 999 dan ikut arahan Bilik Gerakan Bencana Daerah.',
     footer: 'Pasukan Z++, UIAM · AWS CendekiAwan 2026 · GovTech & Impak Sosial', credits: 'Kredit gambar',
   },
@@ -64,7 +64,7 @@ const ms: typeof en = {
   steps: ['Maklumat', 'Nilai', 'Pelan pasukan', 'Lulus & taklimat', 'Tanya'],
   inputs: {
     otherNeed: 'Lain-lain, cth. seorang yang boleh berbahasa Tamil', addNeed: 'Tambah', removeNeed: 'Buang {x}', otherNeedHint: 'Diikut oleh AI (kod hanya menyemak peranan di atas).', demoTry: 'Belum ada gambar? Cuba:', clearRoster: 'Kosongkan senarai', clearRules: 'Kosongkan peraturan', confirmClear: 'Kosongkan {what}? Ini tidak boleh dibatalkan.', opTitle: 'Operasi', opHint: 'Bila pembersihan berlaku. Masa lapang dan sijil disemak berdasarkan hari ini.', rulesHint: 'Siapa boleh dalam pasukan, dan bila pasukan boleh pergi. Tiga kotak pertama disemak oleh kod; peraturan lain diikut oleh AI.', whoJoin: 'Siapa boleh sertai', safetyGroup: 'Serahan keselamatan', textRulesHint: 'Apa-apa lagi, dalam bahasa mudah, cth. pengangkutan, rehat, keutamaan.', demoRules: 'Guna peraturan demo', sopTitle: 'SOP keselamatan', sopHint: 'Buku peraturan keselamatan organisasi anda. Setiap bahaya memetik peraturan yang berkaitan.', optional: '(pilihan)', hide: 'Sembunyi', show: 'Tunjuk', demoRoster: 'Muat naik senarai demo (18 sukarelawan)', edit: 'Sunting', ruleCount: '{n} peraturan', demoTitle: 'Mod demo', demoLead: 'Muatkan gambar rumah demo, atau tambah gambar anda sendiri di bawah. Kerja anda kekal dalam pelayar ini sahaja.',
-    demoKampung: 'Gambar Demo 1 (4 rumah)', demoReal: 'Gambar Demo 2 (3 rumah)', loading: 'Memuatkan…',
+    demoKampung: 'Gambar Demo 1 (4 rumah)', demoReal: 'Gambar Demo (3 rumah)', loading: 'Memuatkan…',
     housesTitle: 'Rumah', housesHint: 'Satu gambar bagi setiap rumah, dinamakan ikut rumah (H1.jpg…). Tiada wajah, nombor plat atau nombor rumah. Paling banyak {max}.',
     addPhotos: 'Tambah gambar rumah', houseId: 'ID rumah', notes: 'Catatan', notesHint: 'ID ; kawasan, jarak ; jenis rumah ; penghuni ; kerja diperlukan', remove: 'Buang {id}',
     leftOut: '{n} gambar tidak dimasukkan: had ialah {max} rumah.', badPhoto: 'Gambar tidak dapat dibaca. Gunakan JPEG, PNG atau HEIC iPhone.', takePhoto: 'Ambil gambar',
@@ -125,7 +125,7 @@ const ms: typeof en = {
   },
   dash: {
     morning: 'Selamat pagi', afternoon: 'Selamat petang', evening: 'Selamat petang', lead: '{n} operasi dalam organisasi anda', audit: 'Log audit',
-    latest: 'Operasi terkini', stage: 'peringkat', firstTitle: 'Rancang', firstEm: 'pembersihan pertama', upcoming: 'Pembersihan akan datang', noUpcoming: 'Tiada tarikh pembersihan akan datang.',
+    latest: 'Operasi terkini', stage: 'langkah', firstTitle: 'Rancang', firstEm: 'pembersihan pertama', upcoming: 'Pembersihan akan datang', noUpcoming: 'Tiada tarikh pembersihan akan datang.',
     review: 'Semak', tiles: { ops: 'operasi', houses: 'rumah dirancang', approved: 'pasukan diluluskan', pending: 'pendaftaran sukarelawan menunggu' },
     title: 'Operasi', newOp: 'Operasi baharu', empty: 'Belum ada operasi. Mulakan satu, atau cuba demo dahulu.', updated: 'Dikemas kini {when} oleh {who}', open: 'Buka', delete: 'Padam',
     confirmDelete: 'Padam “{name}”? Tindakan ini tidak boleh dibatalkan.',

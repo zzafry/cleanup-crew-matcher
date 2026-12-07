@@ -174,8 +174,7 @@ function submit() {
       </div>
       <div v-if="features.demo" class="mt-3 flex flex-wrap items-center gap-2 rounded-2xl bg-surface-solid/70 p-2 pl-3 text-sm">
         <span class="flex items-center gap-1.5 text-muted"><Icon name="spark" :size="16" />{{ $t('inputs.demoTry') }}</span>
-        <button class="btn-primary min-h-9 px-4 text-sm" :disabled="!!loading" @click="demo('kampung')">{{ loading === 'kampung' ? $t('inputs.loading') : $t('inputs.demoKampung') }}</button>
-        <button class="btn-ghost min-h-9 px-4 text-sm" :disabled="!!loading" @click="demo('real')">{{ loading === 'real' ? $t('inputs.loading') : $t('inputs.demoReal') }}</button>
+        <button class="btn-primary min-h-9 px-4 text-sm" :disabled="!!loading" @click="demo('real')">{{ loading === 'real' ? $t('inputs.loading') : $t('inputs.demoReal') }}</button>
       </div>
       <div class="mt-4 grid gap-3 md:grid-cols-2 [&>*]:min-w-0">
         <article v-for="h in op.houses" :key="h.photoUrl" class="flex min-w-0 gap-3 rounded-2xl bg-surface-solid p-2.5 shadow-sm">

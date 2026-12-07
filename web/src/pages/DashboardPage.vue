@@ -43,6 +43,11 @@ async function join() {
   try { await account.join(code.value) } catch (e) { joinError.value = (e as Error).message }
   busy.value = false
 }
+async function remove(op: SavedSummary) {
+  if (!confirm(t('dash.confirmDelete', { name: op.name }))) return
+  await orgApi('delete', { kind: 'op', id: op.id })
+  await load()
+}
 const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'medium', timeStyle: 'short' } as never)
 const TONE = { draft: 'plain', assessed: 'accent', planned: 'warn', approved: 'ok', briefed: 'ok' } as const
 const STAGES = ['draft', 'assessed', 'planned', 'approved', 'briefed']
@@ -125,7 +130,7 @@ const dayLabel = (iso: string) => d(new Date(`${iso}T00:00:00`), { day: 'numeric
               <RouterLink to="/app/operations/new" class="btn-outline-light min-h-10 text-sm"><Icon name="plus" :size="16" />{{ $t('dash.newOp') }}</RouterLink>
             </div>
           </div>
-          <Ring v-if="latest.summary?.crews" :value="latest.summary.ready / latest.summary.crews" :text="`${Math.round((100 * latest.summary.ready) / latest.summary.crews)}%`" :caption="$t('plan.hero.ring')" />
+          <Ring v-if="latest.summary?.crews" :value="latest.summary.ready / latest.summary.crews" :text="`${latest.summary.ready}/${latest.summary.crews}`" :caption="$t('plan.hero.ring')" />
           <Ring v-else :value="(STAGES.indexOf(latest.status || 'draft') + 1) / STAGES.length" :text="`${STAGES.indexOf(latest.status || 'draft') + 1}/5`" :caption="$t('dash.stage')" />
         </template>
         <div v-else>
@@ -167,6 +172,19 @@ const dayLabel = (iso: string) => d(new Date(`${iso}T00:00:00`), { day: 'numeric
       <RouterLink to="/app/rosters" class="rise block rounded-3xl" style="--i: 6"><StatTile :value="account.pendingCount" :label="$t('dash.tiles.pending')" icon="users" :highlight="account.pendingCount > 0" :note="account.pendingCount ? $t('dash.review') : undefined" /></RouterLink>
     </div>
 
-    <RouterLink v-if="ops.length" to="/app/operations" class="btn-ghost mt-6"><Icon name="list" :size="18" />{{ $t('ops.all', { n: ops.length }) }}<Icon name="right" :size="16" /></RouterLink>
+    <h2 class="mb-3 mt-8 text-lg font-bold">{{ $t('dash.title') }}</h2>
+    <ul class="grid gap-3">
+      <li v-for="(op, i) in ops" :key="op.id" :style="{ '--i': Math.min(i, 8) + 7 }" class="glass lift rise flex flex-wrap items-center justify-between gap-3 rounded-3xl p-5">
+        <div>
+          <RouterLink :to="`/app/operations/${op.id}`" class="text-lg font-bold hover:underline">{{ op.name }}</RouterLink>
+          <p class="text-sm text-muted">{{ op.summary?.date ? dayLabel(op.summary.date) + ' · ' : '' }}{{ $t('dash.updated', { when: when(op.updated), who: op.updated_by }) }}</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <Chip :tone="TONE[(op.status || 'draft') as keyof typeof TONE]">{{ $t(`dash.status.${op.status || 'draft'}`) }}</Chip>
+          <RouterLink :to="`/app/operations/${op.id}`" class="btn-ghost min-h-9 px-3 text-sm">{{ $t('dash.open') }}</RouterLink>
+          <button class="btn-ghost min-h-9 px-3 text-sm text-bad" :aria-label="`${$t('dash.delete')} ${op.name}`" @click="remove(op)"><Icon name="trash" :size="16" /></button>
+        </div>
+      </li>
+    </ul>
   </section>
 </template>

@@ -9,7 +9,6 @@ import StatTile from '../components/StatTile.vue'
 
 const STAT_ICONS = ['shield', 'spark', 'home', 'check']
 const FEATURE_ICONS = ['alert', 'refresh', 'upload', 'users', 'shield', 'cloud', 'print', 'camera']
-const PROBLEM_ICONS = ['users', 'alert', 'home']
 
 // Lists from the translation files, resolved for the current language.
 const { tm, rt } = useI18n()
@@ -18,7 +17,6 @@ const list = (key: string) => computed(() => (tm(key) as Msg[]).map((x) => rt(x)
 const pairs = <K extends string>(key: string, a: K, b: K) =>
   computed(() => (tm(key) as Record<K, Msg>[]).map((x) => ({ [a]: rt(x[a]), [b]: rt(x[b]) }) as Record<K, string>))
 const stats = pairs('landing.stats', 'v', 'l')
-const problems = pairs('landing.problems', 't', 'd')
 const how = pairs('landing.how', 't', 'd')
 const features_ = pairs('landing.features', 't', 'd')
 const track = ref<HTMLElement>()
@@ -95,17 +93,6 @@ const previewRows = list('landing.preview.rows')
     </section>
 
     <!-- the problem and how it works, one card each -->
-    <section class="glass mt-14 rounded-[2rem] p-5 sm:mt-24 sm:p-8" aria-labelledby="h-problem">
-      <h2 id="h-problem" class="text-2xl font-bold tracking-tight sm:text-3xl">{{ $t('landing.problemTitle') }}</h2>
-      <p class="mt-2 max-w-[65ch] text-muted">{{ $t('landing.problemLead') }}</p>
-      <ul class="mt-5 grid gap-3 md:grid-cols-3">
-        <li v-for="(p, i) in problems" :key="i" class="flex gap-3">
-          <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-strong"><Icon :name="PROBLEM_ICONS[i]" :size="18" /></span>
-          <span><b class="block">{{ p.t }}</b><span class="text-sm text-muted">{{ p.d }}</span></span>
-        </li>
-      </ul>
-    </section>
-
 
     <section class="card-accent mt-14 overflow-hidden rounded-[2rem] p-6 sm:mt-24 sm:p-10 md:p-14">
       <h2 class="max-w-[20ch] text-2xl font-bold tracking-tight sm:text-3xl md:text-5xl">{{ $t('landing.ctaTitle') }}</h2>
@@ -121,7 +108,7 @@ const previewRows = list('landing.preview.rows')
     </section>
 
 
-    <footer class="mt-8 flex flex-wrap justify-between gap-2 text-sm text-muted">
+    <footer class="mt-8 flex flex-wrap justify-center gap-2 text-center text-sm text-muted">
       <span>{{ $t('landing.footer') }}</span>
     </footer>
   </main>
