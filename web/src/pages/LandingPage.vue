@@ -32,9 +32,10 @@ const previewRows = list('landing.preview.rows')
   <main class="mx-auto max-w-6xl px-4 pb-28 sm:pb-16">
     <section class="grid items-center gap-6 py-5 sm:gap-10 sm:py-12 md:py-20 lg:grid-cols-[1.15fr_1fr]">
       <div class="rise">
-        <p class="glass mb-4 inline-flex items-center gap-2 rounded-full py-1.5 pl-1.5 pr-4 text-sm font-semibold sm:mb-5 sm:text-base">
-          <span class="grid size-7 place-items-center rounded-full text-white" style="background-image: var(--accent-grad)"><Icon name="users" :size="15" /></span>
-          {{ highlight[0] }} <em class="font-serif text-[1.15em] font-normal text-accent-strong">{{ highlight[1] }}</em>
+        <!-- who it is for: plain bold text with an icon, "volunteer coordinators" marked like a highlighter -->
+        <p class="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-base font-bold sm:mb-5 sm:text-lg">
+          <Icon name="users" :size="20" class="text-accent-strong" />{{ highlight[0] }}
+          <mark class="rounded-md bg-accent-soft px-1.5 py-0.5 text-accent-strong">{{ highlight[1] }}</mark>
         </p>
         <h1 class="max-w-[17ch] text-4xl font-extrabold leading-[1.04] tracking-tight sm:text-5xl md:text-7xl">
           {{ title[0] }} <em class="font-serif text-[1.12em] font-normal text-accent-strong">{{ title[1] }}</em>{{ title[2] === '.' ? '' : ' ' }}{{ title[2] }}
