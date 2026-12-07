@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import Icon from './Icon.vue'
 
 // "How it works" as a sliding row: the step in the middle is big and in front, its neighbours smaller behind it.
@@ -14,7 +14,15 @@ const view = ref<HTMLElement>()
 const drag = ref(0)
 const dragging = ref(false)
 const stepPx = () => { const c = view.value?.querySelectorAll<HTMLElement>('.carousel-card'); return c && c.length > 1 ? c[1].offsetLeft - c[0].offsetLeft : 300 }
+// where the row is right now, in steps (fractional while swiping): each card's size and fade follow it live
+let step = 300
+const pos = computed(() => at.value - drag.value / step)
+function cardStyle(i: number) {
+  const d = Math.min(1, Math.abs(i - pos.value))
+  return { transform: `scale(${1 - 0.16 * d})`, opacity: 1 - 0.55 * d }
+}
 function move(dx: number) {
+  if (!dragging.value) step = stepPx()
   const atEdge = (at.value === 0 && dx > 0) || (at.value === props.steps.length - 1 && dx < 0)
   drag.value = atEdge ? dx / 3 : dx // resistance past the first and last step
 }
@@ -30,9 +38,9 @@ let wheelX = 0, wheelTimer = 0
 function wheel(e: WheelEvent) {
   if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return // up/down: let the page scroll
   e.preventDefault() // sideways: ours, so the browser's back/forward swipe does not start
-  dragging.value = true
   wheelX -= e.deltaX
   move(wheelX)
+  dragging.value = true
   clearTimeout(wheelTimer)
   wheelTimer = window.setTimeout(() => { settle(); wheelX = 0 }, 120) // fingers lifted
 }
@@ -42,7 +50,7 @@ function touchStart(e: TouchEvent) { startX = e.touches[0].clientX; startY = e.t
 function touchMove(e: TouchEvent) {
   const dx = e.touches[0].clientX - startX, dy = e.touches[0].clientY - startY
   if (sideways === null && Math.abs(dx) + Math.abs(dy) > 8) sideways = Math.abs(dx) > Math.abs(dy)
-  if (sideways) { dragging.value = true; move(dx) }
+  if (sideways) { move(dx); dragging.value = true }
 }
 function touchEnd() { if (sideways) settle(); sideways = null }
 </script>
@@ -52,7 +60,7 @@ function touchEnd() { if (sideways) settle(); sideways = null }
        @keydown.left.prevent="go(at - 1)" @keydown.right.prevent="go(at + 1)">
     <div ref="view" class="carousel py-4" @touchstart.passive="touchStart" @touchmove.passive="touchMove" @touchend.passive="touchEnd" @wheel="wheel">
       <ol class="carousel-track flex" :class="{ 'is-dragging': dragging }" :style="{ '--at': at, '--drag': `${drag}px` }">
-        <li v-for="(s, i) in steps" :key="i" class="carousel-card" :class="{ 'is-on': i === at }" :aria-current="i === at ? 'step' : undefined"
+        <li v-for="(s, i) in steps" :key="i" class="carousel-card" :class="{ 'is-on': i === at }" :style="cardStyle(i)" :aria-current="i === at ? 'step' : undefined"
             :aria-label="$t('landing.howStep', { n: i + 1, total: steps.length })" @click="go(i)">
           <div class="glass h-full rounded-3xl p-5 sm:p-6">
             <div class="flex items-center justify-between">
