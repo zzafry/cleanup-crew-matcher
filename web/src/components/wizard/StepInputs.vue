@@ -34,6 +34,16 @@ async function loadSaved() {
 // M6: demo mode can use the sample SOP or read one without saving it
 const sopBusy = ref(0)
 const sopMsg = ref('')
+const loadingRoster = ref(false)
+async function useDemoRoster() {
+  loadingRoster.value = true
+  try { op.roster = await (await fetch(import.meta.env.BASE_URL + 'demo/roster_B.csv')).text() } finally { loadingRoster.value = false }
+}
+// houses assessed before the SOP was added do not quote it: assess them again
+function reassess() {
+  op.resetResults()
+  emit('assess')
+}
 async function useSampleSop() { op.sop = await (await fetch(import.meta.env.BASE_URL + 'demo/sop_sample.json')).json() }
 async function onSop(e: Event) {
   const input = e.target as HTMLInputElement
@@ -148,13 +158,16 @@ function submit() {
     </section>
 
     <div class="grid gap-5 lg:grid-cols-2 [&>*]:min-w-0">
-      <details class="glass fold rounded-3xl p-5 lg:col-span-2" :open="!op.roster.trim() || undefined">
-        <summary class="flex cursor-pointer items-center gap-2">
+      <details class="glass fold rounded-3xl p-5 lg:col-span-2" open>
+        <summary class="flex cursor-pointer flex-wrap items-center gap-2">
           <h2 id="h-roster" class="flex flex-1 items-center gap-2 text-lg font-bold"><Icon name="users" />{{ $t('inputs.rosterTitle') }}</h2>
           <span v-if="volunteers" class="text-sm font-semibold text-ok"><Icon name="check" :size="14" class="inline" /> {{ $t('roster.count', { n: volunteers }) }}</span>
-          <span class="fold-hint text-sm font-semibold text-accent-strong">{{ $t('inputs.edit') }}</span>
+          <span class="fold-toggle" aria-hidden="true"><span class="when-open">{{ $t('inputs.hide') }} ▲</span><span class="when-closed">{{ $t('inputs.show') }} ▼</span></span>
         </summary>
         <p class="mt-2 text-sm text-muted">{{ $t('inputs.rosterHint') }}</p>
+        <button v-if="!appMode && !op.roster.trim()" type="button" class="btn-primary mt-3 min-h-10 text-sm" :disabled="loadingRoster" @click="useDemoRoster">
+          <Icon name="upload" :size="16" />{{ loadingRoster ? $t('inputs.loading') : $t('inputs.demoRoster') }}
+        </button>
         <div v-if="appMode" class="mt-3 flex flex-wrap gap-2">
           <select class="min-h-10 rounded-xl border border-line bg-canvas px-2 text-sm text-ink" :aria-label="$t('saved.load')" @change="useSaved('roster', ($event.target as HTMLSelectElement).value)">
             <option value="">{{ $t('saved.load') }}</option><option v-for="s in saved.roster" :key="s.id" :value="s.id">{{ s.name }}</option>
@@ -165,11 +178,11 @@ function submit() {
       </details>
 
       <section class="glass rounded-3xl p-5 lg:col-span-2" aria-labelledby="h-rules">
-        <details class="fold" :open="!op.rules.trim() || undefined">
-        <summary class="flex cursor-pointer items-center gap-2">
+        <details class="fold" open>
+        <summary class="flex cursor-pointer flex-wrap items-center gap-2">
           <h2 id="h-rules" class="flex flex-1 items-center gap-2 text-lg font-bold"><Icon name="shield" />{{ $t('inputs.rulesTitle') }}</h2>
           <span v-if="ruleCount" class="text-sm font-semibold text-ok"><Icon name="check" :size="14" class="inline" /> {{ $t('inputs.ruleCount', { n: ruleCount }) }}</span>
-          <span class="fold-hint text-sm font-semibold text-accent-strong">{{ $t('inputs.edit') }}</span>
+          <span class="fold-toggle" aria-hidden="true"><span class="when-open">{{ $t('inputs.hide') }} ▲</span><span class="when-closed">{{ $t('inputs.show') }} ▼</span></span>
         </summary>
         <div v-if="appMode" class="mt-3 flex flex-wrap gap-2">
           <select class="min-h-10 rounded-xl border border-line bg-canvas px-2 text-sm text-ink" :aria-label="$t('saved.load')" @change="useSaved('rules', ($event.target as HTMLSelectElement).value)">
@@ -203,20 +216,28 @@ function submit() {
         </label>
         </div>
         </details>
-        <div v-if="features.sop" class="mt-4 flex flex-wrap items-center gap-2 rounded-2xl bg-surface-solid p-3 text-sm shadow-sm">
-          <Icon name="shield" :size="18" class="text-accent-strong" />
-          <span v-if="op.sop" class="min-w-0 flex-1"><b>{{ $t('sop.using') }}</b> {{ op.sop.title }} · {{ $t('sop.sections', { n: op.sop.sections.length }) }}</span>
-          <span v-else-if="sopBusy" class="flex-1 text-muted" role="status">{{ $t('sop.reading', { s: sopBusy }) }}</span>
-          <span v-else class="flex-1 text-muted">{{ $t('sop.none') }}</span>
-          <template v-if="!appMode">
-            <button type="button" class="btn-ghost min-h-9 px-3" :disabled="!!sopBusy" @click="useSampleSop">{{ $t('sop.sample') }}</button>
-            <label class="btn-ghost min-h-9 cursor-pointer px-3" :class="{ 'pointer-events-none opacity-60': sopBusy }">{{ $t('sop.upload') }}
-              <input type="file" class="sr-only" accept=".pdf,.docx,.doc,.txt,.md,image/jpeg,image/png,image/heic,image/heif,.heic,.heif" @change="onSop" />
-            </label>
-          </template>
-          <RouterLink v-else to="/app/sop" class="btn-ghost min-h-9 px-3">{{ $t('sop.manage') }}</RouterLink>
-          <button v-if="op.sop" type="button" class="btn-ghost min-h-9 px-3" @click="op.sop = null">{{ $t('sop.dontUse') }}</button>
-          <p v-if="sopMsg" class="w-full text-bad" role="alert">{{ sopMsg }}</p>
+        <!-- safety SOP: a clear state change, and what it does -->
+        <div v-if="features.sop" class="mt-4 rounded-2xl p-3 text-sm shadow-sm transition-colors" :class="op.sop ? 'bg-ok-soft' : 'bg-surface-solid'" role="status" aria-live="polite">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="grid size-8 shrink-0 place-items-center rounded-full" :class="op.sop ? 'bg-ok text-white' : 'bg-accent-soft text-accent-strong'"><Icon :name="op.sop ? 'check' : 'shield'" :size="16" /></span>
+            <span v-if="op.sop" class="min-w-0 flex-1"><b class="text-ok">{{ $t('sop.loaded', { n: op.sop.sections.length }) }}</b><span class="block truncate text-muted">{{ op.sop.title }}</span></span>
+            <span v-else-if="sopBusy" class="flex-1 text-muted">{{ $t('sop.reading', { s: sopBusy }) }}</span>
+            <span v-else class="flex-1 text-muted">{{ $t('sop.none') }}</span>
+            <template v-if="!appMode && !op.sop">
+              <button type="button" class="btn-primary min-h-9 px-4 text-sm" :disabled="!!sopBusy" @click="useSampleSop">{{ $t('sop.sample') }}</button>
+              <label class="btn-ghost min-h-9 cursor-pointer px-3 text-sm" :class="{ 'pointer-events-none opacity-60': sopBusy }">{{ $t('sop.upload') }}
+                <input type="file" class="sr-only" accept=".pdf,.docx,.doc,.txt,.md,image/jpeg,image/png,image/heic,image/heif,.heic,.heif" @change="onSop" />
+              </label>
+            </template>
+            <RouterLink v-if="appMode" to="/app/sop" class="btn-ghost min-h-9 px-3 text-sm">{{ $t('sop.manage') }}</RouterLink>
+            <button v-if="op.sop" type="button" class="btn-ghost min-h-9 px-3 text-sm" @click="op.sop = null">{{ $t('sop.dontUse') }}</button>
+          </div>
+          <p v-if="op.sop" class="mt-2 text-xs text-muted">{{ $t('sop.what') }}</p>
+          <p v-if="op.sop && Object.keys(op.assessments).length" class="mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-warn-soft px-3 py-2 text-xs font-semibold text-warn">
+            {{ $t('sop.reassess') }}
+            <button type="button" class="underline" @click="reassess">{{ $t('sop.reassessGo') }}</button>
+          </p>
+          <p v-if="sopMsg" class="mt-2 text-bad" role="alert">{{ sopMsg }}</p>
         </div>
       </section>
     </div>

@@ -17,7 +17,7 @@ test('briefing has the sections, all members and the SOP reference', () => {
   assert.match(m, /• Syafiq \(team leader\)\n• Grace \(first aider\)\n• Nadia\n/)
   assert.match(m, /\*🧰 Bring\*\n• Boots\n• Gloves/)
   assert.equal(m.match(/Touch sockets/g)?.length, 1) // one line per hazard type
-  assert.match(m, /→ Licensed electrician \(SOP §3\.2\)/)
+  assert.match(m, /→ Licensed electrician \(SOP 3\.2\)/)
   assert.match(m, /Report anything unsafe to Syafiq\.$/)
 })
 

@@ -4,6 +4,8 @@ import type { Assessment, Crew, Settings } from './types'
 // Code lays it out, so every message has the same clear sections; the safety lines are fixed wording per hazard type.
 export type T = (key: string, args?: Record<string, unknown>) => string
 const ROLES = ['team leader', 'first aider', 'electrician', 'driver']
+// SOP section numbers as plain numbers: "§3.2" -> "3.2", "1" -> "1.0"
+export const sectionLabel = (id: string) => { const s = String(id).trim().replace(/^§\s*/, ''); return /^\d+$/.test(s) ? `${s}.0` : s }
 const firstClause = (s: string) => s.split(/[;.]\s/)[0].trim()
 
 export function briefing(crew: Crew, card: Assessment | undefined, notes: string, s: Settings, t: T, locale: string): string {
@@ -25,7 +27,7 @@ export function briefing(crew: Crew, card: Assessment | undefined, notes: string
   if (!hazards.length) out.push(`• ${t('wa.noHazard')}`)
   for (const z of hazards) {
     out.push(`• ${t(`wa.hazard.${z.category}`)}`)
-    if (z.hand_off_to) out.push(`  → ${firstClause(z.hand_off_to)}${z.sop_section ? ` (SOP §${z.sop_section})` : ''}`)
+    if (z.hand_off_to) out.push(`  → ${firstClause(z.hand_off_to)}${z.sop_section ? ` (SOP ${sectionLabel(z.sop_section)})` : ''}`)
   }
   out.push('', t('wa.end', { leader }))
   return out.join('\n')

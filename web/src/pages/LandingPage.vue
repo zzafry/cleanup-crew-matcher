@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { features } from '../config/features'
 import Icon from '../components/Icon.vue'
@@ -23,6 +23,8 @@ const stats = pairs('landing.stats', 'v', 'l')
 const problems = pairs('landing.problems', 't', 'd')
 const how = pairs('landing.how', 't', 'd')
 const features_ = pairs('landing.features', 't', 'd')
+const track = ref<HTMLElement>()
+const slide = (dir: number) => track.value?.scrollBy({ left: dir * track.value.clientWidth * 0.8 })
 const title = list('landing.title')
 const previewRows = list('landing.preview.rows')
 </script>
@@ -33,8 +35,7 @@ const previewRows = list('landing.preview.rows')
   <main class="mx-auto max-w-6xl px-4 pb-28 sm:pb-16">
     <section class="grid items-center gap-6 py-5 sm:gap-10 sm:py-12 md:py-20 lg:grid-cols-[1.15fr_1fr]">
       <div class="rise">
-        <p class="glass inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold text-accent-strong"><Icon name="spark" :size="16" />{{ $t('landing.eyebrow') }}</p>
-        <h1 class="mt-4 max-w-[17ch] text-4xl font-extrabold leading-[1.04] tracking-tight sm:mt-5 sm:text-5xl md:text-7xl">
+        <h1 class="max-w-[17ch] text-4xl font-extrabold leading-[1.04] tracking-tight sm:text-5xl md:text-7xl">
           {{ title[0] }} <em class="font-serif text-[1.12em] font-normal text-accent-strong">{{ title[1] }}</em>{{ title[2] === '.' ? '' : ' ' }}{{ title[2] }}
         </h1>
         <p class="mt-4 max-w-[58ch] text-base text-ink/80 sm:mt-6 sm:text-lg">{{ $t('landing.lead') }}</p>
@@ -72,14 +73,21 @@ const previewRows = list('landing.preview.rows')
     </section>
 
     <section class="mt-14 sm:mt-24" aria-labelledby="h-features">
-      <h2 id="h-features" class="max-w-[24ch] text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl">{{ $t('landing.featuresTitle') }}</h2>
-      <div class="mt-5 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-4 lg:grid-cols-4">
-        <div v-for="(f, i) in features_" :key="i" class="glass lift rounded-3xl p-4 sm:p-5">
+      <div class="flex items-end justify-between gap-3">
+        <h2 id="h-features" class="max-w-[24ch] text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl">{{ $t('landing.featuresTitle') }}</h2>
+        <span class="hidden shrink-0 gap-2 sm:flex">
+          <button class="glass grid size-10 place-items-center rounded-full" :aria-label="$t('back')" @click="slide(-1)"><Icon name="left" :size="18" /></button>
+          <button class="glass grid size-10 place-items-center rounded-full" :aria-label="$t('next')" @click="slide(1)"><Icon name="right" :size="18" /></button>
+        </span>
+      </div>
+      <!-- one row that slides sideways; it bleeds to the screen edges so the next and previous cards peek in -->
+      <ul ref="track" class="slider -mx-4 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-[12%] pb-3 pt-1 sm:mt-6 sm:px-4" :aria-label="$t('landing.featuresTitle')">
+        <li v-for="(f, i) in features_" :key="i" class="glass w-[76%] shrink-0 snap-center rounded-3xl p-4 sm:w-[44%] sm:snap-start sm:p-5 lg:w-[23.5%]">
           <span class="grid size-9 place-items-center rounded-xl bg-surface-solid text-accent-strong shadow-sm sm:size-11 sm:rounded-2xl"><Icon :name="FEATURE_ICONS[i]" :size="18" /></span>
           <h3 class="mt-3 text-sm font-bold sm:text-base">{{ f.t }}</h3>
           <p class="mt-1 text-xs text-muted sm:text-sm">{{ f.d }}</p>
-        </div>
-      </div>
+        </li>
+      </ul>
     </section>
 
     <!-- the problem and how it works, one card each -->

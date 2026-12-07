@@ -18,7 +18,7 @@ Answer by calling the sop tool."""
 CITE = """The organisation's safety SOP is below. Hazard handling and hand-offs must follow it. For each hazard, if an SOP section
 covers it, set sop_section to that section's id and sop_quote to a short exact quote (5-20 words, copied character for character)
 from that section; otherwise leave both empty. Never cite a section that is not in the SOP."""
-CHAT_CITE = """Follow the organisation's safety SOP below when it covers the question, and cite it like (SOP §3.2).
+CHAT_CITE = """Follow the organisation's safety SOP below when it covers the question, and cite it like (SOP 3.2).
 Never cite a section that is not in the SOP."""
 
 
@@ -37,7 +37,7 @@ def read(body):
 
 
 def as_text(sop):
-    return f"## Organisation safety SOP: {sop['title']}\n\n" + "\n\n".join(f"§{x['id']} {x['title']}\n{x['text']}" for x in sop["sections"])
+    return f"## Organisation safety SOP: {sop['title']}\n\n" + "\n\n".join(f"Section {x['id']} {x['title']}\n{x['text']}" for x in sop["sections"])
 
 
 def _norm(s):

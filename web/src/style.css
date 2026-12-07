@@ -140,6 +140,11 @@ body::before {
 /* folded sections (<details class="fold">): "Edit" shows only while folded */
 .fold > summary { list-style: none; } .fold > summary::-webkit-details-marker { display: none; }
 .fold[open] .fold-hint { display: none; }
+/* the visible Hide / Show button of a folded section */
+.fold-toggle { @apply rounded-full bg-surface-solid px-3 py-1.5 text-sm font-semibold text-accent-strong shadow-sm; }
+.fold[open] .when-closed, .fold:not([open]) .when-open { display: none; }
+/* sideways sliders: no scrollbar, but still scrollable by touch, trackpad, keyboard and the arrow buttons */
+.slider { scrollbar-width: none; } .slider::-webkit-scrollbar { display: none; }
 /* loading placeholder */
 .shimmer { background: linear-gradient(90deg, var(--line) 25%, var(--surface-solid) 50%, var(--line) 75%) 0 0 / 200% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { to { background-position: -200% 0; } }

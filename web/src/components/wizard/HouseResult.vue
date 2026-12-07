@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { sectionLabel } from '../../lib/briefing'
 import type { Assessment, HouseInput } from '../../lib/types'
 import { useOperation } from '../../stores/operation'
 import Chip from '../Chip.vue'
@@ -41,7 +42,7 @@ const tags = (d: Assessment) => [...new Map(d.hazards.map((z) => [`${z.category}
           <p><b>{{ $t(`assess.category.${z.category}`) }}:</b> {{ $t('assess.handOff') }} {{ z.hand_off_to }}</p>
           <p v-if="z.sop_section" class="mt-1.5 flex gap-1.5 rounded-lg bg-surface-solid px-2.5 py-1.5 text-xs shadow-sm">
             <Icon name="check" :size="14" class="mt-0.5 shrink-0 text-ok" />
-            <span><b>SOP §{{ z.sop_section }} {{ sectionTitle(z.sop_section) }}</b>: “{{ z.sop_quote }}”
+            <span><b>SOP {{ sectionLabel(z.sop_section) }} {{ sectionTitle(z.sop_section) }}</b>: “{{ z.sop_quote }}”
               <span class="sr-only">{{ $t('sop.checked') }}</span></span>
           </p>
         </div>

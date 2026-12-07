@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { sectionLabel } from '../../lib/briefing'
 import { useOperation } from '../../stores/operation'
 
 // M9: the crew plan on paper (or "Save as PDF") for team leaders without signal. Only visible when printing (style.css).
@@ -29,7 +30,7 @@ const notAssignable = computed(() => (op.plan?.volunteer_checks ?? []).filter((v
           <ul v-if="byHouse[c.house_id].hazards.length">
             <li v-for="(z, i) in byHouse[c.house_id].hazards" :key="i">
               <b>⚠ {{ $te(`assess.category.${z.category}`) ? $t(`assess.category.${z.category}`) : z.category }}:</b> {{ z.seen_or_reported }} → {{ z.hand_off_to }}
-              <i v-if="z.sop_section"> (SOP §{{ z.sop_section }}: “{{ z.sop_quote }}”)</i>
+              <i v-if="z.sop_section"> (SOP {{ sectionLabel(z.sop_section) }}: “{{ z.sop_quote }}”)</i>
             </li>
           </ul>
         </template>

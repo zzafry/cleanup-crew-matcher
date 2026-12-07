@@ -45,14 +45,14 @@ class Requests(unittest.TestCase):
         with mock.patch.object(v2, "bedrock_form", return_value=form) as bf:
             out = v2.assess_house({"house_id": "B1", "images": [{"name": "a", "data": "AAAA"}], "sop": SOP}, "English")
         content = bf.call_args.args[1]
-        self.assertIn("§3.1 Electrical", content[0]["text"])
+        self.assertIn("Section 3.1 Electrical", content[0]["text"])
         self.assertEqual(content[1], {"cachePoint": {"type": "default"}})
         self.assertEqual([h["sop_section"] for h in out["hazards"]], ["3.1", ""])
 
     def test_chat_puts_the_sop_in_the_cached_part_of_the_system_prompt(self):
         req = app.build_request({"task": "chat", "messages": [{"role": "user", "content": "Can Ali fix the socket?"}], "sop": SOP,
                                  "crew_plan": "{}", "job_cards": "[]", "safety": "", "roster": "id", "rules": "r"})
-        self.assertIn("§4.2 Structural", req["system"][0]["text"])
+        self.assertIn("Section 4.2 Structural", req["system"][0]["text"])
         self.assertEqual(req["system"][1], {"cachePoint": {"type": "default"}})
         self.assertIn("Crew plan", req["system"][2]["text"])
         no_sop = app.build_request({"task": "chat", "messages": [{"role": "user", "content": "hi"}], "crew_plan": "{}",

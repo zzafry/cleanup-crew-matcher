@@ -72,12 +72,12 @@ export const useOperation = defineStore('operation', () => {
   async function loadDemo(set: DemoSet) {
     resetResults()
     const base = import.meta.env.BASE_URL + 'demo/'
-    const [rosterText, rulesText] = await Promise.all([fetch(base + 'roster_B.csv').then((r) => r.text()), fetch(base + 'rules_sunday.txt').then((r) => r.text())])
+    const rulesText = await fetch(base + 'rules_sunday.txt').then((r) => r.text()) // the roster is added by the visitor ("Use demo roster")
     houses.value = await Promise.all(DEMO_SETS[set].houses.map(async (h) => {
       const blob = await fetch(base + h.file).then((r) => r.blob())
       return { id: h.id, notes: h.notes, photoName: `${h.id}.jpg`, photoData: await toJpegBase64(blob), photoUrl: base + h.file, credit: 'credit' in h ? h.credit : undefined }
     }))
-    roster.value = rosterText
+    roster.value = ''
     rules.value = rulesText
     Object.assign(settings, SUNDAY)
   }
@@ -284,7 +284,7 @@ export const useOperation = defineStore('operation', () => {
     sop,
     opId, opName, saving, offlineAt, status, save, open, startNew, snapshot, restore,
     houses, roster, rules, settings, lang, assessments, job, plan, approved, briefings, briefStatus, chat,
-    assessedList, allAssessed, approvedCrews, crewKey, crewTitle,
+    assessedList, allAssessed, approvedCrews, crewKey, crewTitle: (c: { crew: string; house_id: string }) => crewTitle(c, i18n.global.t('wa.team')),
     addPhotos, removeHouse, loadDemo, resetResults, assessAll, assessOne, buildPlan, replan, toggleApprove, writeBriefings, ask,
   }
 })
