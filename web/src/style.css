@@ -3,22 +3,23 @@
 /* "Glassy" design tokens: frosted panels over a blurred warm photo, coral accent (design pass after M10).
    Coral is the brand accent; danger (not ready, hazards) is a deeper crimson and always has an icon. */
 :root {
-  --canvas: #F3E9E3;
-  --surface: rgb(255 251 248 / 0.68);
-  --surface-solid: #FFFFFF;
-  --surface-border: rgb(255 255 255 / 0.7);
-  --line: #E6D9D1;
+  /* light mode is a warm, dimmed paper tone, not bright white */
+  --canvas: #E8DCD3;
+  --surface: rgb(243 234 227 / 0.74);
+  --surface-solid: #F5EDE7;
+  --surface-border: rgb(255 255 255 / 0.45);
+  --line: #DCCDC3;
   --ink: #1F1A17;
   --muted: #5E524A;
   --accent: #E0553F; /* coral: fills, rings, large text */
-  --accent-strong: #B23A2B; /* small coral text and outlines (AA on white) */
+  --accent-strong: #A6342A; /* small coral text and outlines (AA on the light surfaces) */
   --accent-grad: linear-gradient(135deg, #CC4632 0%, #B83C2C 55%, #942B21 100%); /* white text >= 4.5:1 everywhere */
   --on-accent: #FFFFFF;
-  --accent-soft: #FBE0D8;
-  --ok: #15803D; --ok-soft: #DCFCE7;
+  --accent-soft: #F5D8CE;
+  --ok: #116B33; --ok-soft: #DCFCE7;
   --warn: #A16207; --warn-soft: #FEF3C7;
   --bad: #9F1239; --bad-soft: #FFE4E6;
-  --veil: linear-gradient(160deg, rgb(255 244 238 / 0.55), rgb(236 205 192 / 0.35));
+  --veil: linear-gradient(160deg, rgb(232 216 205 / 0.5), rgb(212 186 172 / 0.4));
   --shadow: 0 1px 1px rgb(60 25 15 / 0.04), 0 18px 40px rgb(60 25 15 / 0.13);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* quick start, soft settle: used by every movement */
   --logo-house: #0B3B5C; /* logo house outline: navy here, light in dark mode */
@@ -184,6 +185,10 @@ details.fold[open] > :not(summary) { animation: fold-in 0.35s var(--ease-out); }
 .pop-enter-active { transition: opacity 0.25s var(--ease-out), transform 0.25s var(--ease-out); }
 .pop-leave-active { transition: opacity 0.2s ease-in, transform 0.2s ease-in; }
 .pop-enter-from, .pop-leave-to { opacity: 0; transform: translateY(8px) scale(0.96); }
+/* a bar that keeps moving while the AI works */
+.loading-bar { position: relative; height: 6px; overflow: hidden; border-radius: 999px; background: var(--line); }
+.loading-bar::after { content: ""; position: absolute; inset: 0; width: 40%; border-radius: inherit; background-image: var(--accent-grad); animation: loading 1.3s var(--ease-out) infinite; }
+@keyframes loading { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
 /* loading placeholder */
 .shimmer { background: linear-gradient(90deg, var(--line) 25%, var(--surface-solid) 50%, var(--line) 75%) 0 0 / 200% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { to { background-position: -200% 0; } }

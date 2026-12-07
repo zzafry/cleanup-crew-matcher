@@ -5,8 +5,8 @@ export default {
   nav: { operations: 'Operations', dashboard: 'Dashboard', newOp: 'New operation', rosters: 'Rosters', rules: 'Rules', sop: 'Safety SOP', settings: 'Settings' },
   landing: {
     eyebrow: 'Flood relief · AI on Amazon Bedrock',
-    title: ['Send the right team to every', 'flood-hit', 'home.'], // the middle word is set in italic serif
-    lead: 'Photos, your roster and your rules in. Rule-checked teams and WhatsApp briefings out. You approve every team.',
+    title: ['Assign volunteers to', 'flood-damaged', 'houses in minutes.'], // the middle words are highlighted (bold, coral)
+    lead: 'A clean-up planner for flood relief. Upload house photos and your volunteer list. The AI decides who goes to which house, checks every safety rule, and prepares the WhatsApp briefings.',
     cta2: 'How it works',
     badges: ['Rules checked by code, not guessed', 'Coordinator approves every team', 'Hosted in AWS Malaysia', 'English & Bahasa Melayu'],
     highlight: ['The right tool for', 'volunteer coordinators'],
@@ -82,7 +82,7 @@ export default {
     yes: 'Yes', no: 'No', build: 'Build team plan', waiting: 'Waiting…', failed: 'Failed',
   },
   plan: {
-    approveFirst: 'Tick “Approve this team” on at least one ready team first.', passed: '{n} passed', replanOpen: 'Change the plan', stages: { queued: 'Starting…', roster: 'Reading the roster', plan: 'Proposing teams', checks: 'Re-checking every team by code', done: 'Done' },
+    replanning: 'Re-planning:', replanHint: 'This takes a few seconds.', approveFirst: 'Tick “Approve this team” on at least one ready team first.', passed: '{n} passed', replanOpen: 'Change the plan', stages: { replan: 'Changing the teams', queued: 'Starting…', roster: 'Reading the roster', plan: 'Proposing teams', checks: 'Re-checking every team by code', done: 'Done' },
     stageHint: 'This takes about 30–60 seconds.',
     tiles: { houses: 'houses', ready: 'teams ready', notReady: 'houses not ready', held: 'volunteers held back', ask: 'questions to ask', hazards: 'hazards to hand off' },
     by: 'Teams proposed by {model}; every hard rule re-checked by code.', fallback: 'Fallback used: {reason}', took: 'in {s} s',

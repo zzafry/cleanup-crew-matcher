@@ -10,7 +10,8 @@ import PrintPlan from './PrintPlan.vue'
 
 const emit = defineEmits<{ next: []; retry: [] }>()
 const op = useOperation()
-const STAGES = ['roster', 'plan', 'checks'] as const
+// a re-plan reuses the roster checks, so it has two steps; "queued" already shows the first step working
+const STAGES = computed(() => (op.job.replan ? ['replan', 'checks'] : ['roster', 'plan', 'checks']))
 const instruction = ref('')
 const replanError = ref('')
 const print = () => window.print()
@@ -24,6 +25,7 @@ function toBrief() {
 }
 async function replan() {
   replanError.value = ''
+  window.scrollTo({ top: 0, behavior: 'smooth' }) // the progress card is at the top of the step
   try {
     await op.replan(instruction.value.trim())
     instruction.value = ''
@@ -31,7 +33,7 @@ async function replan() {
     replanError.value = (e as Error).message
   }
 }
-const stageIndex = computed(() => STAGES.indexOf(op.job.stage as (typeof STAGES)[number]))
+const stageIndex = computed(() => Math.max(0, STAGES.value.indexOf(op.job.stage === 'plan' && op.job.replan ? 'replan' : op.job.stage)))
 const checks = computed(() => op.plan?.volunteer_checks ?? [])
 const blocked = computed(() => new Set(checks.value.filter((v) => !v.can_be_assigned).map((v) => v.id)))
 const crews = computed(() => op.plan?.crews ?? [])
@@ -48,6 +50,8 @@ const tiles = computed(() => [
 <template>
   <div class="space-y-5">
     <section v-if="op.job.status === 'running'" class="glass rounded-3xl p-6" aria-busy="true">
+      <p v-if="op.job.replan" class="mb-4 rounded-2xl bg-accent-soft px-4 py-2.5 text-sm"><b>{{ $t('plan.replanning') }}</b> “{{ op.job.replan }}”</p>
+      <div class="loading-bar mb-5" aria-hidden="true" />
       <ol class="space-y-3">
         <li v-for="(s, i) in STAGES" :key="s" class="flex items-center gap-3">
           <span class="grid size-8 place-items-center rounded-full text-sm font-bold"
@@ -57,7 +61,7 @@ const tiles = computed(() => [
           <span :class="i <= stageIndex ? 'font-semibold' : 'text-muted'">{{ $t(`plan.stages.${s}`) }}</span>
         </li>
       </ol>
-      <p class="mt-4 text-sm text-muted" role="status" aria-live="polite">{{ $t(`plan.stages.${op.job.stage}`) }} · {{ $t('plan.stageHint') }}</p>
+      <p class="mt-4 text-sm text-muted" role="status" aria-live="polite">{{ $t(`plan.stages.${STAGES[stageIndex]}`) }} · {{ $t(op.job.replan ? 'plan.replanHint' : 'plan.stageHint') }}</p>
     </section>
 
     <section v-else-if="op.job.status === 'error'" class="glass rounded-3xl p-6">

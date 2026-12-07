@@ -7,8 +7,8 @@ const ms: typeof en = {
   nav: { operations: 'Operasi', dashboard: 'Papan pemuka', newOp: 'Operasi baharu', rosters: 'Senarai', rules: 'Peraturan', sop: 'SOP keselamatan', settings: 'Tetapan' },
   landing: {
     eyebrow: 'Bantuan banjir · AI di Amazon Bedrock',
-    title: ['Hantar pasukan yang betul ke setiap rumah', 'mangsa banjir', '.'],
-    lead: 'Masukkan gambar, senarai sukarelawan dan peraturan anda. Dapatkan pasukan yang disemak dan taklimat WhatsApp. Anda meluluskan setiap pasukan.',
+    title: ['Tugaskan sukarelawan ke rumah', 'rosak akibat banjir', 'dalam beberapa minit.'],
+    lead: 'Perancang pembersihan untuk bantuan banjir. Muat naik gambar rumah dan senarai sukarelawan anda. AI menentukan siapa ke rumah mana, menyemak setiap peraturan keselamatan, dan menyediakan taklimat WhatsApp.',
     cta2: 'Cara ia berfungsi',
     badges: ['Peraturan disemak oleh kod, bukan diteka', 'Penyelaras meluluskan setiap pasukan', 'Dihoskan di AWS Malaysia', 'Bahasa Inggeris & Bahasa Melayu'],
     highlight: ['Alat yang tepat untuk', 'penyelaras sukarelawan'],
@@ -84,7 +84,7 @@ const ms: typeof en = {
     yes: 'Ya', no: 'Tidak', build: 'Bina pelan pasukan', waiting: 'Menunggu…', failed: 'Gagal',
   },
   plan: {
-    approveFirst: 'Tandakan “Luluskan pasukan ini” pada sekurang-kurangnya satu pasukan yang sedia dahulu.', passed: '{n} lulus', replanOpen: 'Ubah pelan', stages: { queued: 'Bermula…', roster: 'Membaca senarai', plan: 'Mencadangkan pasukan', checks: 'Menyemak semula setiap pasukan dengan kod', done: 'Selesai' },
+    replanning: 'Merancang semula:', replanHint: 'Ini mengambil masa beberapa saat.', approveFirst: 'Tandakan “Luluskan pasukan ini” pada sekurang-kurangnya satu pasukan yang sedia dahulu.', passed: '{n} lulus', replanOpen: 'Ubah pelan', stages: { replan: 'Mengubah pasukan', queued: 'Bermula…', roster: 'Membaca senarai', plan: 'Mencadangkan pasukan', checks: 'Menyemak semula setiap pasukan dengan kod', done: 'Selesai' },
     stageHint: 'Ini mengambil masa kira-kira 30–60 saat.',
     tiles: { houses: 'rumah', ready: 'pasukan sedia', notReady: 'rumah belum sedia', held: 'sukarelawan ditahan', ask: 'soalan untuk ditanya', hazards: 'bahaya untuk diserahkan' },
     by: 'Pasukan dicadangkan oleh {model}; setiap peraturan wajib disemak semula oleh kod.', fallback: 'Sandaran digunakan: {reason}', took: 'dalam {s} s',
