@@ -40,7 +40,9 @@ const previewRows = list('landing.preview.rows')
         <h1 class="max-w-[19ch] text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl">
           {{ title[0] }} <span class="text-accent-strong">{{ title[1] }}</span> {{ title[2] }}
         </h1>
-        <p class="mt-4 max-w-[58ch] text-base text-ink/80 sm:mt-6 sm:text-lg">{{ $t('landing.lead') }}</p>
+        <i18n-t keypath="landing.lead" tag="p" class="mt-4 max-w-[58ch] text-base text-ink/80 sm:mt-6 sm:text-lg" scope="global">
+          <template #planner><b class="font-bold text-ink">{{ $t('landing.planner') }}</b></template>
+        </i18n-t>
         <div class="mt-6 flex flex-wrap gap-3 sm:mt-8">
           <RouterLink v-if="features.demo" to="/demo" class="btn-primary px-7 text-base">{{ $t('tryDemo') }}<Icon name="right" /></RouterLink>
           <a href="#how" class="btn-ghost px-6 text-base">{{ $t('landing.cta2') }}</a>

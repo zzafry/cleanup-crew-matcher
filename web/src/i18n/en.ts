@@ -6,7 +6,7 @@ export default {
   landing: {
     eyebrow: 'Flood relief · AI on Amazon Bedrock',
     title: ['Assign volunteers to', 'flood-damaged', 'houses in minutes.'], // the middle words are highlighted (bold, coral)
-    lead: 'A clean-up planner for flood relief. Upload house photos and your volunteer list. The AI decides who goes to which house, checks every safety rule, and prepares the WhatsApp briefings.',
+    planner: 'clean-up planner', lead: 'A {planner} for flood relief. Upload house photos and your volunteer list. The AI decides who goes to which house, checks every safety rule, and prepares the WhatsApp briefings.',
     cta2: 'How it works',
     badges: ['Rules checked by code, not guessed', 'Coordinator approves every team', 'Hosted in AWS Malaysia', 'English & Bahasa Melayu'],
     highlight: ['The right tool for', 'volunteer coordinators'],

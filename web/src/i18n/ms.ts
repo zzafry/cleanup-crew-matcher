@@ -8,7 +8,7 @@ const ms: typeof en = {
   landing: {
     eyebrow: 'Bantuan banjir · AI di Amazon Bedrock',
     title: ['Tugaskan sukarelawan ke rumah', 'rosak akibat banjir', 'dalam beberapa minit.'],
-    lead: 'Perancang pembersihan untuk bantuan banjir. Muat naik gambar rumah dan senarai sukarelawan anda. AI menentukan siapa ke rumah mana, menyemak setiap peraturan keselamatan, dan menyediakan taklimat WhatsApp.',
+    planner: 'Perancang pembersihan', lead: '{planner} untuk bantuan banjir. Muat naik gambar rumah dan senarai sukarelawan anda. AI menentukan siapa ke rumah mana, menyemak setiap peraturan keselamatan, dan menyediakan taklimat WhatsApp.',
     cta2: 'Cara ia berfungsi',
     badges: ['Peraturan disemak oleh kod, bukan diteka', 'Penyelaras meluluskan setiap pasukan', 'Dihoskan di AWS Malaysia', 'Bahasa Inggeris & Bahasa Melayu'],
     highlight: ['Alat yang tepat untuk', 'penyelaras sukarelawan'],
