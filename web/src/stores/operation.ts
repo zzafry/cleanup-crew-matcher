@@ -4,7 +4,7 @@ import { api, OfflineError, sleep } from '../lib/api'
 import { briefing, type T } from '../lib/briefing'
 import { crewTitle } from '../lib/crew'
 import { i18n } from '../i18n'
-import { DEMO_SETS, SUNDAY, type DemoSet } from '../lib/demo'
+import { DEMO_SETS, nextSunday, SUNDAY, type DemoSet } from '../lib/demo'
 import { toJpegBase64 } from '../lib/image'
 import { recall, remember } from '../lib/offline'
 import { orgApi, uploadPhoto } from '../lib/org'
@@ -88,7 +88,7 @@ export const useOperation = defineStore('operation', () => {
     roster.value = ''
     rules.value = ''
     const { date, start, end } = settings
-    Object.assign(settings, SUNDAY, keepDate ? { date, start, end } : {})
+    Object.assign(settings, SUNDAY, keepDate ? { date, start, end } : { date: nextSunday() })
   }
 
 

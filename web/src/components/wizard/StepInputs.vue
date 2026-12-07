@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { features } from '../../config/features'
@@ -135,8 +135,13 @@ function toggleRole(role: string, on: boolean) {
 const volunteers = computed(() => Math.max(0, op.roster.trim().split('\n').filter((l) => l.trim()).length - 1))
 const ruleCount = computed(() => op.rules.split('\n').filter((l) => /^\s*\d+[.)]/.test(l)).length || op.rules.split('\n').filter((l) => l.trim()).length)
 const missing = computed(() => [!op.houses.length && t('inputs.fHouses'), !op.roster.trim() && t('inputs.fRoster'), !op.rules.trim() && t('inputs.fRules')].filter(Boolean))
+// an operation is planned for today or later; a past date cannot be chosen or assessed
+const today = new Date().toLocaleDateString('en-CA')
+const pastDate = computed(() => !!op.settings.date && op.settings.date < today)
+watch(() => op.settings.date, () => { if (notice.value === t('inputs.pastDate')) notice.value = '' }) // fixed date: drop the old warning
 function submit() {
-  if (missing.value.length) notice.value = t('inputs.missing', { list: missing.value.join(', ') })
+  if (pastDate.value) notice.value = t('inputs.pastDate')
+  else if (missing.value.length) notice.value = t('inputs.missing', { list: missing.value.join(', ') })
   else emit('assess')
 }
 </script>
@@ -148,7 +153,8 @@ function submit() {
       <h2 id="h-op" class="flex items-center gap-2 text-lg font-bold"><span class="step-no">1</span>{{ $t('inputs.opTitle') }}</h2>
       <p class="text-sm text-muted">{{ $t('inputs.opHint') }}</p>
       <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <label class="col-span-2 text-xs font-semibold text-muted">{{ $t('inputs.date') }}<input v-model="op.settings.date" type="date" class="field mt-1" /></label>
+        <label class="col-span-2 text-xs font-semibold text-muted">{{ $t('inputs.date') }}<input v-model="op.settings.date" type="date" :min="today" required class="field mt-1" :aria-invalid="pastDate" /></label>
+        <p v-if="pastDate" class="col-span-2 text-xs font-semibold text-bad sm:col-span-4" role="alert">{{ $t('inputs.pastDate') }}</p>
         <label class="text-xs font-semibold text-muted">{{ $t('inputs.start') }}<input v-model="op.settings.start" type="time" class="field mt-1" /></label>
         <label class="text-xs font-semibold text-muted">{{ $t('inputs.end') }}<input v-model="op.settings.end" type="time" class="field mt-1" /></label>
       </div>

@@ -1,6 +1,14 @@
 import type { Settings } from './types'
 
 // M1 demo sets. Files live in web/public/demo/ (credits for real photos: public/demo/real/CREDITS.md).
+// The demo roster's availability is written for Sundays: the demo uses the next Sunday (today if it is Sunday),
+// so its date is never in the past.
+export function nextSunday(from = new Date()) {
+  const d = new Date(from)
+  d.setDate(d.getDate() + ((7 - d.getDay()) % 7))
+  return d.toLocaleDateString('en-CA')
+}
+
 export const SUNDAY: Settings = {
   date: '2026-11-15', start: '08:00', end: '12:00', min_age: 18, exact_age_required: true, max_crew_size: 5,
   required_roles: ['team leader', 'first aider'], other_needs: [], structural_not_ready: true, electrical_needs_electrician: true, bulky_needs_vehicle: true,
