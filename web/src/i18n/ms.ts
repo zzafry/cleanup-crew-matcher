@@ -101,7 +101,7 @@ const ms: typeof en = {
     ready: 'Sedia', notReady: 'Belum sedia', members: 'Ahli', transport: 'Pengangkutan', checks: 'Semakan kod', approve: 'Luluskan pasukan ini',
     proposed: 'Cadangan sahaja: tidak boleh pergi sehingga kekurangan diatasi.',
     volunteers: 'Semakan sukarelawan ({n})', colId: 'ID', colName: 'Nama', colStatus: 'Status', colRoles: 'Dikira sebagai', colWhy: 'Sebab',
-    ok: 'Boleh ditugaskan', askQ: 'Tanya dahulu', blocked: 'Tidak ditugaskan', duplicates: 'Kemungkinan sukarelawan berganda: {list}', gaps: 'Kekurangan untuk diisi',
+    view: 'Lihat', ok: 'Boleh ditugaskan', askQ: 'Tanya dahulu', blocked: 'Tidak ditugaskan', duplicates: 'Kemungkinan sukarelawan berganda: {list}', gaps: 'Kekurangan untuk diisi',
     hero: { a: '{ready} daripada {total} pasukan', em: 'sedia bergerak', lead: '{hazards} bahaya diserahkan kepada pihak yang layak. Dirancang dalam {s} s.', ring: 'pasukan sedia' }, approvedN: 'Diluluskan',
     toBrief: 'Lulus & taklimat ({n})',
     replan: { title: 'Ubah pelan', hint: 'Nyatakan perubahan dalam satu ayat. AI mengubah pasukan; kod menyemak semula setiap peraturan.',
@@ -159,7 +159,7 @@ const ms: typeof en = {
   },
   saveDemo: {
     badge: 'Percuma · kira-kira seminit', perks: ['Simpan rumah, pasukan dan taklimat WhatsApp ini', 'Simpan senarai sukarelawan dan peraturan untuk diguna semula', 'Rancang pembersihan sebenar seterusnya dalam beberapa minit'], note: 'Percuma. Tiada butiran pembayaran diperlukan.', title: 'Log masuk / Daftar untuk simpan pelan ini dan rancang pembersihan sebenar anda.', lead: 'Rumah, pasukan dan taklimat anda disimpan dalam akaun anda. Tiada apa perlu dibuat semula.',
-    name: 'Namakan operasi ini', save: 'Log masuk / Daftar untuk simpan', saveSignedIn: 'Simpan ke akaun saya',
+    name: 'Namakan operasi ini', needName: 'Sila namakan operasi ini dahulu.', save: 'Log masuk / Daftar untuk simpan', saveSignedIn: 'Simpan ke akaun saya',
     saving: 'Menyimpan pelan demo ke akaun anda…', done: 'Pelan demo anda disimpan sebagai “{name}”.', open: 'Bukanya', failed: 'Demo anda tidak dapat disimpan. Buka demo dan cuba lagi.',
   },
   saved: {

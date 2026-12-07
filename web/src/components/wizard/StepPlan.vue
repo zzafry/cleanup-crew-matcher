@@ -119,8 +119,10 @@ const tiles = computed(() => [
         <p v-if="replanError" class="mt-2 text-sm font-semibold text-bad" role="alert">{{ replanError }}</p>
       </details>
 
-      <details class="glass rounded-3xl p-5">
-        <summary class="cursor-pointer font-bold">{{ $t('plan.volunteers', { n: checks.length }) }}</summary>
+      <details class="glass fold rounded-3xl p-5">
+        <summary class="flex cursor-pointer items-center justify-between gap-3 font-bold">{{ $t('plan.volunteers', { n: checks.length }) }}
+          <span class="fold-toggle shrink-0" aria-hidden="true"><span class="when-closed">{{ $t('plan.view') }} ▼</span><span class="when-open">{{ $t('inputs.hide') }} ▲</span></span>
+        </summary>
         <div class="mt-3 overflow-x-auto">
           <table class="w-full min-w-[640px] text-left text-sm">
             <thead class="text-xs uppercase tracking-wide text-muted">
