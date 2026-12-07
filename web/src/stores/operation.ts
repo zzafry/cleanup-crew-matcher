@@ -1,7 +1,9 @@
 import { defineStore } from 'pinia'
 import { computed, reactive, ref } from 'vue'
 import { api, OfflineError, sleep } from '../lib/api'
+import { briefing, type T } from '../lib/briefing'
 import { crewTitle } from '../lib/crew'
+import { i18n } from '../i18n'
 import { DEMO_SETS, SUNDAY, type DemoSet } from '../lib/demo'
 import { toJpegBase64 } from '../lib/image'
 import { recall, remember } from '../lib/offline'
@@ -154,19 +156,15 @@ export const useOperation = defineStore('operation', () => {
     approved.value = on ? [...new Set([...approved.value, key])] : approved.value.filter((k) => k !== key)
   }
 
-  async function writeBriefings() {
-    Object.assign(briefStatus, { status: 'running', error: '' })
-    try {
-      const notes = houses.value.map((h) => h.notes).join('\n')
-      const out = await api<{ briefings: Briefing[] }>('briefings', {
-        crew_plan: JSON.stringify({ crews: approvedCrews.value }), job_cards: JSON.stringify(assessedList.value),
-        safety: 'Hazards are listed inside each job card.', notes,
-      }, lang.value)
-      briefings.value = out.briefings
-      briefStatus.status = 'done'
-    } catch (e) {
-      Object.assign(briefStatus, { status: 'error', error: (e as Error).message })
-    }
+  // Briefings are laid out by code from the job cards and crews (no AI call), in the page language.
+  function writeBriefings() {
+    const t = i18n.global.t as T
+    const locale = i18n.global.locale.value === 'ms' ? 'ms-MY' : 'en-MY'
+    briefings.value = approvedCrews.value.map((c) => ({
+      crew: c.crew, house_id: c.house_id,
+      message: briefing(c, assessments[c.house_id]?.data, houses.value.find((h) => h.id === c.house_id)?.notes ?? '', settings, t, locale),
+    }))
+    Object.assign(briefStatus, { status: 'done', error: '' })
   }
 
   async function ask(question: string) {

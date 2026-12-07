@@ -99,6 +99,14 @@ const ms: typeof en = {
     check: { eligible: 'Layak', roles: 'Peranan sah', one_crew_each: 'Satu krew sahaja', crew_size: 'Saiz krew', has_team_leader: 'Ketua pasukan',
       has_first_aider: 'Pertolongan cemas', has_electrician: 'Juruelektrik', structural: 'Struktur', electrician: 'Juruelektrik', bulky_vehicle: 'Van/lori' },
   },
+  wa: {
+    house: 'Rumah', crew: 'Krew', tasks: 'Tugasan', bring: 'Bawa', dont: 'Jangan', leader: 'ketua pasukan',
+    role: { team_leader: 'ketua pasukan', first_aider: 'pertolongan cemas', electrician: 'juruelektrik', driver: 'pemandu' },
+    hazard: { electrical: 'Sentuh soket, pendawaian atau papan suis, atau hidupkan elektrik', structural: 'Masuk sehingga struktur diperiksa',
+      gas: 'Alih, buka atau guna tong gas atau dapur', health: 'Sentuh air banjir atau lumpur tanpa but dan sarung tangan' },
+    noHazard: 'Tiada bahaya dilihat dalam gambar. Ketua pasukan memeriksa rumah sebelum kerja bermula.',
+    end: 'Bekerja berpasangan. Laporkan apa-apa yang tidak selamat kepada {leader}.',
+  },
   brief: {
     toAsk: 'Seterusnya: tanya soalan bagaimana-jika', lead: 'Taklimat hanya ditulis untuk krew yang anda luluskan di langkah 3.', none: 'Luluskan sekurang-kurangnya satu krew yang sedia di langkah 3 dahulu.',
     write: 'Tulis taklimat untuk {n} krew', wa: 'Hantar melalui WhatsApp', waHint: 'WhatsApp akan bertanya kumpulan atau kenalan mana untuk dihantar.',

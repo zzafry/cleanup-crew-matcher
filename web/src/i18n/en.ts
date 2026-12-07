@@ -97,6 +97,14 @@ export default {
     check: { eligible: 'Eligible', roles: 'Roles valid', one_crew_each: 'One crew each', crew_size: 'Crew size', has_team_leader: 'Team leader',
       has_first_aider: 'First aider', has_electrician: 'Electrician', structural: 'Structure', electrician: 'Electrician', bulky_vehicle: 'Van/lorry' },
   },
+  wa: {
+    house: 'House', crew: 'Crew', tasks: 'Tasks', bring: 'Bring', dont: 'Do not', leader: 'the team leader',
+    role: { team_leader: 'team leader', first_aider: 'first aider', electrician: 'electrician', driver: 'driver' },
+    hazard: { electrical: 'Touch sockets, wiring or the switchboard, or switch the power on', structural: 'Enter until the structure is checked',
+      gas: 'Move, open or use gas cylinders or stoves', health: 'Touch floodwater or mud without boots and gloves' },
+    noHazard: 'No hazard seen in the photo. The team leader checks the house before work starts.',
+    end: 'Work in pairs. Report anything unsafe to {leader}.',
+  },
   brief: {
     toAsk: 'Next: ask a what-if question', lead: 'Briefings are written only for crews you approved in step 3.', none: 'Approve at least one ready crew in step 3 first.',
     write: 'Write briefings for {n} crew(s)', wa: 'Send via WhatsApp', waHint: 'WhatsApp asks which group or contact to send to.',

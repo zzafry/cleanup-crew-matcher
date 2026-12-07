@@ -15,7 +15,8 @@ const links = [
 </script>
 
 <template>
-  <header class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:py-5">
+  <header class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:justify-between sm:py-5">
+    <button class="glass grid size-11 shrink-0 place-items-center rounded-full sm:hidden" :aria-label="$t('shell.open')" :aria-expanded="menu" @click="menu = true"><Icon name="menu" /></button>
     <Logo />
     <!-- computer and tablet -->
     <div class="hidden items-center gap-2 sm:flex">
@@ -23,8 +24,7 @@ const links = [
       <RouterLink v-if="features.accounts && $route.path !== '/login' && !$route.path.startsWith('/join')" to="/login" class="btn-ghost">{{ $t('signIn') }}</RouterLink>
       <RouterLink v-if="cta && features.demo" to="/demo" class="btn-primary">{{ $t('tryDemo') }}</RouterLink>
     </div>
-    <!-- phone: everything else is in the menu -->
-    <button class="glass grid size-11 place-items-center rounded-full sm:hidden" :aria-label="$t('shell.open')" :aria-expanded="menu" @click="menu = true"><Icon name="menu" /></button>
+    <!-- phone: everything else is in the menu (button on the left) -->
     <NavDrawer v-model="menu">
       <div class="px-2 pb-3"><Logo /></div>
       <nav :aria-label="$t('shell.menu')" class="space-y-1">

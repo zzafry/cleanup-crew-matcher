@@ -16,12 +16,12 @@ const menu = ref(false) // phone menu open
 <template>
   <div class="min-h-dvh md:grid" :class="narrow ? 'md:grid-cols-[92px_1fr]' : 'md:grid-cols-[264px_1fr]'">
     <!-- phone: slim top bar, the menu slides in -->
-    <header class="glass sticky top-2 z-30 mx-2 mt-2 flex items-center justify-between gap-2 rounded-full py-1.5 pl-3 pr-1.5 md:hidden">
+    <header class="glass sticky top-2 z-30 mx-2 mt-2 flex items-center gap-2 rounded-full py-1.5 pl-1.5 pr-3 md:hidden">
+      <button class="relative grid size-10 shrink-0 place-items-center rounded-full bg-surface-solid shadow-sm" :aria-label="$t('shell.open')" :aria-expanded="menu" @click="menu = true">
+        <Icon name="menu" />
+        <span v-if="account.pendingCount" class="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-bold text-white" :title="$t('dash.tiles.pending')">{{ account.pendingCount }}</span>
+      </button>
       <Logo />
-      <span class="flex items-center gap-1">
-        <span v-if="account.pendingCount" class="rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-white" :title="$t('dash.tiles.pending')">{{ account.pendingCount }}</span>
-        <button class="grid size-10 place-items-center rounded-full bg-surface-solid shadow-sm" :aria-label="$t('shell.open')" :aria-expanded="menu" @click="menu = true"><Icon name="menu" /></button>
-      </span>
     </header>
     <NavDrawer v-model="menu">
       <div class="px-2 pb-2"><Logo /></div>

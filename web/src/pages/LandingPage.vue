@@ -11,7 +11,6 @@ const STAT_ICONS = ['shield', 'spark', 'home', 'check']
 const FEATURE_ICONS = ['alert', 'refresh', 'upload', 'users', 'shield', 'cloud', 'print', 'camera']
 const PROBLEM_ICONS = ['users', 'alert', 'home']
 const AWS = ['Amazon CloudFront', 'Amazon S3', 'Amazon API Gateway', 'AWS Lambda', 'Amazon DynamoDB', 'Amazon Bedrock · Claude']
-const credits = import.meta.env.BASE_URL + 'demo/real/CREDITS.md'
 
 // Lists from the translation files, resolved for the current language.
 const { tm, rt } = useI18n()
@@ -20,7 +19,6 @@ const list = (key: string) => computed(() => (tm(key) as Msg[]).map((x) => rt(x)
 const pairs = <K extends string>(key: string, a: K, b: K) =>
   computed(() => (tm(key) as Record<K, Msg>[]).map((x) => ({ [a]: rt(x[a]), [b]: rt(x[b]) }) as Record<K, string>))
 const badges = list('landing.badges')
-const trust = list('landing.trust')
 const stats = pairs('landing.stats', 'v', 'l')
 const problems = pairs('landing.problems', 't', 'd')
 const how = pairs('landing.how', 't', 'd')
@@ -106,13 +104,7 @@ const previewRows = list('landing.preview.rows')
       </ol>
     </section>
 
-    <section class="glass mt-5 grid gap-6 rounded-[2rem] p-5 sm:p-8 lg:grid-cols-2">
-      <div aria-labelledby="h-trust">
-        <h2 id="h-trust" class="text-xl font-bold tracking-tight sm:text-2xl">{{ $t('landing.trustTitle') }}</h2>
-        <ul class="mt-4 space-y-2 text-sm sm:text-base">
-          <li v-for="(x, i) in trust" :key="i" class="flex gap-3"><span class="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-ok-soft text-ok"><Icon name="check" :size="14" /></span><span>{{ x }}</span></li>
-        </ul>
-      </div>
+    <section class="glass mt-5 rounded-[2rem] p-5 sm:p-8">
       <div aria-labelledby="h-aws">
         <h2 id="h-aws" class="text-xl font-bold tracking-tight sm:text-2xl">{{ $t('landing.awsTitle') }}</h2>
         <p class="mt-2 text-muted">{{ $t('landing.awsLead') }}</p>
@@ -131,13 +123,8 @@ const previewRows = list('landing.preview.rows')
       <RouterLink v-if="features.demo" to="/demo" class="btn-light mt-6 px-7 text-base sm:mt-8">{{ $t('tryDemo') }}<Icon name="right" /></RouterLink>
     </section>
 
-    <aside class="mt-10 rounded-2xl border-l-4 border-l-[var(--warn)] bg-warn-soft p-4 text-xs sm:mt-12 sm:p-5 sm:text-sm">
-      <p class="flex items-center gap-2 font-bold text-warn"><Icon name="alert" :size="16" />{{ $t('landing.disclaimerTitle') }}</p>
-      <p class="mt-1">{{ $t('landing.disclaimer') }}</p>
-    </aside>
     <footer class="mt-8 flex flex-wrap justify-between gap-2 text-sm text-muted">
       <span>{{ $t('landing.footer') }}</span>
-      <a :href="credits" class="underline">{{ $t('landing.credits') }}</a>
     </footer>
   </main>
   <!-- phone: the next step is always one tap away -->
