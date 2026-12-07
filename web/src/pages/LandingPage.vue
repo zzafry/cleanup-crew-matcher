@@ -38,13 +38,13 @@ const highlight = list('landing.highlight')
         </i18n-t>
         <div class="mt-6 flex flex-wrap gap-3 sm:mt-8 sm:gap-4">
           <RouterLink v-if="features.demo" to="/demo" class="btn-primary px-7 text-base">{{ $t('tryDemo') }}<Icon name="right" /></RouterLink>
-          <a href="#how" class="btn-ghost px-6 text-base">{{ $t('landing.cta2') }}</a>
         </div>
       </div>
     </section>
 
     <section id="how" class="mt-6 scroll-mt-8 sm:mt-10" aria-labelledby="h-how"><!-- no panel behind: the step cards stand on their own -->
-      <h2 id="h-how" class="text-2xl font-bold tracking-normal sm:text-3xl">{{ $t('landing.howTitle') }}</h2>
+      <h2 id="h-how" class="text-3xl font-extrabold tracking-normal sm:text-4xl">{{ $t('landing.howTitle') }}</h2>
+      <span class="mt-2 block h-1.5 w-16 rounded-full bg-accent" aria-hidden="true" /><!-- coral underline -->
       <HowCarousel class="mt-4" :steps="how" :icons="HOW_ICONS" />
     </section>
 

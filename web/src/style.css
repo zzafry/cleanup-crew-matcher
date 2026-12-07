@@ -3,23 +3,23 @@
 /* "Glassy" design tokens: frosted panels over a blurred warm photo, coral accent (design pass after M10).
    Coral is the brand accent; danger (not ready, hazards) is a deeper crimson and always has an icon. */
 :root {
-  /* light mode is a warm, dimmed paper tone, not bright white */
-  --canvas: #E8DCD3;
-  --surface: rgb(243 234 227 / 0.74);
-  --surface-solid: #F5EDE7;
-  --surface-border: rgb(255 255 255 / 0.45);
-  --line: #DCCDC3;
+  /* light mode: a clay / terracotta tint, dimmed (no bright white anywhere) */
+  --canvas: #D8C2B6;
+  --surface: rgb(232 214 204 / 0.78);
+  --surface-solid: #ECDDD4;
+  --surface-border: rgb(255 240 232 / 0.4);
+  --line: #CDB3A6;
   --ink: #1F1A17;
-  --muted: #5E524A;
+  --muted: #544840;
   --accent: #E0553F; /* coral: fills, rings, large text */
-  --accent-strong: #A6342A; /* small coral text and outlines (AA on the light surfaces) */
+  --accent-strong: #952E25; /* small coral text and outlines (AA on the clay surfaces) */
   --accent-grad: linear-gradient(135deg, #CC4632 0%, #B83C2C 55%, #942B21 100%); /* white text >= 4.5:1 everywhere */
   --on-accent: #FFFFFF;
-  --accent-soft: #F5D8CE;
-  --ok: #116B33; --ok-soft: #DCFCE7;
-  --warn: #A16207; --warn-soft: #FEF3C7;
+  --accent-soft: #F1C9BB;
+  --ok: #0F5F2D; --ok-soft: #D3F0DC;
+  --warn: #8A5306; --warn-soft: #F6E6B8;
   --bad: #9F1239; --bad-soft: #FFE4E6;
-  --veil: linear-gradient(160deg, rgb(232 216 205 / 0.5), rgb(212 186 172 / 0.4));
+  --veil: linear-gradient(160deg, rgb(205 176 160 / 0.55), rgb(176 140 122 / 0.45));
   --shadow: 0 1px 1px rgb(60 25 15 / 0.04), 0 18px 40px rgb(60 25 15 / 0.13);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* quick start, soft settle: used by every movement */
   --logo-house: #0B3B5C; /* logo house outline: navy here, light in dark mode */
