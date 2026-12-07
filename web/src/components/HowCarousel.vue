@@ -23,8 +23,8 @@ function cardStyle(i: number) {
 }
 function move(dx: number) {
   if (!dragging.value) step = stepPx()
-  const atEdge = (at.value === 0 && dx > 0) || (at.value === props.steps.length - 1 && dx < 0)
-  drag.value = atEdge ? dx / 3 : dx // resistance past the first and last step
+  // hard stop at both ends: the row never moves before step 1 or past the last step
+  drag.value = Math.min(at.value * step, Math.max(-(props.steps.length - 1 - at.value) * step, dx))
 }
 function settle() {
   const step = stepPx(), moved = -drag.value / step
