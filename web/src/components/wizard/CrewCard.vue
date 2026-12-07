@@ -1,12 +1,15 @@
 <script setup lang="ts">
+import { computed, ref } from 'vue'
 import type { Crew } from '../../lib/types'
 import { useOperation } from '../../stores/operation'
 import Chip from '../Chip.vue'
 import Icon from '../Icon.vue'
 
-defineProps<{ crew: Crew; approved: boolean; blocked: Set<string> }>()
+const props = defineProps<{ crew: Crew; approved: boolean; blocked: Set<string> }>()
 defineEmits<{ approve: [on: boolean] }>()
 const op = useOperation()
+const allChecks = ref(false)
+const passed = computed(() => props.crew.code_checks.filter((x) => x.pass).length)
 </script>
 
 <template>
@@ -34,10 +37,12 @@ const op = useOperation()
     <div v-if="crew.status !== 'ready' && crew.missing" class="mt-3 rounded-xl bg-bad-soft p-3 text-sm text-bad">{{ crew.missing }}</div>
 
     <p class="mt-4 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-muted"><Icon name="code" :size="14" />{{ $t('plan.checks') }}</p>
+    <!-- what failed is always shown; the passed checks fold into one chip -->
     <ul class="mt-1.5 flex flex-wrap gap-1.5">
-      <li v-for="c in crew.code_checks" :key="c.check" :title="c.note">
+      <li v-for="c in (allChecks ? crew.code_checks : crew.code_checks.filter((x) => !x.pass))" :key="c.check" :title="c.note">
         <Chip :tone="c.pass ? 'ok' : ['bulky_vehicle', 'electrician'].includes(c.check) ? 'warn' : 'bad'"><Icon :name="c.pass ? 'check' : 'x'" :size="12" />{{ $te(`plan.check.${c.check}`) ? $t(`plan.check.${c.check}`) : c.check }}</Chip>
       </li>
+      <li v-if="!allChecks && passed"><button type="button" class="rounded-full" :aria-expanded="false" @click="allChecks = true"><Chip tone="ok"><Icon name="check" :size="12" />{{ $t('plan.passed', { n: passed }) }}</Chip></button></li>
     </ul>
 
     <label v-if="crew.status === 'ready'" class="mt-4 flex cursor-pointer items-center gap-3 rounded-2xl bg-surface-solid p-3 font-semibold shadow-sm">

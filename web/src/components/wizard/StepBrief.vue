@@ -14,13 +14,7 @@ async function copy(key: string, text: string) {
 
 <template>
   <div class="space-y-5">
-    <section class="glass flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5">
-      <p class="text-sm text-muted">{{ op.approvedCrews.length ? $t('brief.lead') : $t('brief.none') }}</p>
-      <button class="btn-primary" :disabled="!op.approvedCrews.length || op.briefStatus.status === 'running'" @click="op.writeBriefings()">
-        <Icon name="spark" />{{ op.briefStatus.status === 'running' ? $t('chat.thinking') : $t('brief.write', { n: op.approvedCrews.length }) }}
-      </button>
-      <p v-if="op.briefStatus.status === 'error'" class="w-full text-sm font-semibold text-bad" role="alert">{{ op.briefStatus.error }}</p>
-    </section>
+    <p v-if="!op.approvedCrews.length" class="glass rounded-3xl p-5 text-sm text-muted">{{ $t('brief.none') }}</p>
     <div class="grid gap-5 md:grid-cols-2">
       <article v-for="b in op.briefings" :key="b.crew + b.house_id" class="glass rounded-3xl p-5">
         <h3 class="font-bold">{{ op.crewTitle(b) }}</h3>
@@ -31,6 +25,13 @@ async function copy(key: string, text: string) {
         </div>
         <p class="mt-2 text-xs text-muted">{{ $t('brief.waHint') }}</p>
       </article>
+    </div>
+    <div class="action-bar">
+      <p v-if="op.briefStatus.status === 'error'" class="w-full px-2 text-sm font-semibold text-bad" role="alert">{{ op.briefStatus.error }}</p>
+      <RouterLink v-if="op.briefings.length" :to="{ query: { step: 5 } }" class="btn-primary px-7 text-base"><Icon name="chat" />{{ $t('brief.toAsk') }}</RouterLink>
+      <button v-else class="btn-primary px-7 text-base" :disabled="!op.approvedCrews.length || op.briefStatus.status === 'running'" @click="op.writeBriefings()">
+        <Icon name="spark" />{{ op.briefStatus.status === 'running' ? $t('chat.thinking') : $t('brief.write', { n: op.approvedCrews.length }) }}
+      </button>
     </div>
   </div>
 </template>

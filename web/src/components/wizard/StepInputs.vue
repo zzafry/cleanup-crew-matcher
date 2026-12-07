@@ -87,6 +87,9 @@ function toggleRole(role: string, on: boolean) {
   op.settings.required_roles = on ? [...op.settings.required_roles, role] : op.settings.required_roles.filter((r) => r !== role)
 }
 
+// folded summaries: "18 volunteers", "10 rules"
+const volunteers = computed(() => Math.max(0, op.roster.trim().split('\n').filter((l) => l.trim()).length - 1))
+const ruleCount = computed(() => op.rules.split('\n').filter((l) => /^\s*\d+[.)]/.test(l)).length || op.rules.split('\n').filter((l) => l.trim()).length)
 const missing = computed(() => [!op.houses.length && t('inputs.fHouses'), !op.roster.trim() && t('inputs.fRoster'), !op.rules.trim() && t('inputs.fRules')].filter(Boolean))
 function submit() {
   if (missing.value.length) notice.value = t('inputs.missing', { list: missing.value.join(', ') })
@@ -125,27 +128,33 @@ function submit() {
           </label>
         </div>
       </div>
-      <div class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        <article v-for="h in op.houses" :key="h.photoUrl" class="rounded-2xl bg-surface-solid p-3 shadow-sm">
-          <div class="relative">
-            <img :src="h.photoUrl" :alt="h.id" class="aspect-video w-full rounded-xl object-cover" />
-            <button class="glass absolute right-2 top-2 grid size-9 place-items-center rounded-full text-ink" :aria-label="$t('inputs.remove', { id: h.id })" @click="op.removeHouse(h.id)"><Icon name="trash" :size="16" /></button>
+      <div class="mt-4 grid gap-3 md:grid-cols-2 [&>*]:min-w-0">
+        <article v-for="h in op.houses" :key="h.photoUrl" class="flex min-w-0 gap-3 rounded-2xl bg-surface-solid p-2.5 shadow-sm">
+          <div class="relative w-24 shrink-0 sm:w-32">
+            <img :src="h.photoUrl" :alt="h.id" class="aspect-square w-full rounded-xl object-cover" :title="h.credit" />
+            <button class="glass absolute left-1 top-1 grid size-8 place-items-center rounded-full text-ink" :aria-label="$t('inputs.remove', { id: h.id })" @click="op.removeHouse(h.id)"><Icon name="trash" :size="14" /></button>
           </div>
-          <p v-if="h.credit" class="mt-1 text-[11px] text-muted">{{ h.credit }}</p>
-          <label class="mt-2 block text-xs font-semibold text-muted">{{ $t('inputs.houseId') }}
-            <input :value="h.id" class="mt-1 w-full rounded-lg border border-line bg-canvas px-2 py-1.5 text-sm text-ink" @change="rename(h.id, ($event.target as HTMLInputElement).value)" />
-          </label>
-          <label class="mt-2 block text-xs font-semibold text-muted">{{ $t('inputs.notes') }}
-            <textarea v-model="h.notes" rows="3" :placeholder="$t('inputs.notesHint')" class="mt-1 w-full rounded-lg border border-line bg-canvas px-2 py-1.5 text-sm text-ink" />
-          </label>
+          <div class="min-w-0 flex-1">
+            <label class="flex items-center gap-2 text-xs font-semibold text-muted">{{ $t('inputs.houseId') }}
+              <input :value="h.id" size="1" class="min-w-0 flex-1 rounded-lg border border-line bg-canvas px-2 py-1 text-sm font-bold text-ink" @change="rename(h.id, ($event.target as HTMLInputElement).value)" />
+            </label>
+            <label class="mt-1.5 block text-xs font-semibold text-muted"><span class="sr-only">{{ $t('inputs.notes') }}</span>
+              <textarea v-model="h.notes" rows="3" cols="1" :placeholder="$t('inputs.notesHint')" :aria-label="$t('inputs.notes')" class="w-full rounded-lg border border-line bg-canvas px-2 py-1.5 text-xs text-ink sm:text-sm" />
+            </label>
+            <p v-if="h.credit" class="truncate text-[10px] text-muted">{{ h.credit }}</p>
+          </div>
         </article>
       </div>
     </section>
 
     <div class="grid gap-5 lg:grid-cols-2 [&>*]:min-w-0">
-      <section class="glass rounded-3xl p-5 lg:col-span-2" aria-labelledby="h-roster">
-        <h2 id="h-roster" class="flex items-center gap-2 text-lg font-bold"><Icon name="users" />{{ $t('inputs.rosterTitle') }}</h2>
-        <p class="text-sm text-muted">{{ $t('inputs.rosterHint') }}</p>
+      <details class="glass fold rounded-3xl p-5 lg:col-span-2" :open="!op.roster.trim() || undefined">
+        <summary class="flex cursor-pointer items-center gap-2">
+          <h2 id="h-roster" class="flex flex-1 items-center gap-2 text-lg font-bold"><Icon name="users" />{{ $t('inputs.rosterTitle') }}</h2>
+          <span v-if="volunteers" class="text-sm font-semibold text-ok"><Icon name="check" :size="14" class="inline" /> {{ $t('roster.count', { n: volunteers }) }}</span>
+          <span class="fold-hint text-sm font-semibold text-accent-strong">{{ $t('inputs.edit') }}</span>
+        </summary>
+        <p class="mt-2 text-sm text-muted">{{ $t('inputs.rosterHint') }}</p>
         <div v-if="appMode" class="mt-3 flex flex-wrap gap-2">
           <select class="min-h-10 rounded-xl border border-line bg-canvas px-2 text-sm text-ink" :aria-label="$t('saved.load')" @change="useSaved('roster', ($event.target as HTMLSelectElement).value)">
             <option value="">{{ $t('saved.load') }}</option><option v-for="s in saved.roster" :key="s.id" :value="s.id">{{ s.name }}</option>
@@ -153,10 +162,15 @@ function submit() {
           <button type="button" class="btn-ghost min-h-10 px-3 text-sm" :disabled="!op.roster.trim()" @click="saveForReuse('roster')">{{ $t('saved.saveAs') }}</button>
         </div>
         <RosterEditor v-model="op.roster" :sample="!appMode" class="mt-3" />
-      </section>
+      </details>
 
       <section class="glass rounded-3xl p-5 lg:col-span-2" aria-labelledby="h-rules">
-        <h2 id="h-rules" class="flex items-center gap-2 text-lg font-bold"><Icon name="shield" />{{ $t('inputs.rulesTitle') }}</h2>
+        <details class="fold" :open="!op.rules.trim() || undefined">
+        <summary class="flex cursor-pointer items-center gap-2">
+          <h2 id="h-rules" class="flex flex-1 items-center gap-2 text-lg font-bold"><Icon name="shield" />{{ $t('inputs.rulesTitle') }}</h2>
+          <span v-if="ruleCount" class="text-sm font-semibold text-ok"><Icon name="check" :size="14" class="inline" /> {{ $t('inputs.ruleCount', { n: ruleCount }) }}</span>
+          <span class="fold-hint text-sm font-semibold text-accent-strong">{{ $t('inputs.edit') }}</span>
+        </summary>
         <div v-if="appMode" class="mt-3 flex flex-wrap gap-2">
           <select class="min-h-10 rounded-xl border border-line bg-canvas px-2 text-sm text-ink" :aria-label="$t('saved.load')" @change="useSaved('rules', ($event.target as HTMLSelectElement).value)">
             <option value="">{{ $t('saved.load') }}</option><option v-for="s in saved.rules" :key="s.id" :value="s.id">{{ s.name }}</option>
@@ -188,6 +202,7 @@ function submit() {
           <textarea v-model="op.rules" rows="7" class="mt-1 w-full flex-1 rounded-xl border border-line bg-canvas p-3 text-sm font-normal text-ink" />
         </label>
         </div>
+        </details>
         <div v-if="features.sop" class="mt-4 flex flex-wrap items-center gap-2 rounded-2xl bg-surface-solid p-3 text-sm shadow-sm">
           <Icon name="shield" :size="18" class="text-accent-strong" />
           <span v-if="op.sop" class="min-w-0 flex-1"><b>{{ $t('sop.using') }}</b> {{ op.sop.title }} · {{ $t('sop.sections', { n: op.sop.sections.length }) }}</span>
@@ -206,9 +221,9 @@ function submit() {
       </section>
     </div>
 
-    <div class="flex flex-wrap items-center gap-4">
+    <div class="action-bar">
+      <p v-if="notice" class="w-full px-2 text-sm font-semibold text-bad sm:order-2 sm:w-auto sm:flex-1" role="status" aria-live="polite">{{ notice }}</p>
       <button class="btn-primary px-7 text-base" @click="submit"><Icon name="spark" />{{ $t('inputs.assess', { n: op.houses.length }) }}</button>
-      <p class="text-sm font-semibold text-bad" role="status" aria-live="polite">{{ notice }}</p>
     </div>
   </div>
 </template>

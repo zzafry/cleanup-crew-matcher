@@ -18,10 +18,12 @@ const done = computed(() => op.houses.filter((h) => op.assessments[h.id]?.status
           <div class="h-full rounded-full bg-accent transition-all duration-500" :style="{ width: `${(100 * done) / Math.max(1, op.houses.length)}%` }" />
         </div>
       </div>
-      <button class="btn-primary" :disabled="!op.allAssessed" @click="$emit('plan')"><Icon name="users" />{{ $t('assess.build') }}</button>
     </div>
     <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
       <HouseResult v-for="(h, i) in op.houses" :key="h.id" class="rise" :style="{ '--i': i }" :house="h" v-bind="op.assessments[h.id]" @retry="op.assessOne(h)" />
+    </div>
+    <div class="action-bar">
+      <button class="btn-primary px-7 text-base" :disabled="!op.allAssessed" @click="$emit('plan')"><Icon name="users" />{{ $t('assess.build') }}</button>
     </div>
   </div>
 </template>

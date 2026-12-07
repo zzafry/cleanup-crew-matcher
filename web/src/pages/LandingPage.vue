@@ -7,7 +7,6 @@ import SiteHeader from '../components/SiteHeader.vue'
 import Ring from '../components/Ring.vue'
 import StatTile from '../components/StatTile.vue'
 
-const HOW_ICONS = ['camera', 'home', 'code', 'send']
 const STAT_ICONS = ['shield', 'spark', 'home', 'check']
 const FEATURE_ICONS = ['alert', 'refresh', 'upload', 'users', 'shield', 'cloud', 'print', 'camera']
 const PROBLEM_ICONS = ['users', 'alert', 'home']
@@ -33,28 +32,28 @@ const previewRows = list('landing.preview.rows')
 <template>
   <div><!-- one root element, so page transitions can animate it -->
   <SiteHeader cta />
-  <main class="mx-auto max-w-6xl px-4 pb-16">
-    <section class="grid items-center gap-10 py-12 md:py-20 lg:grid-cols-[1.15fr_1fr]">
+  <main class="mx-auto max-w-6xl px-4 pb-28 sm:pb-16">
+    <section class="grid items-center gap-6 py-5 sm:gap-10 sm:py-12 md:py-20 lg:grid-cols-[1.15fr_1fr]">
       <div class="rise">
         <p class="glass inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold text-accent-strong"><Icon name="spark" :size="16" />{{ $t('landing.eyebrow') }}</p>
-        <h1 class="mt-5 max-w-[17ch] text-5xl font-extrabold leading-[1.02] tracking-tight md:text-7xl">
+        <h1 class="mt-4 max-w-[17ch] text-4xl font-extrabold leading-[1.04] tracking-tight sm:mt-5 sm:text-5xl md:text-7xl">
           {{ title[0] }} <em class="font-serif text-[1.12em] font-normal text-accent-strong">{{ title[1] }}</em>{{ title[2] === '.' ? '' : ' ' }}{{ title[2] }}
         </h1>
-        <p class="mt-6 max-w-[58ch] text-lg text-ink/80">{{ $t('landing.lead') }}</p>
-        <div class="mt-8 flex flex-wrap gap-3">
+        <p class="mt-4 max-w-[58ch] text-base text-ink/80 sm:mt-6 sm:text-lg">{{ $t('landing.lead') }}</p>
+        <div class="mt-6 flex flex-wrap gap-3 sm:mt-8">
           <RouterLink v-if="features.demo" to="/demo" class="btn-primary px-7 text-base">{{ $t('tryDemo') }}<Icon name="right" /></RouterLink>
           <a href="#how" class="btn-ghost px-6 text-base">{{ $t('landing.cta2') }}</a>
         </div>
-        <ul class="mt-8 flex flex-wrap gap-2">
-          <li v-for="b in badges" :key="b" class="glass flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm"><Icon name="check" :size="14" class="text-ok" />{{ b }}</li>
+        <ul class="mt-6 flex flex-wrap gap-2 sm:mt-8">
+          <li v-for="(b, i) in badges" :key="b" :class="i >= 2 ? 'hidden sm:flex' : 'flex'" class="glass items-center gap-1.5 rounded-full px-3 py-1.5 text-sm"><Icon name="check" :size="14" class="text-ok" />{{ b }}</li>
         </ul>
       </div>
       <!-- an example of the crew-plan summary, so visitors see the result before trying the demo -->
-      <div class="card-accent lift rise rounded-[2rem] p-6 md:p-7" style="--i: 3" :aria-label="$t('landing.preview.chip')">
+      <div class="card-accent lift rise rounded-[2rem] p-5 sm:p-6 md:p-7" style="--i: 3" :aria-label="$t('landing.preview.chip')">
         <p class="inline-flex rounded-full bg-white/20 px-3 py-1 text-xs font-semibold">{{ $t('landing.preview.chip') }}</p>
         <div class="mt-4 flex items-center justify-between gap-4">
           <div>
-            <p class="text-3xl font-bold leading-tight tracking-tight">{{ $t('landing.preview.title') }} <em class="font-serif text-[1.15em] font-normal">{{ $t('landing.preview.em') }}</em></p>
+            <p class="text-2xl font-bold leading-tight tracking-tight sm:text-3xl">{{ $t('landing.preview.title') }} <em class="font-serif text-[1.15em] font-normal">{{ $t('landing.preview.em') }}</em></p>
             <p class="mt-2 text-sm text-white/90">{{ $t('landing.preview.lead') }}</p>
           </div>
           <Ring :value="0.75" text="75%" :caption="$t('landing.preview.ring')" :size="112" />
@@ -69,56 +68,55 @@ const previewRows = list('landing.preview.rows')
 
     <section aria-labelledby="h-stats">
       <h2 id="h-stats" class="mb-4 text-sm font-bold uppercase tracking-wide text-muted">{{ $t('landing.statsTitle') }}</h2>
-      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatTile v-for="(s, i) in stats" :key="i" :value="s.v" :label="s.l" :icon="STAT_ICONS[i]" :highlight="i === 0" class="rise" :style="{ '--i': i + 5 }" />
       </div>
     </section>
 
-    <section class="mt-24" aria-labelledby="h-features">
-      <h2 id="h-features" class="max-w-[24ch] text-3xl font-bold tracking-tight md:text-4xl">{{ $t('landing.featuresTitle') }}</h2>
-      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div v-for="(f, i) in features_" :key="i" class="glass lift rounded-3xl p-6">
-          <span class="grid size-11 place-items-center rounded-2xl bg-surface-solid text-accent-strong shadow-sm"><Icon :name="FEATURE_ICONS[i]" /></span>
-          <h3 class="mt-4 font-bold">{{ f.t }}</h3>
-          <p class="mt-2 text-sm text-muted">{{ f.d }}</p>
+    <section class="mt-14 sm:mt-24" aria-labelledby="h-features">
+      <h2 id="h-features" class="max-w-[24ch] text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl">{{ $t('landing.featuresTitle') }}</h2>
+      <div class="mt-5 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-4 lg:grid-cols-4">
+        <div v-for="(f, i) in features_" :key="i" class="glass lift rounded-3xl p-4 sm:p-5">
+          <span class="grid size-9 place-items-center rounded-xl bg-surface-solid text-accent-strong shadow-sm sm:size-11 sm:rounded-2xl"><Icon :name="FEATURE_ICONS[i]" :size="18" /></span>
+          <h3 class="mt-3 text-sm font-bold sm:text-base">{{ f.t }}</h3>
+          <p class="mt-1 text-xs text-muted sm:text-sm">{{ f.d }}</p>
         </div>
       </div>
     </section>
 
-    <section class="mt-24" aria-labelledby="h-problem">
-      <h2 id="h-problem" class="text-3xl font-bold tracking-tight md:text-4xl">{{ $t('landing.problemTitle') }}</h2>
-      <p class="mt-3 max-w-[65ch] text-muted">{{ $t('landing.problemLead') }}</p>
-      <div class="mt-8 grid gap-4 md:grid-cols-3">
-        <div v-for="(p, i) in problems" :key="i" class="glass lift rounded-3xl p-6">
-          <span class="grid size-11 place-items-center rounded-2xl bg-accent-soft text-accent-strong"><Icon :name="PROBLEM_ICONS[i]" /></span>
-          <h3 class="mt-4 text-lg font-bold">{{ p.t }}</h3>
-          <p class="mt-2 text-sm text-muted">{{ p.d }}</p>
-        </div>
-      </div>
+    <!-- the problem and how it works, one card each -->
+    <section class="glass mt-14 rounded-[2rem] p-5 sm:mt-24 sm:p-8" aria-labelledby="h-problem">
+      <h2 id="h-problem" class="text-2xl font-bold tracking-tight sm:text-3xl">{{ $t('landing.problemTitle') }}</h2>
+      <p class="mt-2 max-w-[65ch] text-muted">{{ $t('landing.problemLead') }}</p>
+      <ul class="mt-5 grid gap-3 md:grid-cols-3">
+        <li v-for="(p, i) in problems" :key="i" class="flex gap-3">
+          <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-strong"><Icon :name="PROBLEM_ICONS[i]" :size="18" /></span>
+          <span><b class="block">{{ p.t }}</b><span class="text-sm text-muted">{{ p.d }}</span></span>
+        </li>
+      </ul>
     </section>
 
-    <section id="how" class="mt-24 scroll-mt-8" aria-labelledby="h-how">
-      <h2 id="h-how" class="text-3xl font-bold tracking-tight md:text-4xl">{{ $t('landing.howTitle') }}</h2>
-      <ol class="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <li v-for="(s, i) in how" :key="i" class="glass relative rounded-3xl p-6">
-          <span class="font-serif text-5xl italic text-accent-strong">{{ String(i + 1).padStart(2, '0') }}</span>
-          <h3 class="mt-2 flex items-center gap-2 text-lg font-bold"><Icon :name="HOW_ICONS[i]" class="text-accent-strong" />{{ s.t }}</h3>
-          <p class="mt-2 text-sm text-muted">{{ s.d }}</p>
+    <section id="how" class="glass mt-5 scroll-mt-8 rounded-[2rem] p-5 sm:p-8" aria-labelledby="h-how">
+      <h2 id="h-how" class="text-2xl font-bold tracking-tight sm:text-3xl">{{ $t('landing.howTitle') }}</h2>
+      <ol class="mt-5 grid gap-4 md:grid-cols-4">
+        <li v-for="(st, i) in how" :key="i" class="flex gap-3 md:block">
+          <span class="font-serif text-3xl italic leading-none text-accent-strong md:text-5xl">{{ String(i + 1).padStart(2, '0') }}</span>
+          <span class="md:mt-2 md:block"><b class="block">{{ st.t }}</b><span class="text-sm text-muted">{{ st.d }}</span></span>
         </li>
       </ol>
     </section>
 
-    <section class="mt-24 grid gap-6 lg:grid-cols-2">
-      <div class="glass rounded-3xl p-7" aria-labelledby="h-trust">
-        <h2 id="h-trust" class="text-2xl font-bold tracking-tight">{{ $t('landing.trustTitle') }}</h2>
-        <ul class="mt-5 space-y-3">
+    <section class="glass mt-5 grid gap-6 rounded-[2rem] p-5 sm:p-8 lg:grid-cols-2">
+      <div aria-labelledby="h-trust">
+        <h2 id="h-trust" class="text-xl font-bold tracking-tight sm:text-2xl">{{ $t('landing.trustTitle') }}</h2>
+        <ul class="mt-4 space-y-2 text-sm sm:text-base">
           <li v-for="(x, i) in trust" :key="i" class="flex gap-3"><span class="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-ok-soft text-ok"><Icon name="check" :size="14" /></span><span>{{ x }}</span></li>
         </ul>
       </div>
-      <div class="glass rounded-3xl p-7" aria-labelledby="h-aws">
-        <h2 id="h-aws" class="text-2xl font-bold tracking-tight">{{ $t('landing.awsTitle') }}</h2>
+      <div aria-labelledby="h-aws">
+        <h2 id="h-aws" class="text-xl font-bold tracking-tight sm:text-2xl">{{ $t('landing.awsTitle') }}</h2>
         <p class="mt-2 text-muted">{{ $t('landing.awsLead') }}</p>
-        <ol class="mt-5 flex flex-wrap items-center gap-2 text-sm font-semibold">
+        <ol class="mt-4 flex flex-wrap items-center gap-1.5 text-xs font-semibold sm:gap-2 sm:text-sm">
           <template v-for="(a, i) in AWS" :key="a">
             <li class="rounded-xl bg-surface-solid px-3 py-2 shadow-sm">{{ a }}</li>
             <li v-if="i < AWS.length - 1" aria-hidden="true" class="text-muted">→</li>
@@ -127,14 +125,14 @@ const previewRows = list('landing.preview.rows')
       </div>
     </section>
 
-    <section class="card-accent mt-24 overflow-hidden rounded-[2rem] p-10 md:p-14">
-      <h2 class="max-w-[20ch] text-3xl font-bold tracking-tight md:text-5xl">{{ $t('landing.ctaTitle') }}</h2>
+    <section class="card-accent mt-14 overflow-hidden rounded-[2rem] p-6 sm:mt-24 sm:p-10 md:p-14">
+      <h2 class="max-w-[20ch] text-2xl font-bold tracking-tight sm:text-3xl md:text-5xl">{{ $t('landing.ctaTitle') }}</h2>
       <p class="mt-3 text-white/90">{{ $t('landing.ctaLead') }}</p>
-      <RouterLink v-if="features.demo" to="/demo" class="btn-light mt-8 px-7 text-base">{{ $t('tryDemo') }}<Icon name="right" /></RouterLink>
+      <RouterLink v-if="features.demo" to="/demo" class="btn-light mt-6 px-7 text-base sm:mt-8">{{ $t('tryDemo') }}<Icon name="right" /></RouterLink>
     </section>
 
-    <aside class="mt-12 rounded-2xl border-l-4 border-l-[var(--warn)] bg-warn-soft p-5 text-sm">
-      <p class="flex items-center gap-2 font-bold text-warn"><Icon name="alert" :size="16" />Disclaimer</p>
+    <aside class="mt-10 rounded-2xl border-l-4 border-l-[var(--warn)] bg-warn-soft p-4 text-xs sm:mt-12 sm:p-5 sm:text-sm">
+      <p class="flex items-center gap-2 font-bold text-warn"><Icon name="alert" :size="16" />{{ $t('landing.disclaimerTitle') }}</p>
       <p class="mt-1">{{ $t('landing.disclaimer') }}</p>
     </aside>
     <footer class="mt-8 flex flex-wrap justify-between gap-2 text-sm text-muted">
@@ -142,5 +140,12 @@ const previewRows = list('landing.preview.rows')
       <a :href="credits" class="underline">{{ $t('landing.credits') }}</a>
     </footer>
   </main>
+  <!-- phone: the next step is always one tap away -->
+  <div v-if="features.demo" class="fixed inset-x-3 bottom-3 z-30 sm:hidden">
+    <RouterLink to="/demo" class="btn-primary w-full flex-col gap-0 py-2 text-base leading-tight">
+      <span class="flex items-center gap-2">{{ $t('tryDemo') }}<Icon name="right" :size="18" /></span>
+      <span class="text-xs font-medium opacity-90">{{ $t('landing.ctaSub') }}</span>
+    </RouterLink>
+  </div>
   </div>
 </template>

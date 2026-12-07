@@ -81,22 +81,10 @@ const tiles = computed(() => [
         <Icon name="alert" :size="16" class="mr-1 inline" />{{ $t('plan.duplicates', { list: op.plan.possible_duplicates.map((d) => d.join(' / ')).join(', ') }) }}
       </div>
 
-      <section class="glass rounded-3xl p-5">
-        <form class="flex flex-col gap-3 sm:flex-row sm:items-end" @submit.prevent="replan">
-          <label class="flex-1">
-            <span class="font-bold">{{ $t('plan.replan.title') }}</span>
-            <span class="mt-0.5 block text-sm text-muted">{{ $t('plan.replan.hint') }}</span>
-            <input v-model="instruction" maxlength="500" required :placeholder="$t('plan.replan.placeholder')"
-                   class="mt-2 min-h-11 w-full rounded-xl border border-line bg-canvas px-3 text-ink" />
-          </label>
-          <button class="btn-primary" :disabled="!instruction.trim()"><Icon name="refresh" />{{ $t('plan.replan.go') }}</button>
-        </form>
-        <p v-if="replanError" class="mt-2 text-sm font-semibold text-bad" role="alert">{{ replanError }}</p>
-        <div v-if="op.plan.replan" class="mt-3 rounded-2xl bg-accent-soft p-3 text-sm" role="status">
-          <b>{{ $t('plan.replan.done', { n: op.plan.crews.filter((c) => c.changed).length }) }}</b> “{{ op.plan.replan.instruction }}”
-          <span v-if="op.plan.replan.summary" class="block text-muted">{{ op.plan.replan.summary }}</span>
-        </div>
-      </section>
+      <div v-if="op.plan.replan" class="rounded-2xl bg-accent-soft p-3 text-sm" role="status">
+        <b>{{ $t('plan.replan.done', { n: op.plan.crews.filter((c) => c.changed).length }) }}</b> “{{ op.plan.replan.instruction }}”
+        <span v-if="op.plan.replan.summary" class="block text-muted">{{ op.plan.replan.summary }}</span>
+      </div>
 
       <div class="grid gap-5 md:grid-cols-2">
         <CrewCard v-for="(c, i) in op.plan.crews" :key="op.crewKey(c)" class="rise" :style="{ '--i': Math.min(i, 9) + 5 }" :crew="c" :blocked="blocked"
@@ -108,7 +96,21 @@ const tiles = computed(() => [
         <ul class="mt-2 list-disc space-y-1 pl-5 text-sm"><li v-for="(g, i) in op.plan.gaps" :key="i"><b>{{ g.house_id }}:</b> {{ g.what_is_needed }}</li></ul>
       </section>
 
-      <details class="glass rounded-3xl p-5" open>
+      <!-- after looking at the crews: change the plan in one sentence -->
+      <details class="glass fold rounded-3xl p-5" :open="!!replanError || undefined">
+        <summary class="flex cursor-pointer items-center gap-2 font-bold"><Icon name="refresh" :size="18" />{{ $t('plan.replanOpen') }}</summary>
+        <form class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end" @submit.prevent="replan">
+          <label class="flex-1">
+            <span class="block text-sm text-muted">{{ $t('plan.replan.hint') }}</span>
+            <input v-model="instruction" maxlength="500" required :placeholder="$t('plan.replan.placeholder')" :aria-label="$t('plan.replan.title')"
+                   class="mt-2 min-h-11 w-full rounded-xl border border-line bg-canvas px-3 text-ink" />
+          </label>
+          <button class="btn-primary" :disabled="!instruction.trim()"><Icon name="refresh" />{{ $t('plan.replan.go') }}</button>
+        </form>
+        <p v-if="replanError" class="mt-2 text-sm font-semibold text-bad" role="alert">{{ replanError }}</p>
+      </details>
+
+      <details class="glass rounded-3xl p-5">
         <summary class="cursor-pointer font-bold">{{ $t('plan.volunteers', { n: checks.length }) }}</summary>
         <div class="mt-3 overflow-x-auto">
           <table class="w-full min-w-[640px] text-left text-sm">
@@ -127,9 +129,9 @@ const tiles = computed(() => [
         </div>
       </details>
 
-      <div class="flex flex-wrap justify-end gap-3">
-        <button class="btn-ghost" @click="print"><Icon name="print" />{{ $t('plan.print') }}</button>
-        <button class="btn-primary" :disabled="!op.approvedCrews.length" @click="$emit('next')"><Icon name="send" />{{ $t('plan.toBrief', { n: op.approvedCrews.length }) }}</button>
+      <div class="action-bar sm:justify-end">
+        <button class="btn-ghost min-h-11 px-4" :aria-label="$t('plan.print')" @click="print"><Icon name="print" /><span class="hidden sm:inline">{{ $t('plan.print') }}</span></button>
+        <button class="btn-primary px-7 text-base" :disabled="!op.approvedCrews.length" @click="$emit('next')"><Icon name="send" />{{ $t('plan.toBrief', { n: op.approvedCrews.length }) }}</button>
       </div>
       <PrintPlan />
     </template>
