@@ -29,7 +29,7 @@ const TONE = { draft: 'plain', assessed: 'accent', planned: 'warn', approved: 'o
   <section class="mx-auto max-w-5xl">
     <header class="rise mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 class="text-3xl font-bold tracking-tight">{{ $t('ops.title') }}</h1>
+        <h1 class="text-3xl font-bold tracking-normal">{{ $t('ops.title') }}</h1>
         <p class="mt-1 text-sm text-muted">{{ $t('ops.lead') }}</p>
       </div>
       <RouterLink to="/app/operations/new" class="btn-primary"><Icon name="plus" :size="18" />{{ $t('dash.newOp') }}</RouterLink>

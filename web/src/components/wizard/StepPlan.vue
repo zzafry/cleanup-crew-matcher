@@ -73,7 +73,7 @@ const tiles = computed(() => [
       <section class="card-accent rise flex flex-col gap-6 rounded-[2rem] p-6 sm:flex-row sm:items-center md:p-8">
         <div class="min-w-0 flex-1">
           <p class="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold"><Icon name="shield" :size="14" />{{ $t('plan.by', { model: op.plan.model }) }}</p>
-          <h2 class="mt-4 text-3xl font-bold leading-tight tracking-tight md:text-4xl">
+          <h2 class="mt-4 text-3xl font-bold leading-tight tracking-normal md:text-4xl">
             {{ $t('plan.hero.a', { ready, total: crews.length }) }} <em class="font-serif text-[1.15em] font-normal">{{ $t('plan.hero.em') }}</em>
           </h2>
           <p class="mt-2 text-white/90">{{ $t('plan.hero.lead', { hazards, s: op.plan.seconds }) }}</p>

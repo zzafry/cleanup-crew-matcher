@@ -8,7 +8,7 @@ onMounted(async () => { if (await isSignedIn()) to.value = '/app' })
 </script>
 
 <template>
-  <RouterLink :to="to" class="inline-flex items-center gap-2.5 font-bold tracking-tight">
+  <RouterLink :to="to" class="inline-flex items-center gap-2.5 font-bold tracking-normal">
     <!-- team logo (public/logo.svg); the house follows the theme so it stays visible in dark mode -->
     <svg width="36" height="36" viewBox="0 0 200 200" aria-hidden="true">
       <path d="M167.5 61 A78 78 0 1 1 139 32.5" fill="none" stroke="#0F766E" stroke-width="14" stroke-linecap="round" />

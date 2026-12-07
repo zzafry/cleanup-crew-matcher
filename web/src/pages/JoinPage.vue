@@ -49,7 +49,7 @@ const field = 'mt-1 min-h-11 w-full rounded-xl border border-line bg-canvas px-3
     <form v-else class="glass space-y-5 rounded-3xl p-6 md:p-8" @submit.prevent="send">
       <header>
         <p class="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3 py-1 text-sm font-semibold text-accent-strong"><Icon name="users" :size="16" />{{ org }}</p>
-        <h1 class="mt-3 text-3xl font-extrabold tracking-tight">{{ $t('join.title') }}</h1>
+        <h1 class="mt-3 text-3xl font-extrabold tracking-normal">{{ $t('join.title') }}</h1>
         <p class="mt-2 text-muted">{{ $t('join.lead', { org }) }}</p>
       </header>
 

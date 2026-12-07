@@ -24,17 +24,17 @@ const highlight = list('landing.highlight')
     <section class="py-5 sm:py-12 md:py-20">
       <div class="rise">
         <!-- who it is for: plain bold text with an icon, "volunteer coordinators" marked like a highlighter -->
-        <p class="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-base font-bold sm:mb-5 sm:text-lg">
+        <p class="mb-4 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-base font-bold sm:mb-5 sm:text-lg">
           <Icon name="users" :size="20" class="text-accent-strong" />{{ highlight[0] }}
           <mark class="rounded-md bg-accent-soft px-1.5 py-0.5 text-accent-strong">{{ highlight[1] }}</mark>
         </p>
-        <h1 class="max-w-[26ch] text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
-          {{ title[0] }} <span class="text-accent-strong">{{ title[1] }}</span>{{ title[2] === '.' ? '' : ' ' }}{{ title[2] }}
+        <h1 class="max-w-[19ch] text-4xl font-extrabold leading-[1.05] tracking-normal sm:text-5xl md:text-6xl">
+          {{ title[0] }} <span class="whitespace-nowrap text-accent-strong">{{ title[1] }}</span>{{ title[2] === '.' ? '' : ' ' }}{{ title[2] }}
         </h1>
-        <i18n-t keypath="landing.lead" tag="p" class="mt-4 max-w-[72ch] text-base text-ink/80 sm:mt-6 sm:text-lg" scope="global">
+        <i18n-t keypath="landing.lead" tag="p" class="mt-4 max-w-[58ch] text-base text-ink/80 sm:mt-6 sm:text-lg" scope="global">
           <template #planner><b class="font-bold text-ink">{{ $t('landing.planner') }}</b></template>
         </i18n-t>
-        <div class="mt-6 flex flex-wrap gap-3 sm:mt-8">
+        <div class="mt-6 flex flex-wrap gap-3 sm:mt-8 sm:gap-4">
           <RouterLink v-if="features.demo" to="/demo" class="btn-primary px-7 text-base">{{ $t('tryDemo') }}<Icon name="right" /></RouterLink>
           <a href="#how" class="btn-ghost px-6 text-base">{{ $t('landing.cta2') }}</a>
         </div>
@@ -42,8 +42,8 @@ const highlight = list('landing.highlight')
     </section>
 
     <section id="how" class="glass mt-4 scroll-mt-8 rounded-[2rem] p-5 sm:p-8" aria-labelledby="h-how">
-      <h2 id="h-how" class="text-2xl font-bold tracking-tight sm:text-3xl">{{ $t('landing.howTitle') }}</h2>
-      <ol class="mt-5 grid gap-4 md:grid-cols-4">
+      <h2 id="h-how" class="text-2xl font-bold tracking-normal sm:text-3xl">{{ $t('landing.howTitle') }}</h2>
+      <ol class="mt-5 grid gap-5 md:mt-7 md:grid-cols-4 md:gap-10">
         <li v-for="(st, i) in how" :key="i" class="flex gap-3 md:block">
           <span class="font-serif text-3xl italic leading-none text-accent-strong md:text-5xl">{{ String(i + 1).padStart(2, '0') }}</span>
           <span class="md:mt-2 md:block"><b class="block">{{ st.t }}</b><span class="text-sm text-muted">{{ st.d }}</span></span>
@@ -55,7 +55,7 @@ const highlight = list('landing.highlight')
     <!-- the problem and how it works, one card each -->
 
     <section class="card-accent mt-14 overflow-hidden rounded-[2rem] p-6 sm:mt-24 sm:p-10 md:p-14">
-      <h2 class="max-w-[20ch] text-2xl font-bold tracking-tight sm:text-3xl md:text-5xl">{{ $t('landing.ctaTitle') }}</h2>
+      <h2 class="max-w-[20ch] text-2xl font-bold tracking-normal sm:text-3xl md:text-5xl">{{ $t('landing.ctaTitle') }}</h2>
       <p class="mt-3 text-white/90">{{ $t('landing.ctaLead') }}</p>
       <RouterLink v-if="features.demo" to="/demo" class="btn-light mt-6 px-7 text-base sm:mt-8">{{ $t('tryDemo') }}<Icon name="right" /></RouterLink>
     </section>

@@ -97,7 +97,7 @@ const dayLabel = (iso: string) => d(new Date(`${iso}T00:00:00`), { day: 'numeric
   <section v-else class="mx-auto max-w-6xl">
     <header class="rise mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 class="text-3xl font-bold tracking-tight md:text-4xl">{{ greeting }}, {{ account.me.org.name }}</h1>
+        <h1 class="text-3xl font-bold tracking-normal md:text-4xl">{{ greeting }}, {{ account.me.org.name }}</h1>
         <p class="mt-1 text-sm text-muted">{{ d(new Date(), { dateStyle: 'full' } as never) }} · {{ $t('dash.lead', { n: ops.length }) }}</p>
       </div>
       <div class="flex flex-wrap gap-2">
@@ -118,7 +118,7 @@ const dayLabel = (iso: string) => d(new Date(`${iso}T00:00:00`), { day: 'numeric
         <template v-if="latest">
           <div class="min-w-0 flex-1">
             <p class="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold">{{ $t('dash.latest') }} · {{ $t(`dash.status.${latest.status || 'draft'}`) }}</p>
-            <h2 class="mt-4 text-3xl font-bold leading-tight tracking-tight">{{ latest.name }}</h2>
+            <h2 class="mt-4 text-3xl font-bold leading-tight tracking-normal">{{ latest.name }}</h2>
             <p class="mt-1 text-sm text-white/90">{{ $t('dash.updated', { when: when(latest.updated), who: latest.updated_by }) }}</p>
             <dl v-if="latest.summary" class="mt-5 flex flex-wrap gap-x-8 gap-y-3">
               <div><dt class="text-xs text-white/80">{{ $t('dash.tiles.houses') }}</dt><dd class="text-2xl font-bold">{{ latest.summary.houses }}</dd></div>
@@ -134,7 +134,7 @@ const dayLabel = (iso: string) => d(new Date(`${iso}T00:00:00`), { day: 'numeric
           <Ring v-else :value="(STAGES.indexOf(latest.status || 'draft') + 1) / STAGES.length" :text="`${STAGES.indexOf(latest.status || 'draft') + 1}/5`" :caption="$t('dash.stage')" />
         </template>
         <div v-else>
-          <h2 class="text-3xl font-bold leading-tight tracking-tight">{{ $t('dash.firstTitle') }} <em class="font-serif text-[1.15em] font-normal">{{ $t('dash.firstEm') }}</em></h2>
+          <h2 class="text-3xl font-bold leading-tight tracking-normal">{{ $t('dash.firstTitle') }} <em class="font-serif text-[1.15em] font-normal">{{ $t('dash.firstEm') }}</em></h2>
           <p class="mt-2 text-white/90">{{ $t('dash.empty') }}</p>
           <div class="mt-6 flex flex-wrap gap-2">
             <RouterLink to="/app/operations/new" class="btn-light min-h-10 text-sm"><Icon name="plus" :size="16" />{{ $t('dash.newOp') }}</RouterLink>

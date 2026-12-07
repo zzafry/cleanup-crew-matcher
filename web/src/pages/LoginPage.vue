@@ -36,7 +36,7 @@ const ICONS = ['users', 'shield', 'cloud']
   <main class="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-16 pt-4 md:grid-cols-[1fr_minmax(0,440px)] md:pt-12">
     <section>
       <p class="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3 py-1 text-sm font-semibold text-accent-strong"><Icon name="spark" :size="16" />{{ $t('account.eyebrow') }}</p>
-      <h1 class="mt-4 max-w-[18ch] text-4xl font-extrabold leading-[1.05] tracking-tight md:text-5xl">{{ $t('account.signInTitle') }}</h1>
+      <h1 class="mt-4 max-w-[18ch] text-4xl font-extrabold leading-[1.05] tracking-normal md:text-5xl">{{ $t('account.signInTitle') }}</h1>
       <p class="mt-4 max-w-[52ch] text-lg text-muted">{{ $t('account.signInLead') }}</p>
       <ul class="mt-6 space-y-3">
         <li v-for="(p, i) in perks" :key="p" class="flex items-start gap-3">
