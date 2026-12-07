@@ -43,7 +43,7 @@ const highlight = list('landing.highlight')
       </div>
     </section>
 
-    <section id="how" class="glass mt-4 scroll-mt-8 rounded-[2rem] p-5 sm:p-8" aria-labelledby="h-how">
+    <section id="how" class="mt-6 scroll-mt-8 sm:mt-10" aria-labelledby="h-how"><!-- no panel behind: the step cards stand on their own -->
       <h2 id="h-how" class="text-2xl font-bold tracking-normal sm:text-3xl">{{ $t('landing.howTitle') }}</h2>
       <HowCarousel class="mt-4" :steps="how" :icons="HOW_ICONS" />
     </section>
