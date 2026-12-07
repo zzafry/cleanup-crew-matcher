@@ -102,6 +102,7 @@ const ms: typeof en = {
   },
   photo: { view: 'Lihat gambar {id}', close: 'Tutup gambar' },
   ops: { title: 'Operasi', lead: 'Setiap pembersihan yang dirancang oleh organisasi anda, terbaru dahulu.', empty: 'Belum ada operasi.', houses: '{n} rumah', ready: '{ready}/{total} pasukan sedia', all: 'Semua operasi ({n})' },
+  theme: { toDark: 'Tukar ke mod gelap', toLight: 'Tukar ke mod cerah' },
   wa: {
     team: 'Pasukan', house: 'Rumah', crew: 'Pasukan', tasks: 'Tugasan', bring: 'Bawa', dont: 'Jangan', leader: 'ketua pasukan',
     role: { team_leader: 'ketua pasukan', first_aider: 'pertolongan cemas', electrician: 'juruelektrik', driver: 'pemandu' },

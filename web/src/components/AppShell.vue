@@ -5,6 +5,7 @@ import Icon from './Icon.vue'
 import Logo from './Logo.vue'
 import NavDrawer from './NavDrawer.vue'
 import ShellNav from './ShellNav.vue'
+import ThemeToggle from './ThemeToggle.vue'
 
 const account = useAccount()
 const error = ref('')
@@ -22,6 +23,7 @@ const menu = ref(false) // phone menu open
         <span v-if="account.pendingCount" class="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-bold text-white" :title="$t('dash.tiles.pending')">{{ account.pendingCount }}</span>
       </button>
       <Logo />
+      <ThemeToggle class="ml-auto size-10" />
     </header>
     <NavDrawer v-model="menu">
       <div class="px-2 pb-2"><Logo /></div>
@@ -37,6 +39,7 @@ const menu = ref(false) // phone menu open
       <ShellNav :narrow="narrow" class="flex flex-1 flex-col" />
     </aside>
     <main class="min-w-0 p-3 md:p-6">
+      <div class="mb-2 hidden justify-end md:flex"><ThemeToggle /></div>
       <p v-if="error" class="glass rounded-2xl p-4 font-semibold text-bad" role="alert">{{ error }}</p>
       <RouterView v-else-if="account.me" v-slot="{ Component, route }">
         <!-- an operation keeps one key: its first save turns /operations/new into /operations/<id> and must not reload the page -->

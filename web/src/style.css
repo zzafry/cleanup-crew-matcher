@@ -21,10 +21,12 @@
   --veil: linear-gradient(160deg, rgb(255 244 238 / 0.55), rgb(236 205 192 / 0.35));
   --shadow: 0 1px 1px rgb(60 25 15 / 0.04), 0 18px 40px rgb(60 25 15 / 0.13);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* quick start, soft settle: used by every movement */
+  --logo-house: #0B3B5C; /* logo house outline: navy here, light in dark mode */
   color-scheme: light;
 }
+/* dark colours: chosen with the switch (data-theme), or the device setting when nothing was chosen */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --canvas: #15100E;
     --surface: rgb(30 22 19 / 0.62);
     --surface-solid: #221A17;
@@ -42,8 +44,30 @@
     --bad: #FDA4AF; --bad-soft: #3B1220;
     --veil: linear-gradient(160deg, rgb(18 12 10 / 0.78), rgb(30 16 12 / 0.7));
     --shadow: 0 1px 1px rgb(0 0 0 / 0.2), 0 18px 40px rgb(0 0 0 / 0.35);
+    --logo-house: #E2E8F0;
     color-scheme: dark;
   }
+}
+:root[data-theme="dark"] {
+  --canvas: #15100E;
+  --surface: rgb(30 22 19 / 0.62);
+  --surface-solid: #221A17;
+  --surface-border: rgb(255 255 255 / 0.10);
+  --line: #3A2E29;
+  --ink: #F5EEEA;
+  --muted: #C2B4AA;
+  --accent: #F0705A;
+  --accent-strong: #FF9580;
+  --accent-grad: linear-gradient(135deg, #D9533E 0%, #B23A2B 55%, #8A2A20 100%);
+  --on-accent: #FFFFFF;
+  --accent-soft: #3D1C15;
+  --ok: #86EFAC; --ok-soft: #0F2E1D;
+  --warn: #FCD34D; --warn-soft: #33240A;
+  --bad: #FDA4AF; --bad-soft: #3B1220;
+  --veil: linear-gradient(160deg, rgb(18 12 10 / 0.78), rgb(30 16 12 / 0.7));
+  --shadow: 0 1px 1px rgb(0 0 0 / 0.2), 0 18px 40px rgb(0 0 0 / 0.35);
+  --logo-house: #E2E8F0;
+  color-scheme: dark;
 }
 
 @theme inline {

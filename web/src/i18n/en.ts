@@ -100,6 +100,7 @@ export default {
   },
   photo: { view: 'View photo of {id}', close: 'Close photo' },
   ops: { title: 'Operations', lead: 'Every clean-up your organisation has planned, newest first.', empty: 'No operations yet.', houses: '{n} house(s)', ready: '{ready}/{total} teams ready', all: 'All operations ({n})' },
+  theme: { toDark: 'Switch to dark mode', toLight: 'Switch to light mode' },
   wa: {
     team: 'Team', house: 'House', crew: 'Team', tasks: 'Tasks', bring: 'Bring', dont: 'Do not', leader: 'the team leader',
     role: { team_leader: 'team leader', first_aider: 'first aider', electrician: 'electrician', driver: 'driver' },
