@@ -8,7 +8,6 @@ import { IMAGE_ACCEPT, isImageFile, readBase64, toJpegBase64 } from '../lib/imag
 import Icon from './Icon.vue'
 
 // M5: the roster as an editable table, filled from any file or a photo of a paper list. Stored as CSV text.
-defineProps<{ sample?: boolean }>()
 const text = defineModel<string>({ required: true })
 const { t, te, locale } = useI18n()
 
@@ -75,10 +74,6 @@ async function onFile(e: Event) {
   input.value = ''
   if (f) await importFile(f)
 }
-async function trySample() {
-  const blob = await (await fetch(import.meta.env.BASE_URL + 'demo/paper_list.jpg')).blob()
-  await importFile(new File([blob], 'paper_list.jpg', { type: 'image/jpeg' }))
-}
 const WIDTH: Record<string, string> = { id: 'min-w-20', age: 'min-w-16', free_seats: 'min-w-16', role_or_skills: 'min-w-60', certificate_or_licence: 'min-w-56', available: 'min-w-40' }
 const input = 'w-full min-w-0 rounded-lg border border-transparent bg-transparent px-2 py-1.5 text-sm text-ink hover:border-line focus:border-accent-strong focus:bg-canvas'
 </script>
@@ -90,7 +85,7 @@ const input = 'w-full min-w-0 rounded-lg border border-transparent bg-transparen
         <Icon name="upload" :size="16" />{{ busy ? $t('roster.reading') : features.rosterImport ? $t('roster.import') : $t('roster.upload') }}
         <input type="file" class="sr-only" :disabled="busy" :accept="features.rosterImport ? '.csv,.txt,.xlsx,.xls,.pdf,.docx,.doc,.md,' + IMAGE_ACCEPT : '.csv,.txt'" @change="onFile" />
       </label>
-      <button v-if="sample && features.rosterImport" type="button" class="btn-ghost min-h-10 px-3 text-sm" :disabled="busy" @click="trySample"><Icon name="camera" :size="16" />{{ $t('roster.sample') }}</button>
+      <slot /><!-- e.g. the demo roster button, right next to Import -->
       <span class="ml-auto inline-flex rounded-full bg-surface-solid p-1 text-sm shadow-sm" role="group" :aria-label="$t('roster.view')">
         <button type="button" class="rounded-full px-3 py-1" :class="!asText ? 'bg-ink text-canvas' : 'text-muted'" :aria-pressed="!asText" @click="asText = false">{{ $t('roster.table') }}</button>
         <button type="button" class="rounded-full px-3 py-1" :class="asText ? 'bg-ink text-canvas' : 'text-muted'" :aria-pressed="asText" @click="asText = true">{{ $t('roster.text') }}</button>

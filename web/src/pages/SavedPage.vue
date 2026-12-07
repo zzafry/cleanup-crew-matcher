@@ -3,10 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Icon from '../components/Icon.vue'
 import RosterEditor from '../components/RosterEditor.vue'
-import SignupPanel from '../components/SignupPanel.vue'
-import { features } from '../config/features'
 import { orgApi, type SavedSummary } from '../lib/org'
-import { useAccount } from '../stores/account'
 
 // M4: rosters and rule sets saved by the organisation, reusable in every operation.
 const props = defineProps<{ kind: 'roster' | 'rules' }>()
@@ -57,8 +54,11 @@ const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'medium' } as nev
         <li v-for="it in items" :key="it.id" class="glass flex items-center justify-between gap-2 rounded-2xl p-3"
             :class="{ 'ring-2 ring-[var(--accent)]': current?.id === it.id }">
           <button class="min-w-0 flex-1 text-left" @click="open(it.id)">
-            <span class="block truncate font-semibold">{{ it.name }}</span><span class="text-xs text-muted">{{ when(it.updated) }} · {{ it.updated_by }}</span>
+            <span class="block truncate font-semibold">{{ it.name }}</span>
+            <span v-if="it.count != null" class="block text-sm font-semibold text-ok">{{ kind === 'roster' ? $t('roster.count', { n: it.count }) : $t('inputs.ruleCount', { n: it.count }) }}</span>
+            <span class="text-xs text-muted">{{ when(it.updated) }} · {{ it.updated_by }}</span>
           </button>
+          <button class="btn-ghost min-h-9 shrink-0 px-3 text-sm" :aria-pressed="current?.id === it.id" @click="open(it.id)">{{ $t('saved.view') }}</button>
           <button class="grid size-9 place-items-center rounded-full text-bad hover:bg-bad-soft" :aria-label="`${$t('saved.delete')} ${it.name}`" @click="remove(it)"><Icon name="trash" :size="16" /></button>
         </li>
       </ul>
@@ -84,6 +84,5 @@ const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'medium' } as nev
       </div>
     </form>
     </Transition>
-    <SignupPanel v-if="kind === 'roster' && features.signupLink" :rosters="items" class="mt-6 lg:col-span-2" @changed="load(); current?.id && open(current.id); useAccount().loadPending()" />
   </section>
 </template>

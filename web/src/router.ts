@@ -11,7 +11,6 @@ const routes: RouteRecordRaw[] = [
   { path: '/', component: () => import('./pages/LandingPage.vue') },
   { path: '/demo', component: () => import('./pages/WizardPage.vue'), meta: { feature: 'demo', module: 'M1 + M2' } },
   { path: '/login', component: () => import('./pages/LoginPage.vue'), meta: { feature: 'accounts', module: 'M4' } },
-  { path: '/join/:token', component: () => import('./pages/JoinPage.vue'), meta: { feature: 'signupLink', module: 'M5' } },
   {
     path: '/app',
     component: () => import('./components/AppShell.vue'),

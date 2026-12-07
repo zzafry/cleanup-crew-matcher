@@ -26,7 +26,7 @@ watch(() => props.value, countUp)
       <span v-if="icon" class="grid size-10 place-items-center rounded-2xl" :class="highlight ? 'bg-white/20' : 'bg-surface-solid shadow-sm'"><Icon :name="icon" :size="18" /></span>
       <span v-if="note" class="rounded-full px-2 py-0.5 text-xs font-semibold" :class="highlight ? 'bg-white/20' : 'bg-ok-soft text-ok'">{{ note }}</span>
     </div>
-    <p class="text-4xl font-bold tracking-tight" :class="[icon ? 'mt-4' : '', highlight ? '' : { 'text-ok': tone === 'ok', 'text-bad': tone === 'bad', 'text-warn': tone === 'warn', 'text-accent-strong': tone === 'accent' }]">
+    <p class="text-4xl font-bold tracking-normal" :class="[icon ? 'mt-4' : '', highlight ? '' : { 'text-ok': tone === 'ok', 'text-bad': tone === 'bad', 'text-warn': tone === 'warn', 'text-accent-strong': tone === 'accent' }]">
       {{ shown }}
     </p>
     <p class="mt-1 text-sm" :class="highlight ? 'text-white/90' : 'text-muted'">{{ label }}</p>

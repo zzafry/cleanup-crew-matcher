@@ -16,7 +16,7 @@ After a flood (*banjir*), an NGO coordinator has damaged houses, a list of volun
 4. **Approve & brief:** the coordinator approves teams; the app writes a WhatsApp message for each.
 5. **Ask:** what-if questions ("W02 can't come. What changes?"), or re-plan in one sentence.
 
-Signed-in organisations also get saved rosters, rules and operations, a volunteer sign-up link with QR code, an audit log, printing, and offline use on a phone.
+Signed-in organisations also get saved rosters, rules and operations, an audit log, printing, and offline use on a phone.
 
 ## How it is built
 

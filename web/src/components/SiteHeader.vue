@@ -5,6 +5,7 @@ import Icon from './Icon.vue'
 import LangToggle from './LangToggle.vue'
 import Logo from './Logo.vue'
 import NavDrawer from './NavDrawer.vue'
+import ThemeToggle from './ThemeToggle.vue'
 defineProps<{ cta?: boolean }>()
 const menu = ref(false)
 const links = [
@@ -19,10 +20,12 @@ const links = [
     <button class="glass grid size-11 shrink-0 place-items-center rounded-full sm:hidden" :aria-label="$t('shell.open')" :aria-expanded="menu" @click="menu = true"><Icon name="menu" /></button>
     <Logo />
     <!-- computer and tablet -->
-    <div class="hidden items-center gap-2 sm:flex">
+    <ThemeToggle class="ml-auto sm:hidden" />
+    <div class="hidden items-center gap-3 sm:flex">
       <LangToggle />
-      <RouterLink v-if="features.accounts && $route.path !== '/login' && !$route.path.startsWith('/join')" to="/login" class="btn-ghost">{{ $t('signIn') }}</RouterLink>
+      <RouterLink v-if="features.accounts && $route.path !== '/login'" to="/login" class="btn-ghost">{{ $t('signIn') }}</RouterLink>
       <RouterLink v-if="cta && features.demo" to="/demo" class="btn-primary">{{ $t('tryDemo') }}</RouterLink>
+      <ThemeToggle />
     </div>
     <!-- phone: everything else is in the menu (button on the left) -->
     <NavDrawer v-model="menu">

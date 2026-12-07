@@ -58,7 +58,7 @@ const jump = (id: string) => document.getElementById(`sop-${id}`)?.scrollIntoVie
   <section class="mx-auto max-w-5xl space-y-5">
     <header class="rise">
       <RouterLink v-if="back" :to="back" class="btn-ghost mb-3 min-h-10 text-sm"><Icon name="left" :size="16" />{{ $t('sop.backToOp') }}</RouterLink>
-      <h1 class="text-3xl font-bold tracking-tight">{{ $t('sop.title') }}</h1>
+      <h1 class="text-3xl font-bold tracking-normal">{{ $t('sop.title') }}</h1>
       <p class="mt-2 max-w-[70ch] text-muted">{{ $t('sop.lead') }}</p>
     </header>
 

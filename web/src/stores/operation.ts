@@ -4,7 +4,7 @@ import { api, OfflineError, sleep } from '../lib/api'
 import { briefing, type T } from '../lib/briefing'
 import { crewTitle } from '../lib/crew'
 import { i18n } from '../i18n'
-import { DEMO_SETS, SUNDAY, type DemoSet } from '../lib/demo'
+import { DEMO_SETS, nextSunday, SUNDAY, type DemoSet } from '../lib/demo'
 import { toJpegBase64 } from '../lib/image'
 import { recall, remember } from '../lib/offline'
 import { orgApi, uploadPhoto } from '../lib/org'
@@ -25,7 +25,7 @@ export const useOperation = defineStore('operation', () => {
   const sopOff = ref(false) // the coordinator chose "Don't use" for this operation
 
   const assessments = reactive<Record<string, { status: Status; data?: Assessment; error?: string }>>({})
-  const job = reactive({ status: 'idle' as Status, stage: '', error: '' })
+  const job = reactive({ status: 'idle' as Status, stage: '', error: '', replan: '' }) // replan: the instruction while re-planning
   const plan = ref<Plan | null>(null)
   const approved = ref<string[]>([]) // crew keys "crew|house"
   const briefings = ref<Briefing[]>([])
@@ -88,7 +88,7 @@ export const useOperation = defineStore('operation', () => {
     roster.value = ''
     rules.value = ''
     const { date, start, end } = settings
-    Object.assign(settings, SUNDAY, keepDate ? { date, start, end } : {})
+    Object.assign(settings, SUNDAY, keepDate ? { date, start, end } : { date: nextSunday() })
   }
 
 
@@ -133,7 +133,7 @@ export const useOperation = defineStore('operation', () => {
   }
 
   async function buildPlan() {
-    Object.assign(job, { status: 'running', stage: 'queued', error: '' })
+    Object.assign(job, { status: 'running', stage: 'queued', error: '', replan: '' })
     plan.value = null
     approved.value = []
     briefings.value = []
@@ -149,7 +149,7 @@ export const useOperation = defineStore('operation', () => {
   async function replan(instruction: string) {
     const previous = plan.value
     if (!previous) return
-    Object.assign(job, { status: 'running', stage: 'queued', error: '' })
+    Object.assign(job, { status: 'running', stage: 'queued', error: '', replan: instruction })
     try {
       const next = await planJob({ replan: { instruction, previous } })
       const kept = new Set(next.crews.filter((c) => c.status === 'ready' && !c.changed).map(crewKey))
@@ -158,7 +158,7 @@ export const useOperation = defineStore('operation', () => {
       Object.assign(briefStatus, { status: 'idle', error: '' })
       plan.value = next
     } finally {
-      job.status = 'done'
+      Object.assign(job, { status: 'done', replan: '' })
     }
   }
 

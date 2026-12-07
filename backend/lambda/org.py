@@ -11,16 +11,11 @@ Table layout (AppTable, single table):
   ORG#<id>        / INVITE#<email>                          (same invitation, listed per organisation)
   ORG#<id>        / ROSTER#<id> | RULES#<id> | OP#<id>     (saved data)
   ORG#<id>        / AUDIT#<time>#<rand>                    (who did what)
-  ORG#<id>        / LINK          -> token                 (M5 volunteer sign-up link)
-  SIGNUP#<token>  / LINK          -> org_id                (the link, looked up without sign-in)
-  ORG#<id>        / PENDING#<id>  -> form fields, phone    (a volunteer's sign-up, waiting for approval; 30 days)
 Photos: S3 key org/<org_id>/<uuid>.jpg, uploaded and read with short-lived presigned URLs; deleted after 30 days.
 """
 import json
 import os
-import csv
 import hmac
-import io
 import re
 import secrets
 import time
@@ -181,11 +176,21 @@ def kind_of(body):
     return KINDS[kind]
 
 
+def item_count(prefix, raw):
+    """Volunteers in a roster (rows after the header) or rules in a rule set (numbered lines, else non-empty lines)."""
+    data = json.loads(raw or "{}")
+    lines = [line for line in str(data.get("text" if prefix == "ROSTER" else "rules") or "").split("\n") if line.strip()]
+    if prefix == "ROSTER":
+        return max(0, len(lines) - 1)
+    return sum(bool(re.match(r"^\s*\d+[.)]", line)) for line in lines) or len(lines)
+
+
 def list_items(user, m, body):
     prefix = kind_of(body)
     items = query(org_key(m["org_id"]), prefix + "#")
     return {"items": sorted(({"id": i["sk"].split("#", 1)[1], "name": i.get("name", ""), "updated": i.get("updated"),
                               "updated_by": i.get("updated_by"), "status": i.get("status"),
+                              **({"count": item_count(prefix, i.get("data"))} if prefix in ("ROSTER", "RULES") else {}),
                               **({"summary": json.loads(i["summary"])} if i.get("summary") else {})} for i in items),
                              key=lambda x: x["updated"] or 0, reverse=True)}
 
@@ -301,7 +306,7 @@ def delete_org(user, m, body):
                 batch.delete_item(Key={"pk": i["sk"], "sk": "MEMBER"})
             elif i["sk"].startswith("INVITE#"):
                 batch.delete_item(Key={"pk": i["sk"], "sk": "INVITE"})
-            elif i["sk"] == "LINK":
+            elif i["sk"] == "LINK":  # an old volunteer sign-up link (feature removed): delete its lookup row too
                 batch.delete_item(Key={"pk": f"SIGNUP#{i['token']}", "sk": "LINK"})
     paginator = _s3.get_paginator("list_objects_v2")
     for page in paginator.paginate(Bucket=PHOTOS, Prefix=f"org/{org_id}/"):
@@ -311,151 +316,10 @@ def delete_org(user, m, body):
     return {"deleted": org_id}
 
 
-# ---------- M5: volunteer sign-up link ----------
-
-SKILLS = ("team leader (trained)", "first aider", "electrician", "driver", "cleaning", "cooking", "heavy lifting")
-TRANSPORT = {"none": "none", "public": "public transport", "motorbike": "motorbike", "car": "own car", "van": "own van", "lorry": "own lorry"}
-MAX_PENDING = 200
-
-
-def signup_link(user, m, body):
-    """mode: get (default) | new (create or replace; the old link stops working) | off."""
-    mode = body.get("mode", "get")
-    key = {"pk": org_key(m["org_id"]), "sk": "LINK"}
-    link = _table.get_item(Key=key).get("Item")
-    if mode == "get":
-        return {"token": link["token"] if link else None}
-    if mode not in ("new", "off"):
-        raise BadInput("'mode' must be get, new or off.")
-    if link:
-        _table.delete_item(Key={"pk": f"SIGNUP#{link['token']}", "sk": "LINK"})
-        _table.delete_item(Key=key)
-    if mode == "off":
-        audit(m["org_id"], user, "turned off sign-up link")
-        return {"token": None}
-    token = secrets.token_urlsafe(16)
-    _table.put_item(Item={**key, "token": token})
-    _table.put_item(Item={"pk": f"SIGNUP#{token}", "sk": "LINK", "org_id": m["org_id"]})
-    audit(m["org_id"], user, "created sign-up link", "the previous link no longer works" if link else "")
-    return {"token": token}
-
-
-def link_org(body):
-    token = str(body.get("token") or "")
-    link = _table.get_item(Key={"pk": f"SIGNUP#{token}", "sk": "LINK"}).get("Item") if re.match(r"^[\w-]{16,40}$", token) else None
-    if not link:
-        raise BadInput("This sign-up link is not valid any more. Ask the coordinator for a new one.")
-    meta = _table.get_item(Key={"pk": org_key(link["org_id"]), "sk": "META"}).get("Item") or {}
-    return link["org_id"], meta.get("name", "")
-
-
-def signup_form(body):
-    """Validate the public form. Returns the fields to keep."""
-    f = body.get("form") if isinstance(body.get("form"), dict) else {}
-    if f.get("consent") is not True:
-        raise BadInput("Please agree to share your details with the coordinator.")
-    age = f.get("age")
-    if not isinstance(age, int) or isinstance(age, bool) or not 13 <= age <= 100:
-        raise BadInput("Enter your age as a number.")
-    skills = f.get("skills") or []
-    if not isinstance(skills, list) or any(s not in SKILLS for s in skills):
-        raise BadInput("Choose skills from the list.")
-    if f.get("transport", "none") not in TRANSPORT:
-        raise BadInput("Choose how you will travel.")
-    seats = f.get("seats", 0)
-    if not isinstance(seats, int) or isinstance(seats, bool) or not 0 <= seats <= 20:
-        raise BadInput("Free seats must be a number from 0 to 20.")
-    phone = text(f, "phone", 20, required=False) if f.get("phone") else ""
-    if phone and not re.match(r"^\+?[\d\s-]{7,19}$", phone):
-        raise BadInput("Enter a phone number with digits only.")
-    return {"name": text(f, "name", 80), "age": age, "skills": skills, "other": text(f, "other", 80, required=False) if f.get("other") else "",
-            "certificate": text(f, "certificate", 120, required=False) if f.get("certificate") else "",
-            "transport": f.get("transport", "none"), "seats": seats, "available": text(f, "available", 80),
-            "area": text(f, "area", 80, required=False) if f.get("area") else "", "phone": phone}
-
-
-def signup_info(body):
-    return {"org": link_org(body)[1]}
-
-
-def signup_submit(body):
-    org_id, name = link_org(body)
-    form = signup_form(body)
-    if body.get("form", {}).get("website"):  # honeypot field, hidden from people: a bot filled it in
-        return {"org": name, "received": True}
-    if len(query(org_key(org_id), "PENDING#")) >= MAX_PENDING:
-        raise BadInput("This organisation has too many sign-ups waiting. Please contact the coordinator directly.")
-    _table.put_item(Item={"pk": org_key(org_id), "sk": f"PENDING#{uuid.uuid4().hex}", **form, "at": now(), "expires": now() + 30 * 86400})
-    return {"org": name, "received": True}
-
-
-def pending(user, m, body):
-    return {"items": [{"id": i["sk"][8:], **{k: i.get(k) for k in ("name", "age", "skills", "other", "certificate", "transport", "seats", "available", "area", "phone", "at")}}
-                      for i in query(org_key(m["org_id"]), "PENDING#")]}
-
-
-def roster_row(p):
-    """A sign-up as a row in our roster columns (no phone: rosters go to the AI, phone numbers do not)."""
-    skills = ", ".join(p.get("skills") or []) + (f" ({p['other']})" if p.get("other") else "")
-    return [p["name"], str(p["age"]), skills or "-", p.get("certificate") or "-", TRANSPORT[p.get("transport", "none")],
-            str(p.get("seats", 0)), p["available"], p.get("area", "")]
-
-
-def add_to_roster(text_, row):
-    """Append a row to roster CSV text with the next W-number id."""
-    rows = list(csv.reader(io.StringIO(text_.strip()))) if text_.strip() else []
-    if not rows:
-        rows = [["id", "name", "age", "role_or_skills", "certificate_or_licence", "transport", "free_seats", "available", "lives_in"]]
-    nums = [int(r[0][1:]) for r in rows[1:] if r and re.match(r"^W\d+$", r[0])]
-    new_id = f"W{(max(nums) + 1 if nums else len(rows)):02d}"
-    out = io.StringIO()
-    csv.writer(out, lineterminator="\n").writerows(rows + [[new_id, *row]])
-    return out.getvalue(), new_id
-
-
-def pending_decide(user, m, body):
-    pid = item_id(body)
-    key = {"pk": org_key(m["org_id"]), "sk": f"PENDING#{pid}"}
-    p = _table.get_item(Key=key).get("Item")
-    if not p:
-        raise BadInput("This sign-up was already handled.")
-    if body.get("decision") == "reject":
-        _table.delete_item(Key=key)
-        audit(m["org_id"], user, "rejected sign-up", p["name"])
-        return {"rejected": pid}
-    if body.get("decision") != "approve":
-        raise BadInput("'decision' must be approve or reject.")
-    rid = str(body.get("roster_id") or "")
-    if not ID.match(rid):
-        raise BadInput("Choose a saved roster to add this volunteer to.")
-    rkey = {"pk": org_key(m["org_id"]), "sk": f"ROSTER#{rid}"}
-    roster = _table.get_item(Key=rkey).get("Item")
-    if not roster:
-        raise BadInput("Not found.")
-    data = json.loads(roster.get("data", "{}"))
-    data["text"], new_id = add_to_roster(data.get("text", ""), roster_row(p))
-    _table.put_item(Item={**roster, "data": json.dumps(data, ensure_ascii=False), "updated": now(), "updated_by": user["email"]})
-    _table.delete_item(Key=key)
-    audit(m["org_id"], user, "approved sign-up", f"{p['name']} as {new_id} in {roster.get('name', '')}")
-    return {"approved": pid, "volunteer_id": new_id}
-
-
-def public(body):
-    """The public sign-up form (no sign-in). Returns (status, payload)."""
-    try:
-        return 200, {"data": {"signup_info": signup_info, "signup_submit": signup_submit}[body["task"]](body)}
-    except BadInput as e:
-        return 400, {"error": str(e)}
-    except Exception as e:  # noqa: BLE001
-        print(f"signup {body.get('task')} failed: {e!r}")
-        return 500, {"error": "Sending failed. Please try again."}
-
-
 NO_ORG = {"me": me, "create_org": create_org, "join": join}
 WITH_ORG = {"members": members, "invite": invite, "remove_member": remove_member, "list": list_items, "get": get_item,
             "save": save_item, "delete": delete_item, "audit": audit_log, "photo_upload": photo_upload,
-            "photo_urls": photo_urls, "delete_org": delete_org,
-            "signup_link": signup_link, "pending": pending, "pending_decide": pending_decide}
+            "photo_urls": photo_urls, "delete_org": delete_org}
 
 
 def run(event, body):
