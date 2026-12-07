@@ -8,6 +8,7 @@ import { IMAGE_ACCEPT } from '../../lib/image'
 import { orgApi, type SavedSummary } from '../../lib/org'
 import { readSop } from '../../lib/sop'
 import type { Sop } from '../../lib/types'
+import { sectionLabel } from '../../lib/briefing'
 import { MAX_HOUSES, useOperation } from '../../stores/operation'
 import Icon from '../Icon.vue'
 import RosterEditor from '../RosterEditor.vue'
@@ -20,6 +21,10 @@ const { t } = useI18n()
 const loading = ref<DemoSet | null>(null)
 const notice = ref('')
 const ROLES = ['team leader', 'first aider', 'electrician'] as const
+const SOP_ICONS = ['upload', 'alert', 'send']
+const sopSteps = computed(() => [t('sop.how1'), t('sop.how2'), t('sop.how3')])
+function clearRoster() { if (confirm(t('inputs.confirmClear', { what: t('inputs.rosterTitle') }))) op.roster = '' }
+function clearRules() { if (confirm(t('inputs.confirmClear', { what: t('inputs.textRules') }))) op.rules = '' }
 
 // M4: reuse the organisation's saved rosters and rule sets
 const saved = ref<{ roster: SavedSummary[]; rules: SavedSummary[] }>({ roster: [], rules: [] })
@@ -132,17 +137,6 @@ function submit() {
 
 <template>
   <div class="space-y-5">
-    <section v-if="features.demo" class="glass flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5">
-      <div>
-        <h2 class="flex items-center gap-2 text-lg font-bold"><Icon name="spark" />{{ $t('inputs.demoTitle') }}</h2>
-        <p class="text-sm text-muted">{{ $t('inputs.demoLead') }}</p>
-      </div>
-      <div class="flex flex-wrap gap-2">
-        <button class="btn-primary" :disabled="!!loading" @click="demo('kampung')">{{ loading === 'kampung' ? $t('inputs.loading') : $t('inputs.demoKampung') }}</button>
-        <button class="btn-ghost" :disabled="!!loading" @click="demo('real')">{{ loading === 'real' ? $t('inputs.loading') : $t('inputs.demoReal') }}</button>
-      </div>
-    </section>
-
     <!-- 1. when: availability and certificates are checked against this day -->
     <section class="glass rounded-3xl p-5" aria-labelledby="h-op">
       <h2 id="h-op" class="flex items-center gap-2 text-lg font-bold"><span class="step-no">1</span>{{ $t('inputs.opTitle') }}</h2>
@@ -171,6 +165,11 @@ function submit() {
             <input class="sr-only" type="file" :accept="IMAGE_ACCEPT" multiple :disabled="op.houses.length >= MAX_HOUSES" @change="onPhotos" />
           </label>
         </div>
+      </div>
+      <div v-if="features.demo" class="mt-3 flex flex-wrap items-center gap-2 rounded-2xl bg-surface-solid/70 p-2 pl-3 text-sm">
+        <span class="flex items-center gap-1.5 text-muted"><Icon name="spark" :size="16" />{{ $t('inputs.demoTry') }}</span>
+        <button class="btn-primary min-h-9 px-4 text-sm" :disabled="!!loading" @click="demo('kampung')">{{ loading === 'kampung' ? $t('inputs.loading') : $t('inputs.demoKampung') }}</button>
+        <button class="btn-ghost min-h-9 px-4 text-sm" :disabled="!!loading" @click="demo('real')">{{ loading === 'real' ? $t('inputs.loading') : $t('inputs.demoReal') }}</button>
       </div>
       <div class="mt-4 grid gap-3 md:grid-cols-2 [&>*]:min-w-0">
         <article v-for="h in op.houses" :key="h.photoUrl" class="flex min-w-0 gap-3 rounded-2xl bg-surface-solid p-2.5 shadow-sm">
@@ -204,6 +203,7 @@ function submit() {
           <button v-if="!appMode && !op.roster.trim()" type="button" class="btn-primary min-h-10 text-sm" :disabled="loadingRoster" @click="useDemoRoster">
             <Icon name="upload" :size="16" />{{ loadingRoster ? $t('inputs.loading') : $t('inputs.demoRoster') }}
           </button>
+          <button v-if="op.roster.trim()" type="button" class="btn-ghost min-h-10 px-3 text-sm text-bad" @click="clearRoster"><Icon name="trash" :size="16" />{{ $t('inputs.clearRoster') }}</button>
           <template v-if="appMode">
             <select class="min-h-10 rounded-xl border border-line bg-canvas px-2 text-sm text-ink" :aria-label="$t('saved.load')" @change="useSaved('roster', ($event.target as HTMLSelectElement).value)">
               <option value="">{{ $t('saved.load') }}</option><option v-for="x in saved.roster" :key="x.id" :value="x.id">{{ x.name }}</option>
@@ -226,6 +226,7 @@ function submit() {
           <button v-if="!appMode && !op.rules.trim()" type="button" class="btn-primary min-h-10 text-sm" :disabled="loadingRules" @click="useDemoRules">
             <Icon name="upload" :size="16" />{{ loadingRules ? $t('inputs.loading') : $t('inputs.demoRules') }}
           </button>
+          <button v-if="op.rules.trim()" type="button" class="btn-ghost min-h-10 px-3 text-sm text-bad" @click="clearRules"><Icon name="trash" :size="16" />{{ $t('inputs.clearRules') }}</button>
           <template v-if="appMode">
             <select class="min-h-10 rounded-xl border border-line bg-canvas px-2 text-sm text-ink" :aria-label="$t('saved.load')" @change="useSaved('rules', ($event.target as HTMLSelectElement).value)">
               <option value="">{{ $t('saved.load') }}</option><option v-for="x in saved.rules" :key="x.id" :value="x.id">{{ x.name }}</option>
@@ -265,31 +266,43 @@ function submit() {
         </label>
       </details>
 
-      <!-- 5. the organisation's safety rulebook, quoted in hazards and chat -->
+      <!-- 5. the organisation's safety rulebook: what it is, how it is used, what is in it -->
       <section v-if="features.sop" class="glass rounded-3xl p-5 lg:col-span-2" aria-labelledby="h-sop">
         <h2 id="h-sop" class="flex items-center gap-2 text-lg font-bold"><span class="step-no">5</span>{{ $t('inputs.sopTitle') }} <span class="text-sm font-normal text-muted">{{ $t('inputs.optional') }}</span></h2>
         <p class="text-sm text-muted">{{ $t('inputs.sopHint') }}</p>
+        <ol class="mt-3 grid grid-cols-3 gap-2 text-center text-xs font-semibold" :aria-label="$t('sop.howTitle')">
+          <li v-for="(stepText, i) in sopSteps" :key="i" class="flex flex-col items-center gap-1.5 rounded-2xl bg-surface-solid/70 p-2.5">
+            <span class="grid size-8 place-items-center rounded-full bg-accent-soft text-accent-strong"><Icon :name="SOP_ICONS[i]" :size="16" /></span>{{ stepText }}
+          </li>
+        </ol>
+
         <div class="mt-3 rounded-2xl p-3 text-sm shadow-sm transition-colors" :class="op.sop ? 'bg-ok-soft' : 'bg-surface-solid'" role="status" aria-live="polite">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="grid size-8 shrink-0 place-items-center rounded-full" :class="op.sop ? 'bg-ok text-white' : 'bg-accent-soft text-accent-strong'"><Icon :name="op.sop ? 'check' : 'shield'" :size="16" /></span>
-            <span v-if="op.sop" class="min-w-0 flex-1"><b class="text-ok">{{ $t('sop.loaded', { n: op.sop.sections.length }) }}</b><span class="block truncate text-muted">{{ op.sop.title }}</span></span>
-            <span v-else-if="sopBusy" class="flex-1 text-muted">{{ $t('sop.reading', { s: sopBusy }) }}</span>
-            <span v-else class="flex-1 text-muted">{{ $t('sop.none') }}</span>
+          <template v-if="op.sop">
+            <p class="flex items-start gap-2"><span class="grid size-7 shrink-0 place-items-center rounded-full bg-ok text-white"><Icon name="check" :size="14" /></span>
+              <span class="min-w-0"><b class="text-ok">{{ $t('sop.loaded', { n: op.sop.sections.length }) }}</b><span class="block truncate text-muted">{{ op.sop.title }}</span></span></p>
+            <details class="mt-2">
+              <summary class="cursor-pointer text-xs font-semibold text-accent-strong">{{ $t('sop.viewSections') }}</summary>
+              <ul class="mt-2 max-h-48 space-y-1 overflow-auto text-xs">
+                <li v-for="x in op.sop.sections" :key="x.id + x.title"><b class="mr-1.5 rounded bg-surface-solid px-1.5 py-0.5">{{ sectionLabel(x.id) }}</b>{{ x.title }}</li>
+              </ul>
+            </details>
+            <p v-if="Object.keys(op.assessments).length" class="mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-warn-soft px-3 py-2 text-xs font-semibold text-warn">
+              {{ $t('sop.reassess') }} <button type="button" class="underline" @click="reassess">{{ $t('sop.reassessGo') }}</button>
+            </p>
+          </template>
+          <p v-else-if="sopBusy" class="text-muted">{{ $t('sop.reading', { s: sopBusy }) }}</p>
+          <p v-else class="flex items-center gap-2 text-muted"><Icon name="shield" :size="16" class="text-accent-strong" />{{ $t('sop.none') }}</p>
+          <div class="mt-3 flex flex-wrap gap-2">
             <template v-if="!op.sop">
               <button v-if="!appMode" type="button" class="btn-primary min-h-9 px-4 text-sm" :disabled="!!sopBusy" @click="useSampleSop">{{ $t('sop.sample') }}</button>
               <button v-else-if="hasOrgSop" type="button" class="btn-primary min-h-9 px-4 text-sm" @click="useOrgSop">{{ $t('sop.useSaved') }}</button>
-              <label v-if="!appMode" class="btn-ghost min-h-9 cursor-pointer px-3 text-sm" :class="{ 'pointer-events-none opacity-60': sopBusy }">{{ $t('sop.upload') }}
+              <label v-if="!appMode" class="btn-ghost min-h-9 cursor-pointer px-3 text-sm" :class="{ 'pointer-events-none opacity-60': sopBusy }"><Icon name="upload" :size="16" />{{ $t('sop.upload') }}
                 <input type="file" class="sr-only" accept=".pdf,.docx,.doc,.txt,.md,image/jpeg,image/png,image/heic,image/heif,.heic,.heif" @change="onSop" />
               </label>
             </template>
-            <button v-else type="button" class="btn-ghost min-h-9 px-3 text-sm" @click="dontUseSop">{{ $t('sop.dontUse') }}</button>
+            <button v-else type="button" class="btn-ghost min-h-9 px-3 text-sm" @click="dontUseSop"><Icon name="x" :size="16" />{{ $t('sop.dontUse') }}</button>
             <button v-if="appMode" type="button" class="btn-ghost min-h-9 px-3 text-sm" @click="manageSop">{{ $t('sop.manage') }}</button>
           </div>
-          <p v-if="op.sop" class="mt-2 text-xs text-muted">{{ $t('sop.what') }}</p>
-          <p v-if="op.sop && Object.keys(op.assessments).length" class="mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-warn-soft px-3 py-2 text-xs font-semibold text-warn">
-            {{ $t('sop.reassess') }}
-            <button type="button" class="underline" @click="reassess">{{ $t('sop.reassessGo') }}</button>
-          </p>
           <p v-if="sopMsg" class="mt-2 text-bad" role="alert">{{ sopMsg }}</p>
         </div>
       </section>

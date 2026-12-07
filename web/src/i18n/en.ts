@@ -23,7 +23,7 @@ export default {
       { t: 'Mistakes are unsafe', d: 'A 17-year-old or an expired certificate slips through.' },
       { t: 'The vulnerable wait', d: 'Babies and the elderly get lost in the list.' },
     ],
-    preview: { chip: 'Example · demo village', title: '3 of 4 teams', em: 'ready', lead: 'Every team checked by code against 10 rules.', ring: 'ready', rows: ['B1 · team leader, first aider, 2 cleaners', 'B3 · electrician on site for the switchboard', 'B2 · not ready: structure to be checked'] },
+    preview: { chip: 'Example · demo village', title: '3 of 4 teams', em: 'ready', lead: 'Every team checked by code against 10 rules.', ring: 'teams ready', rows: ['B1 · team leader, first aider, 2 cleaners', 'B3 · electrician on site for the switchboard', 'B2 · not ready: structure to be checked'] },
     featuresTitle: 'Everything a coordinator needs on the day',
     features: [
       { t: 'Cites your safety SOP', d: 'Every hazard quotes your own rule.' },
@@ -61,7 +61,7 @@ export default {
   ],
   steps: ['Inputs', 'Assess', 'Team plan', 'Approve & brief', 'Ask'],
   inputs: {
-    opTitle: 'Operation', opHint: 'When the clean-up happens. Availability and certificates are checked against this day.', rulesHint: 'Who can be in a team, and when a team may go. The first three boxes are checked by code; other rules are followed by the AI.', whoJoin: 'Who can join', safetyGroup: 'Safety hand-offs', textRulesHint: 'Anything else, in plain words, e.g. transport, breaks, priorities.', demoRules: 'Use demo rules', sopTitle: 'Safety SOP', sopHint: 'Your organisation’s safety rulebook. Every hazard quotes the rule that applies.', optional: '(optional)', hide: 'Hide', show: 'Show', demoRoster: 'Upload demo roster (18 volunteers)', edit: 'Edit', ruleCount: '{n} rules', demoTitle: 'Demo mode', demoLead: 'Load demo house photos, or add your own below. Your work stays only in this browser.',
+    demoTry: 'No photos yet? Try:', clearRoster: 'Clear roster', clearRules: 'Clear rules', confirmClear: 'Clear the {what}? This cannot be undone.', opTitle: 'Operation', opHint: 'When the clean-up happens. Availability and certificates are checked against this day.', rulesHint: 'Who can be in a team, and when a team may go. The first three boxes are checked by code; other rules are followed by the AI.', whoJoin: 'Who can join', safetyGroup: 'Safety hand-offs', textRulesHint: 'Anything else, in plain words, e.g. transport, breaks, priorities.', demoRules: 'Use demo rules', sopTitle: 'Safety SOP', sopHint: 'Your organisation’s safety rulebook. Every hazard quotes the rule that applies.', optional: '(optional)', hide: 'Hide', show: 'Show', demoRoster: 'Upload demo roster (18 volunteers)', edit: 'Edit', ruleCount: '{n} rules', demoTitle: 'Demo mode', demoLead: 'Load demo house photos, or add your own below. Your work stays only in this browser.',
     demoKampung: 'Demo Photos 1 (4 houses)', demoReal: 'Demo Photos 2 (3 houses)', loading: 'Loading…',
     housesTitle: 'Houses', housesHint: 'One photo per house, named after the house (H1.jpg…). No faces, number plates or house numbers. Up to {max}.',
     addPhotos: 'Add house photos', houseId: 'House ID', notes: 'Notes', notesHint: 'ID ; area, distance ; house type ; residents ; work needed', remove: 'Remove {id}',
@@ -82,7 +82,7 @@ export default {
     yes: 'Yes', no: 'No', build: 'Build team plan', waiting: 'Waiting…', failed: 'Failed',
   },
   plan: {
-    passed: '{n} passed', replanOpen: 'Change the plan', stages: { queued: 'Starting…', roster: 'Reading the roster', plan: 'Proposing teams', checks: 'Re-checking every team by code', done: 'Done' },
+    approveFirst: 'Tick “Approve this team” on at least one ready team first.', passed: '{n} passed', replanOpen: 'Change the plan', stages: { queued: 'Starting…', roster: 'Reading the roster', plan: 'Proposing teams', checks: 'Re-checking every team by code', done: 'Done' },
     stageHint: 'This takes about 30–60 seconds.',
     tiles: { houses: 'houses', ready: 'teams ready', notReady: 'houses not ready', held: 'volunteers held back', ask: 'questions to ask', hazards: 'hazards to hand off' },
     by: 'Teams proposed by {model}; every hard rule re-checked by code.', fallback: 'Fallback used: {reason}', took: 'in {s} s',
@@ -156,7 +156,7 @@ export default {
     send: 'Send', sending: 'Sending…', thanks: 'Thank you!', thanksLead: '{org} has your details. The coordinator will contact you if you are placed in a team.',
   },
   sop: {
-    useSaved: 'Use our saved SOP', backToOp: 'Back to your operation', loaded: 'Safety SOP added · {n} sections', what: 'Every hazard the AI finds will quote the SOP rule that applies, checked word for word.', reassess: 'Your houses were assessed before the SOP was added.', reassessGo: 'Assess again with the SOP', title: 'Safety SOP', lead: 'Upload your safety SOP once. Every hazard and chat answer then quotes the rule that applies, checked word for word.',
+    howTitle: 'How the SOP is used', how1: 'Your safety rulebook', how2: 'Each hazard quotes its rule', how3: 'Shown in WhatsApp briefings', viewSections: 'See the sections', useSaved: 'Use our saved SOP', backToOp: 'Back to your operation', loaded: 'Safety SOP added · {n} sections', what: 'Every hazard the AI finds will quote the SOP rule that applies, checked word for word.', reassess: 'Your houses were assessed before the SOP was added.', reassessGo: 'Assess again with the SOP', title: 'Safety SOP', lead: 'Upload your safety SOP once. Every hazard and chat answer then quotes the rule that applies, checked word for word.',
     using: 'Safety SOP:', sections: '{n} section(s)', none: 'No safety SOP: hand-offs follow the team rules only.', sample: 'Use sample SOP', upload: 'Upload SOP',
     replace: 'Replace SOP', manage: 'Manage', dontUse: 'Don’t use', reading: 'Reading the SOP… {s} s', checked: '(quote checked against your SOP)',
     preview: 'Check the copy before saving', previewLead: 'Compare a few sections with your document. Saving replaces the current SOP.', save: 'Save SOP', cancel: 'Cancel',

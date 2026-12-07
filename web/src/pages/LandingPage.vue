@@ -55,7 +55,7 @@ const previewRows = list('landing.preview.rows')
             <p class="text-2xl font-bold leading-tight tracking-tight sm:text-3xl">{{ $t('landing.preview.title') }} <em class="font-serif text-[1.15em] font-normal">{{ $t('landing.preview.em') }}</em></p>
             <p class="mt-2 text-sm text-white/90">{{ $t('landing.preview.lead') }}</p>
           </div>
-          <Ring :value="0.75" text="75%" :caption="$t('landing.preview.ring')" :size="112" />
+          <Ring :value="0.75" text="3/4" :caption="$t('landing.preview.ring')" :size="112" />
         </div>
         <ul class="mt-5 space-y-2">
           <li v-for="(r, i) in previewRows" :key="i" class="flex items-center gap-2 rounded-2xl bg-white/15 px-3 py-2 text-sm">

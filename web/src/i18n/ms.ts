@@ -19,7 +19,7 @@ const ms: typeof en = {
       { v: '10', l: 'rumah bagi setiap operasi' },
       { v: '0', l: 'pasukan dihantar tanpa kelulusan' },
     ],
-    preview: { chip: 'Contoh · kampung demo', title: '3 daripada 4 pasukan', em: 'sedia', lead: 'Setiap pasukan disemak oleh kod berdasarkan 10 peraturan.', ring: 'sedia', rows: ['B1 · ketua pasukan, pertolongan cemas, 2 pembersih', 'B3 · juruelektrik untuk papan suis', 'B2 · belum sedia: struktur perlu diperiksa'] },
+    preview: { chip: 'Contoh · kampung demo', title: '3 daripada 4 pasukan', em: 'sedia', lead: 'Setiap pasukan disemak oleh kod berdasarkan 10 peraturan.', ring: 'pasukan sedia', rows: ['B1 · ketua pasukan, pertolongan cemas, 2 pembersih', 'B3 · juruelektrik untuk papan suis', 'B2 · belum sedia: struktur perlu diperiksa'] },
     featuresTitle: 'Semua yang penyelaras perlukan pada hari itu',
     features: [
       { t: 'Memetik SOP keselamatan', d: 'Setiap bahaya memetik peraturan anda.' },
@@ -63,7 +63,7 @@ const ms: typeof en = {
   ],
   steps: ['Maklumat', 'Nilai', 'Pelan pasukan', 'Lulus & taklimat', 'Tanya'],
   inputs: {
-    opTitle: 'Operasi', opHint: 'Bila pembersihan berlaku. Masa lapang dan sijil disemak berdasarkan hari ini.', rulesHint: 'Siapa boleh dalam pasukan, dan bila pasukan boleh pergi. Tiga kotak pertama disemak oleh kod; peraturan lain diikut oleh AI.', whoJoin: 'Siapa boleh sertai', safetyGroup: 'Serahan keselamatan', textRulesHint: 'Apa-apa lagi, dalam bahasa mudah, cth. pengangkutan, rehat, keutamaan.', demoRules: 'Guna peraturan demo', sopTitle: 'SOP keselamatan', sopHint: 'Buku peraturan keselamatan organisasi anda. Setiap bahaya memetik peraturan yang berkaitan.', optional: '(pilihan)', hide: 'Sembunyi', show: 'Tunjuk', demoRoster: 'Muat naik senarai demo (18 sukarelawan)', edit: 'Sunting', ruleCount: '{n} peraturan', demoTitle: 'Mod demo', demoLead: 'Muatkan gambar rumah demo, atau tambah gambar anda sendiri di bawah. Kerja anda kekal dalam pelayar ini sahaja.',
+    demoTry: 'Belum ada gambar? Cuba:', clearRoster: 'Kosongkan senarai', clearRules: 'Kosongkan peraturan', confirmClear: 'Kosongkan {what}? Ini tidak boleh dibatalkan.', opTitle: 'Operasi', opHint: 'Bila pembersihan berlaku. Masa lapang dan sijil disemak berdasarkan hari ini.', rulesHint: 'Siapa boleh dalam pasukan, dan bila pasukan boleh pergi. Tiga kotak pertama disemak oleh kod; peraturan lain diikut oleh AI.', whoJoin: 'Siapa boleh sertai', safetyGroup: 'Serahan keselamatan', textRulesHint: 'Apa-apa lagi, dalam bahasa mudah, cth. pengangkutan, rehat, keutamaan.', demoRules: 'Guna peraturan demo', sopTitle: 'SOP keselamatan', sopHint: 'Buku peraturan keselamatan organisasi anda. Setiap bahaya memetik peraturan yang berkaitan.', optional: '(pilihan)', hide: 'Sembunyi', show: 'Tunjuk', demoRoster: 'Muat naik senarai demo (18 sukarelawan)', edit: 'Sunting', ruleCount: '{n} peraturan', demoTitle: 'Mod demo', demoLead: 'Muatkan gambar rumah demo, atau tambah gambar anda sendiri di bawah. Kerja anda kekal dalam pelayar ini sahaja.',
     demoKampung: 'Gambar Demo 1 (4 rumah)', demoReal: 'Gambar Demo 2 (3 rumah)', loading: 'Memuatkan…',
     housesTitle: 'Rumah', housesHint: 'Satu gambar bagi setiap rumah, dinamakan ikut rumah (H1.jpg…). Tiada wajah, nombor plat atau nombor rumah. Paling banyak {max}.',
     addPhotos: 'Tambah gambar rumah', houseId: 'ID rumah', notes: 'Catatan', notesHint: 'ID ; kawasan, jarak ; jenis rumah ; penghuni ; kerja diperlukan', remove: 'Buang {id}',
@@ -84,7 +84,7 @@ const ms: typeof en = {
     yes: 'Ya', no: 'Tidak', build: 'Bina pelan pasukan', waiting: 'Menunggu…', failed: 'Gagal',
   },
   plan: {
-    passed: '{n} lulus', replanOpen: 'Ubah pelan', stages: { queued: 'Bermula…', roster: 'Membaca senarai', plan: 'Mencadangkan pasukan', checks: 'Menyemak semula setiap pasukan dengan kod', done: 'Selesai' },
+    approveFirst: 'Tandakan “Luluskan pasukan ini” pada sekurang-kurangnya satu pasukan yang sedia dahulu.', passed: '{n} lulus', replanOpen: 'Ubah pelan', stages: { queued: 'Bermula…', roster: 'Membaca senarai', plan: 'Mencadangkan pasukan', checks: 'Menyemak semula setiap pasukan dengan kod', done: 'Selesai' },
     stageHint: 'Ini mengambil masa kira-kira 30–60 saat.',
     tiles: { houses: 'rumah', ready: 'pasukan sedia', notReady: 'rumah belum sedia', held: 'sukarelawan ditahan', ask: 'soalan untuk ditanya', hazards: 'bahaya untuk diserahkan' },
     by: 'Pasukan dicadangkan oleh {model}; setiap peraturan wajib disemak semula oleh kod.', fallback: 'Sandaran digunakan: {reason}', took: 'dalam {s} s',
@@ -122,7 +122,7 @@ const ms: typeof en = {
     noAccount: 'Sekadar melihat? Cuba demo tanpa akaun',
   },
   dash: {
-    morning: 'Selamat pagi', afternoon: 'Selamat petang', evening: 'Selamat malam', lead: '{n} operasi dalam organisasi anda', audit: 'Log audit',
+    morning: 'Selamat pagi', afternoon: 'Selamat petang', evening: 'Selamat petang', lead: '{n} operasi dalam organisasi anda', audit: 'Log audit',
     latest: 'Operasi terkini', stage: 'peringkat', firstTitle: 'Rancang', firstEm: 'pembersihan pertama', upcoming: 'Pembersihan akan datang', noUpcoming: 'Tiada tarikh pembersihan akan datang.',
     review: 'Semak', tiles: { ops: 'operasi', houses: 'rumah dirancang', approved: 'pasukan diluluskan', pending: 'pendaftaran sukarelawan menunggu' },
     title: 'Operasi', newOp: 'Operasi baharu', empty: 'Belum ada operasi. Mulakan satu, atau cuba demo dahulu.', updated: 'Dikemas kini {when} oleh {who}', open: 'Buka', delete: 'Padam',
@@ -158,7 +158,7 @@ const ms: typeof en = {
     send: 'Hantar', sending: 'Sedang menghantar…', thanks: 'Terima kasih!', thanksLead: '{org} telah menerima maklumat anda. Penyelaras akan menghubungi anda jika anda diletakkan dalam pasukan.',
   },
   sop: {
-    useSaved: 'Guna SOP tersimpan kami', backToOp: 'Kembali ke operasi anda', loaded: 'SOP keselamatan ditambah · {n} seksyen', what: 'Setiap bahaya yang AI temui akan memetik peraturan SOP yang berkaitan, disemak perkataan demi perkataan.', reassess: 'Rumah anda dinilai sebelum SOP ditambah.', reassessGo: 'Nilai semula dengan SOP', title: 'SOP keselamatan', lead: 'Muat naik SOP keselamatan anda sekali. Setiap bahaya dan jawapan sembang kemudian memetik peraturan yang berkaitan, disemak perkataan demi perkataan.',
+    howTitle: 'Cara SOP digunakan', how1: 'Buku peraturan keselamatan anda', how2: 'Setiap bahaya memetik peraturannya', how3: 'Ditunjuk dalam taklimat WhatsApp', viewSections: 'Lihat seksyen', useSaved: 'Guna SOP tersimpan kami', backToOp: 'Kembali ke operasi anda', loaded: 'SOP keselamatan ditambah · {n} seksyen', what: 'Setiap bahaya yang AI temui akan memetik peraturan SOP yang berkaitan, disemak perkataan demi perkataan.', reassess: 'Rumah anda dinilai sebelum SOP ditambah.', reassessGo: 'Nilai semula dengan SOP', title: 'SOP keselamatan', lead: 'Muat naik SOP keselamatan anda sekali. Setiap bahaya dan jawapan sembang kemudian memetik peraturan yang berkaitan, disemak perkataan demi perkataan.',
     using: 'SOP keselamatan:', sections: '{n} seksyen', none: 'Tiada SOP keselamatan: serahan hanya mengikut peraturan pasukan.', sample: 'Guna contoh SOP', upload: 'Muat naik SOP',
     replace: 'Ganti SOP', manage: 'Urus', dontUse: 'Jangan guna', reading: 'Sedang membaca SOP… {s} saat', checked: '(petikan disemak dengan SOP anda)',
     preview: 'Semak salinan sebelum menyimpan', previewLead: 'Bandingkan beberapa seksyen dengan dokumen anda. Menyimpan akan menggantikan SOP semasa.', save: 'Simpan SOP', cancel: 'Batal',

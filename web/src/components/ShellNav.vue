@@ -10,7 +10,7 @@ defineProps<{ narrow?: boolean }>()
 const account = useAccount()
 const router = useRouter()
 const sections: { title: string; links: { to: string; key: string; icon: string; feature?: Feature; badge?: () => number }[] }[] = [
-  { title: 'main', links: [{ to: '/app', key: 'dashboard', icon: 'home' }, { to: '/app/operations/new', key: 'newOp', icon: 'spark' }] },
+  { title: 'main', links: [{ to: '/app', key: 'dashboard', icon: 'home' }, { to: '/app/operations/new', key: 'newOp', icon: 'plus' }] },
   { title: 'workspace', links: [
     { to: '/app/rosters', key: 'rosters', icon: 'users', badge: () => account.pendingCount },
     { to: '/app/rules', key: 'rules', icon: 'shield' },

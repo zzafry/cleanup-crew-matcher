@@ -102,7 +102,7 @@ const dayLabel = (iso: string) => d(new Date(`${iso}T00:00:00`), { day: 'numeric
       </div>
       <div class="flex flex-wrap gap-2">
         <RouterLink to="/app/settings" class="btn-ghost min-h-10 text-sm"><Icon name="code" :size="16" />{{ $t('dash.audit') }}</RouterLink>
-        <RouterLink to="/app/operations/new" class="btn-dark min-h-10 text-sm"><Icon name="spark" :size="16" />{{ $t('dash.newOp') }}</RouterLink>
+        <RouterLink to="/app/operations/new" class="btn-dark min-h-10 text-sm"><Icon name="plus" :size="16" />{{ $t('dash.newOp') }}</RouterLink>
       </div>
     </header>
     <p v-if="offlineOp" class="glass mb-4 rounded-3xl p-5">
@@ -127,7 +127,7 @@ const dayLabel = (iso: string) => d(new Date(`${iso}T00:00:00`), { day: 'numeric
             </dl>
             <div class="mt-6 flex flex-wrap gap-2">
               <RouterLink :to="`/app/operations/${latest.id}`" class="btn-light min-h-10 text-sm">{{ $t('dash.open') }}<Icon name="right" :size="16" /></RouterLink>
-              <RouterLink to="/app/operations/new" class="btn-outline-light min-h-10 text-sm"><Icon name="spark" :size="16" />{{ $t('dash.newOp') }}</RouterLink>
+              <RouterLink to="/app/operations/new" class="btn-outline-light min-h-10 text-sm"><Icon name="plus" :size="16" />{{ $t('dash.newOp') }}</RouterLink>
             </div>
           </div>
           <Ring v-if="latest.summary?.crews" :value="latest.summary.ready / latest.summary.crews" :text="`${Math.round((100 * latest.summary.ready) / latest.summary.crews)}%`" :caption="$t('plan.hero.ring')" />
@@ -137,7 +137,7 @@ const dayLabel = (iso: string) => d(new Date(`${iso}T00:00:00`), { day: 'numeric
           <h2 class="text-3xl font-bold leading-tight tracking-tight">{{ $t('dash.firstTitle') }} <em class="font-serif text-[1.15em] font-normal">{{ $t('dash.firstEm') }}</em></h2>
           <p class="mt-2 text-white/90">{{ $t('dash.empty') }}</p>
           <div class="mt-6 flex flex-wrap gap-2">
-            <RouterLink to="/app/operations/new" class="btn-light min-h-10 text-sm"><Icon name="spark" :size="16" />{{ $t('dash.newOp') }}</RouterLink>
+            <RouterLink to="/app/operations/new" class="btn-light min-h-10 text-sm"><Icon name="plus" :size="16" />{{ $t('dash.newOp') }}</RouterLink>
             <RouterLink to="/demo" class="btn-outline-light min-h-10 text-sm">{{ $t('tryDemo') }}</RouterLink>
           </div>
         </div>

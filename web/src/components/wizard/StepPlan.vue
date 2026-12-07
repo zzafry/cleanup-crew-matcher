@@ -8,12 +8,20 @@ import StatTile from '../StatTile.vue'
 import CrewCard from './CrewCard.vue'
 import PrintPlan from './PrintPlan.vue'
 
-defineEmits<{ next: []; retry: [] }>()
+const emit = defineEmits<{ next: []; retry: [] }>()
 const op = useOperation()
 const STAGES = ['roster', 'plan', 'checks'] as const
 const instruction = ref('')
 const replanError = ref('')
 const print = () => window.print()
+const needApproval = ref(false)
+let hideTimer = 0
+function toBrief() {
+  if (op.approvedCrews.length) return emit('next')
+  needApproval.value = true
+  clearTimeout(hideTimer)
+  hideTimer = window.setTimeout(() => (needApproval.value = false), 3500)
+}
 async function replan() {
   replanError.value = ''
   try {
@@ -131,7 +139,16 @@ const tiles = computed(() => [
 
       <div class="action-bar sm:justify-end">
         <button class="btn-ghost min-h-11 px-4" :aria-label="$t('plan.print')" @click="print"><Icon name="print" /><span class="hidden sm:inline">{{ $t('plan.print') }}</span></button>
-        <button class="btn-primary px-7 text-base" :disabled="!op.approvedCrews.length" @click="$emit('next')"><Icon name="send" />{{ $t('plan.toBrief', { n: op.approvedCrews.length }) }}</button>
+        <span class="relative flex min-w-0 flex-1 sm:flex-none">
+          <!-- nothing approved yet: say what to do, just above the button -->
+          <Transition name="pop">
+            <span v-if="needApproval" role="alert" class="absolute bottom-full right-0 mb-3 w-max max-w-[min(18rem,80vw)] rounded-2xl bg-ink px-4 py-2.5 text-sm font-semibold text-canvas shadow-lg">
+              {{ $t('plan.approveFirst') }}
+              <span class="absolute -bottom-1.5 right-8 size-3 rotate-45 bg-ink" aria-hidden="true" />
+            </span>
+          </Transition>
+          <button class="btn-primary w-full px-7 text-base" :class="{ 'opacity-70': !op.approvedCrews.length }" @click="toBrief"><Icon name="send" />{{ $t('plan.toBrief', { n: op.approvedCrews.length }) }}</button>
+        </span>
       </div>
       <PrintPlan />
     </template>
