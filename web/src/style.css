@@ -189,6 +189,13 @@ details.fold[open] > :not(summary) { animation: fold-in 0.35s var(--ease-out); }
 .loading-bar { position: relative; height: 6px; overflow: hidden; border-radius: 999px; background: var(--line); }
 .loading-bar::after { content: ""; position: absolute; inset: 0; width: 40%; border-radius: inherit; background-image: var(--accent-grad); animation: loading 1.3s var(--ease-out) infinite; }
 @keyframes loading { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+/* "How it works" carousel: the middle card is centred, full size and in front; the others shrink and fade behind */
+.carousel { container-type: inline-size; }
+.carousel-track { --w: 72cqw; --g: 3cqw; gap: var(--g); transform: translateX(calc(50cqw - var(--w) / 2 - var(--at) * (var(--w) + var(--g)))); transition: transform 0.55s var(--ease-out); }
+@media (min-width: 640px) { .carousel-track { --w: 46cqw; } }
+@media (min-width: 1024px) { .carousel-track { --w: 34cqw; } }
+.carousel-card { flex: 0 0 var(--w); cursor: pointer; transform: scale(0.84); opacity: 0.45; transition: transform 0.55s var(--ease-out), opacity 0.55s var(--ease-out); }
+.carousel-card.is-on { transform: scale(1); opacity: 1; cursor: default; }
 /* loading placeholder */
 .shimmer { background: linear-gradient(90deg, var(--line) 25%, var(--surface-solid) 50%, var(--line) 75%) 0 0 / 200% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { to { background-position: -200% 0; } }

@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { features } from '../config/features'
+import HowCarousel from '../components/HowCarousel.vue'
 import Icon from '../components/Icon.vue'
 import SiteHeader from '../components/SiteHeader.vue'
 
@@ -13,6 +14,7 @@ const list = (key: string) => computed(() => (tm(key) as Msg[]).map((x) => rt(x)
 const pairs = <K extends string>(key: string, a: K, b: K) =>
   computed(() => (tm(key) as Record<K, Msg>[]).map((x) => ({ [a]: rt(x[a]), [b]: rt(x[b]) }) as Record<K, string>))
 const how = pairs('landing.how', 't', 'd')
+const HOW_ICONS = ['upload', 'home', 'users', 'send', 'refresh']
 const title = list('landing.title')
 const highlight = list('landing.highlight')
 </script>
@@ -43,12 +45,7 @@ const highlight = list('landing.highlight')
 
     <section id="how" class="glass mt-4 scroll-mt-8 rounded-[2rem] p-5 sm:p-8" aria-labelledby="h-how">
       <h2 id="h-how" class="text-2xl font-bold tracking-normal sm:text-3xl">{{ $t('landing.howTitle') }}</h2>
-      <ol class="mt-5 grid gap-5 md:mt-7 md:grid-cols-4 md:gap-10">
-        <li v-for="(st, i) in how" :key="i" class="flex gap-3 md:block">
-          <span class="font-serif text-3xl italic leading-none text-accent-strong md:text-5xl">{{ String(i + 1).padStart(2, '0') }}</span>
-          <span class="md:mt-2 md:block"><b class="block">{{ st.t }}</b><span class="text-sm text-muted">{{ st.d }}</span></span>
-        </li>
-      </ol>
+      <HowCarousel class="mt-4" :steps="how" :icons="HOW_ICONS" />
     </section>
 
 
