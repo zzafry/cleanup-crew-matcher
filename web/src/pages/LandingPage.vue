@@ -9,7 +9,6 @@ import StatTile from '../components/StatTile.vue'
 
 const STAT_ICONS = ['shield', 'spark', 'home', 'check']
 const FEATURE_ICONS = ['alert', 'refresh', 'upload', 'users', 'shield', 'cloud', 'print', 'camera']
-const PROBLEM_ICONS = ['users', 'alert', 'home']
 
 // Lists from the translation files, resolved for the current language.
 const { tm, rt } = useI18n()
@@ -17,14 +16,13 @@ type Msg = Parameters<typeof rt>[0]
 const list = (key: string) => computed(() => (tm(key) as Msg[]).map((x) => rt(x)))
 const pairs = <K extends string>(key: string, a: K, b: K) =>
   computed(() => (tm(key) as Record<K, Msg>[]).map((x) => ({ [a]: rt(x[a]), [b]: rt(x[b]) }) as Record<K, string>))
-const badges = list('landing.badges')
 const stats = pairs('landing.stats', 'v', 'l')
-const problems = pairs('landing.problems', 't', 'd')
 const how = pairs('landing.how', 't', 'd')
 const features_ = pairs('landing.features', 't', 'd')
 const track = ref<HTMLElement>()
 const slide = (dir: number) => track.value?.scrollBy({ left: dir * track.value.clientWidth * 0.8 })
 const title = list('landing.title')
+const highlight = list('landing.highlight')
 const previewRows = list('landing.preview.rows')
 </script>
 
@@ -34,6 +32,11 @@ const previewRows = list('landing.preview.rows')
   <main class="mx-auto max-w-6xl px-4 pb-28 sm:pb-16">
     <section class="grid items-center gap-6 py-5 sm:gap-10 sm:py-12 md:py-20 lg:grid-cols-[1.15fr_1fr]">
       <div class="rise">
+        <!-- who it is for: plain bold text with an icon, "volunteer coordinators" marked like a highlighter -->
+        <p class="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-base font-bold sm:mb-5 sm:text-lg">
+          <Icon name="users" :size="20" class="text-accent-strong" />{{ highlight[0] }}
+          <mark class="rounded-md bg-accent-soft px-1.5 py-0.5 text-accent-strong">{{ highlight[1] }}</mark>
+        </p>
         <h1 class="max-w-[17ch] text-4xl font-extrabold leading-[1.04] tracking-tight sm:text-5xl md:text-7xl">
           {{ title[0] }} <em class="font-serif text-[1.12em] font-normal text-accent-strong">{{ title[1] }}</em>{{ title[2] === '.' ? '' : ' ' }}{{ title[2] }}
         </h1>
@@ -42,9 +45,6 @@ const previewRows = list('landing.preview.rows')
           <RouterLink v-if="features.demo" to="/demo" class="btn-primary px-7 text-base">{{ $t('tryDemo') }}<Icon name="right" /></RouterLink>
           <a href="#how" class="btn-ghost px-6 text-base">{{ $t('landing.cta2') }}</a>
         </div>
-        <ul class="mt-6 flex flex-wrap gap-2 sm:mt-8">
-          <li v-for="(b, i) in badges" :key="b" :class="i >= 2 ? 'hidden sm:flex' : 'flex'" class="glass items-center gap-1.5 rounded-full px-3 py-1.5 text-sm"><Icon name="check" :size="14" class="text-ok" />{{ b }}</li>
-        </ul>
       </div>
       <!-- an example of the crew-plan summary, so visitors see the result before trying the demo -->
       <div class="card-accent lift rise rounded-[2rem] p-5 sm:p-6 md:p-7" style="--i: 3" :aria-label="$t('landing.preview.chip')">
@@ -54,7 +54,7 @@ const previewRows = list('landing.preview.rows')
             <p class="text-2xl font-bold leading-tight tracking-tight sm:text-3xl">{{ $t('landing.preview.title') }} <em class="font-serif text-[1.15em] font-normal">{{ $t('landing.preview.em') }}</em></p>
             <p class="mt-2 text-sm text-white/90">{{ $t('landing.preview.lead') }}</p>
           </div>
-          <Ring :value="0.75" text="75%" :caption="$t('landing.preview.ring')" :size="112" />
+          <Ring :value="0.75" text="3/4" :caption="$t('landing.preview.ring')" :size="112" />
         </div>
         <ul class="mt-5 space-y-2">
           <li v-for="(r, i) in previewRows" :key="i" class="flex items-center gap-2 rounded-2xl bg-white/15 px-3 py-2 text-sm">
@@ -64,12 +64,16 @@ const previewRows = list('landing.preview.rows')
       </div>
     </section>
 
-    <section aria-labelledby="h-stats">
-      <h2 id="h-stats" class="mb-4 text-sm font-bold uppercase tracking-wide text-muted">{{ $t('landing.statsTitle') }}</h2>
-      <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <StatTile v-for="(s, i) in stats" :key="i" :value="s.v" :label="s.l" :icon="STAT_ICONS[i]" :highlight="i === 0" class="rise" :style="{ '--i': i + 5 }" />
-      </div>
+    <section id="how" class="glass mt-4 scroll-mt-8 rounded-[2rem] p-5 sm:p-8" aria-labelledby="h-how">
+      <h2 id="h-how" class="text-2xl font-bold tracking-tight sm:text-3xl">{{ $t('landing.howTitle') }}</h2>
+      <ol class="mt-5 grid gap-4 md:grid-cols-4">
+        <li v-for="(st, i) in how" :key="i" class="flex gap-3 md:block">
+          <span class="font-serif text-3xl italic leading-none text-accent-strong md:text-5xl">{{ String(i + 1).padStart(2, '0') }}</span>
+          <span class="md:mt-2 md:block"><b class="block">{{ st.t }}</b><span class="text-sm text-muted">{{ st.d }}</span></span>
+        </li>
+      </ol>
     </section>
+
 
     <section class="mt-14 sm:mt-24" aria-labelledby="h-features">
       <div class="flex items-end justify-between gap-3">
@@ -90,27 +94,6 @@ const previewRows = list('landing.preview.rows')
     </section>
 
     <!-- the problem and how it works, one card each -->
-    <section class="glass mt-14 rounded-[2rem] p-5 sm:mt-24 sm:p-8" aria-labelledby="h-problem">
-      <h2 id="h-problem" class="text-2xl font-bold tracking-tight sm:text-3xl">{{ $t('landing.problemTitle') }}</h2>
-      <p class="mt-2 max-w-[65ch] text-muted">{{ $t('landing.problemLead') }}</p>
-      <ul class="mt-5 grid gap-3 md:grid-cols-3">
-        <li v-for="(p, i) in problems" :key="i" class="flex gap-3">
-          <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-strong"><Icon :name="PROBLEM_ICONS[i]" :size="18" /></span>
-          <span><b class="block">{{ p.t }}</b><span class="text-sm text-muted">{{ p.d }}</span></span>
-        </li>
-      </ul>
-    </section>
-
-    <section id="how" class="glass mt-5 scroll-mt-8 rounded-[2rem] p-5 sm:p-8" aria-labelledby="h-how">
-      <h2 id="h-how" class="text-2xl font-bold tracking-tight sm:text-3xl">{{ $t('landing.howTitle') }}</h2>
-      <ol class="mt-5 grid gap-4 md:grid-cols-4">
-        <li v-for="(st, i) in how" :key="i" class="flex gap-3 md:block">
-          <span class="font-serif text-3xl italic leading-none text-accent-strong md:text-5xl">{{ String(i + 1).padStart(2, '0') }}</span>
-          <span class="md:mt-2 md:block"><b class="block">{{ st.t }}</b><span class="text-sm text-muted">{{ st.d }}</span></span>
-        </li>
-      </ol>
-    </section>
-
 
     <section class="card-accent mt-14 overflow-hidden rounded-[2rem] p-6 sm:mt-24 sm:p-10 md:p-14">
       <h2 class="max-w-[20ch] text-2xl font-bold tracking-tight sm:text-3xl md:text-5xl">{{ $t('landing.ctaTitle') }}</h2>
@@ -118,7 +101,15 @@ const previewRows = list('landing.preview.rows')
       <RouterLink v-if="features.demo" to="/demo" class="btn-light mt-6 px-7 text-base sm:mt-8">{{ $t('tryDemo') }}<Icon name="right" /></RouterLink>
     </section>
 
-    <footer class="mt-8 flex flex-wrap justify-between gap-2 text-sm text-muted">
+    <section class="mt-14 sm:mt-20" aria-labelledby="h-stats">
+      <h2 id="h-stats" class="mb-4 text-sm font-bold uppercase tracking-wide text-muted">{{ $t('landing.statsTitle') }}</h2>
+      <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <StatTile v-for="(s, i) in stats" :key="i" :value="s.v" :label="s.l" :icon="STAT_ICONS[i]" :highlight="i === 0" class="rise" :style="{ '--i': i + 5 }" />
+      </div>
+    </section>
+
+
+    <footer class="mt-8 flex flex-wrap justify-center gap-2 text-center text-sm text-muted">
       <span>{{ $t('landing.footer') }}</span>
     </footer>
   </main>

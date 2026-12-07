@@ -62,7 +62,7 @@ onMounted(async () => {
   } catch (e) { loadError.value = (e as Error).message }
 })
 // Save automatically after each milestone: assessed, planned or re-planned, approvals changed, briefings written.
-watch(() => [op.status, op.approved.join(), op.briefings.length, op.plan], () => {
+watch(() => [op.status, op.approved.join(), op.briefings.length, op.plan, op.settings.date, op.settings.start, op.settings.end], () => {
   if (appMode.value && op.houses.length && !op.offlineAt) op.save().then(() => {
     if (!route.params.id && op.opId) router.replace({ path: `/app/operations/${op.opId}`, query: route.query })
   })
@@ -84,7 +84,7 @@ async function plan() {
   <SiteHeader v-if="!appMode" />
   <main class="mx-auto max-w-6xl pb-20" :class="appMode ? '' : 'px-4'">
     <div v-if="appMode" class="glass mb-4 flex flex-wrap items-center gap-3 rounded-3xl p-3">
-      <RouterLink to="/app" class="btn-ghost min-h-9 px-3 text-sm"><Icon name="left" :size="16" />{{ $t('op.back') }}</RouterLink>
+      <RouterLink to="/app/operations" class="btn-ghost min-h-9 px-3 text-sm"><Icon name="left" :size="16" />{{ $t('op.back') }}</RouterLink>
       <input v-model="op.opName" :placeholder="$t('op.name')" :aria-label="$t('op.name')" maxlength="120"
              class="min-h-10 min-w-48 flex-1 rounded-xl border border-line bg-canvas px-3 font-semibold text-ink" />
       <span class="text-sm" :class="op.saving.status === 'error' ? 'font-semibold text-bad' : 'text-muted'" role="status">

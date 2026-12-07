@@ -64,7 +64,7 @@ const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'medium', timeSty
           <a :href="`https://wa.me/?text=${encodeURIComponent($t('signup.shareText') + ' ' + link)}`" target="_blank" rel="noopener" class="btn-ghost min-h-10 px-3 text-sm">WhatsApp</a>
         </div>
         <div class="mt-3 flex flex-wrap gap-2 text-sm">
-          <button v-if="!link" type="button" class="btn-primary min-h-10 px-4" @click="setLink('new')"><Icon name="spark" :size="16" />{{ $t('signup.create') }}</button>
+          <button v-if="!link" type="button" class="btn-primary min-h-10 px-4" @click="setLink('new')"><Icon name="plus" :size="16" />{{ $t('signup.create') }}</button>
           <template v-else>
             <button type="button" class="btn-ghost min-h-9 px-3" @click="setLink('new')"><Icon name="refresh" :size="15" />{{ $t('signup.renew') }}</button>
             <button type="button" class="btn-ghost min-h-9 px-3 text-bad" @click="setLink('off')">{{ $t('signup.off') }}</button>

@@ -23,7 +23,9 @@ onMounted(load)
 watch(() => props.kind, () => { current.value = null; load() })
 
 async function open(id: string) { current.value = await orgApi('get', { kind: props.kind, id }) }
-function create() { current.value = { name: '', data: { [textKey.value]: '' } } }
+// a new key each time, so the editor starts empty (it used to keep the open roster's rows)
+const created = ref(0)
+function create() { created.value++; current.value = { name: '', data: { [textKey.value]: '' } } }
 async function save() {
   if (!current.value) return
   status.value = ''
@@ -48,7 +50,7 @@ const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'medium' } as nev
     <div>
       <header class="mb-4 flex items-center justify-between">
         <h1 class="text-2xl font-bold">{{ kind === 'roster' ? $t('saved.rosters') : $t('saved.rules') }}</h1>
-        <button class="btn-ghost min-h-9 px-3 text-sm" @click="create"><Icon name="spark" :size="16" />{{ $t('saved.new') }}</button>
+        <button class="btn-primary min-h-9 px-3 text-sm" @click="create"><Icon name="plus" :size="16" />{{ $t('saved.new') }}</button>
       </header>
       <p v-if="!items.length" class="glass rounded-2xl p-4 text-sm text-muted">{{ $t('saved.empty') }}</p>
       <ul class="space-y-2">
@@ -61,7 +63,8 @@ const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'medium' } as nev
         </li>
       </ul>
     </div>
-    <form v-if="current" class="glass rounded-3xl p-5" @submit.prevent="save">
+    <Transition name="swap" mode="out-in">
+    <form v-if="current" :key="current.id ?? `new-${created}`" class="glass rounded-3xl p-5" @submit.prevent="save">
       <div class="mb-3 flex justify-end">
         <button type="button" class="btn-ghost min-h-9 px-3 text-sm" @click="current = null"><Icon name="x" :size="16" />{{ $t('saved.close') }}</button>
       </div>
@@ -80,6 +83,7 @@ const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'medium' } as nev
         <span class="text-sm text-muted" role="status">{{ status }}</span>
       </div>
     </form>
-    <SignupPanel v-if="kind === 'roster' && features.signupLink" :rosters="items" class="lg:col-span-2" @changed="load(); current?.id && open(current.id); useAccount().loadPending()" />
+    </Transition>
+    <SignupPanel v-if="kind === 'roster' && features.signupLink" :rosters="items" class="mt-6 lg:col-span-2" @changed="load(); current?.id && open(current.id); useAccount().loadPending()" />
   </section>
 </template>

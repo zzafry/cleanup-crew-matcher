@@ -15,14 +15,16 @@ const { t, te, locale } = useI18n()
 const rows = ref<string[][]>([])
 const unclear = ref(new Set<number>())
 const asText = ref(false)
-let emitted = ''
+// Re-read the table whenever the roster differs from what the table shows. (Comparing with the last value this
+// editor wrote missed outside changes: "Clear" after "Upload demo roster" left the old rows on screen.)
+const shown = () => (rows.value.length ? toCsv(rows.value) : '')
 watch(text, (v) => {
-  if (v === emitted) return
+  if (v === shown()) return
   rows.value = parseCsv(v)
   unclear.value = new Set()
   asText.value = !!v.trim() && (rows.value[0]?.length ?? 0) < 3 // not a table: show it as text
 }, { immediate: true })
-function commit() { emitted = toCsv(rows.value); text.value = rows.value.length ? emitted : '' }
+function commit() { text.value = shown() }
 
 const header = computed(() => rows.value[0] ?? COLUMNS)
 const label = (h: string) => (te(`roster.col.${h}`) ? t(`roster.col.${h}`) : h)
@@ -117,7 +119,7 @@ const input = 'w-full min-w-0 rounded-lg border border-transparent bg-transparen
       </table>
     </div>
     <div v-if="!asText" class="mt-2 flex items-center gap-3 text-sm">
-      <button type="button" class="font-semibold text-accent-strong hover:underline" @click="addRow">+ {{ $t('roster.add') }}</button>
+      <button type="button" class="inline-flex items-center gap-1 font-semibold text-accent-strong hover:underline" @click="addRow"><Icon name="plus" :size="16" />{{ $t('roster.add') }}</button>
       <span v-if="unclear.size" class="text-warn">{{ $t('roster.unclearNote') }}</span>
       <span class="ml-auto text-muted">{{ $t('roster.count', { n: Math.max(0, rows.length - 1) }) }}</span>
     </div>

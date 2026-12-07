@@ -141,10 +141,25 @@ body::before {
 .fold > summary { list-style: none; } .fold > summary::-webkit-details-marker { display: none; }
 .fold[open] .fold-hint { display: none; }
 /* the visible Hide / Show button of a folded section */
-.fold-toggle { @apply rounded-full bg-surface-solid px-3 py-1.5 text-sm font-semibold text-accent-strong shadow-sm; }
+.fold-toggle { @apply rounded-full bg-surface-solid px-3 py-1.5 text-sm font-semibold text-ink/70 shadow-sm; }
 .fold[open] .when-closed, .fold:not([open]) .when-open { display: none; }
 /* sideways sliders: no scrollbar, but still scrollable by touch, trackpad, keyboard and the arrow buttons */
 .slider { scrollbar-width: none; } .slider::-webkit-scrollbar { display: none; }
+/* step 1: numbered boxes and their inputs */
+.step-no { @apply grid size-7 shrink-0 place-items-center rounded-full bg-ink text-sm font-bold text-canvas; }
+.field { @apply w-full rounded-lg border border-line bg-canvas px-2 py-1.5 text-sm text-ink; }
+/* switching between saved rosters / rule sets */
+.swap-enter-active { transition: opacity 0.3s var(--ease-out), transform 0.3s var(--ease-out); }
+.swap-leave-active { transition: opacity 0.15s ease-in, transform 0.15s ease-in; }
+.swap-enter-from { opacity: 0; transform: translateX(14px); }
+.swap-leave-to { opacity: 0; transform: translateX(-10px); }
+/* folded sections open smoothly */
+details.fold[open] > :not(summary) { animation: fold-in 0.35s var(--ease-out); }
+@keyframes fold-in { from { opacity: 0; transform: translateY(-6px); } }
+/* small notice that pops up above a button */
+.pop-enter-active { transition: opacity 0.25s var(--ease-out), transform 0.25s var(--ease-out); }
+.pop-leave-active { transition: opacity 0.2s ease-in, transform 0.2s ease-in; }
+.pop-enter-from, .pop-leave-to { opacity: 0; transform: translateY(8px) scale(0.96); }
 /* loading placeholder */
 .shimmer { background: linear-gradient(90deg, var(--line) 25%, var(--surface-solid) 50%, var(--line) 75%) 0 0 / 200% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { to { background-position: -200% 0; } }

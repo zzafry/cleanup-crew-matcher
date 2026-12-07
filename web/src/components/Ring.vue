@@ -17,6 +17,6 @@ onMounted(() => requestAnimationFrame(() => requestAnimationFrame(() => (shown.v
       <circle cx="50" cy="50" :r="R" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"
               :stroke-dasharray="C" :stroke-dashoffset="C * (1 - shown * Math.min(1, Math.max(0, props.value)))" class="transition-[stroke-dashoffset] duration-1000 ease-[var(--ease-out)]" />
     </svg>
-    <p class="text-center leading-tight"><span class="block text-3xl font-bold">{{ text }}</span><span v-if="caption" class="text-xs text-white/85">{{ caption }}</span></p>
+    <p class="text-center leading-tight"><span class="block text-2xl font-bold">{{ text }}</span><span v-if="caption" class="text-xs text-white/85">{{ caption }}</span></p>
   </div>
 </template>

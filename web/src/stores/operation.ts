@@ -18,9 +18,11 @@ export const useOperation = defineStore('operation', () => {
   const houses = ref<HouseInput[]>([])
   const roster = ref('')
   const rules = ref('')
-  const settings = reactive<Settings>({ ...SUNDAY, date: new Date().toISOString().slice(0, 10) })
+  const today = () => new Date().toLocaleDateString('en-CA') // YYYY-MM-DD in Malaysian time, not UTC (UTC is yesterday before 8 am)
+  const settings = reactive<Settings>({ ...SUNDAY, date: today() })
   const lang = ref<Lang>('English')
   const sop = ref<Sop | null>(null) // M6: the organisation's safety SOP, cited in hazards and chat
+  const sopOff = ref(false) // the coordinator chose "Don't use" for this operation
 
   const assessments = reactive<Record<string, { status: Status; data?: Assessment; error?: string }>>({})
   const job = reactive({ status: 'idle' as Status, stage: '', error: '' })
@@ -35,6 +37,11 @@ export const useOperation = defineStore('operation', () => {
   const saving = reactive({ status: 'idle' as Status, error: '', at: 0 })
   const offlineAt = ref(0) // M10: > 0 when the open operation is this device's offline copy (time it was saved)
 
+  // "Every team needs" items the coordinator typed in: the AI follows them as a rule (code checks only the fixed roles)
+  const rulesForAi = computed(() => {
+    const other = (settings.other_needs ?? []).filter((x) => x.trim())
+    return other.length ? `${rules.value}\n\nEvery team also needs: ${other.join('; ')}.` : rules.value
+  })
   const assessedList = computed(() => houses.value.map((h) => assessments[h.id]?.data).filter((a): a is Assessment => !!a))
   const allAssessed = computed(() => houses.value.length > 0 && houses.value.every((h) => assessments[h.id]?.status === 'done'))
   const crewKey = (c: { crew: string; house_id: string }) => `${c.crew}|${c.house_id}`
@@ -69,25 +76,28 @@ export const useOperation = defineStore('operation', () => {
     delete assessments[id]
   }
 
-  async function loadDemo(set: DemoSet) {
+  // Demo photos only: the roster and rules are added by the visitor ("Upload demo roster", "Use demo rules").
+  // Signed in, the operation keeps its own date so the dashboard calendar stays right; the demo uses its Sunday.
+  async function loadDemo(set: DemoSet, keepDate = false) {
     resetResults()
     const base = import.meta.env.BASE_URL + 'demo/'
-    const rulesText = await fetch(base + 'rules_sunday.txt').then((r) => r.text()) // the roster is added by the visitor ("Use demo roster")
     houses.value = await Promise.all(DEMO_SETS[set].houses.map(async (h) => {
       const blob = await fetch(base + h.file).then((r) => r.blob())
       return { id: h.id, notes: h.notes, photoName: `${h.id}.jpg`, photoData: await toJpegBase64(blob), photoUrl: base + h.file, credit: 'credit' in h ? h.credit : undefined }
     }))
     roster.value = ''
-    rules.value = rulesText
-    Object.assign(settings, SUNDAY)
+    rules.value = ''
+    const { date, start, end } = settings
+    Object.assign(settings, SUNDAY, keepDate ? { date, start, end } : {})
   }
+
 
   async function assessOne(h: HouseInput) {
     assessments[h.id] = { status: 'running' }
     if (!h.photoData) h.photoData = await toJpegBase64(await fetch(h.photoUrl).then((r) => r.blob())) // reopened operation
     for (let attempt = 0; ; attempt++) {
       try {
-        const data = await api<Assessment>('assess_house', { house_id: h.id, notes: h.notes, rules: rules.value, images: [{ name: h.photoName, data: h.photoData }], ...(sop.value ? { sop: sop.value } : {}) }, lang.value)
+        const data = await api<Assessment>('assess_house', { house_id: h.id, notes: h.notes, rules: rulesForAi.value, images: [{ name: h.photoName, data: h.photoData }], ...(sop.value ? { sop: sop.value } : {}) }, lang.value)
         assessments[h.id] = { status: 'done', data }
         return
       } catch (e) {
@@ -111,7 +121,7 @@ export const useOperation = defineStore('operation', () => {
   }
 
   async function planJob(extra: Record<string, unknown> = {}): Promise<Plan> {
-    const { job_id } = await api<{ job_id: string }>('plan_start', { houses: assessedList.value, roster: roster.value, rules: rules.value, settings: { ...settings }, ...extra }, lang.value)
+    const { job_id } = await api<{ job_id: string }>('plan_start', { houses: assessedList.value, roster: roster.value, rules: rulesForAi.value, settings: { ...settings }, ...extra }, lang.value)
     for (let i = 0; i < 120; i++) { // up to ~6 minutes
       await sleep(3000)
       const st = await api<{ status: string; stage: string; result?: Plan; error?: string }>('job_status', { job_id }, lang.value)
@@ -173,7 +183,7 @@ export const useOperation = defineStore('operation', () => {
     try {
       const answer = await api<string>('chat', {
         messages: chat.value, crew_plan: JSON.stringify(plan.value), job_cards: JSON.stringify(assessedList.value),
-        safety: 'Hazards are listed inside each job card.', roster: roster.value, rules: rules.value, ...(sop.value ? { sop: sop.value } : {}),
+        safety: 'Hazards are listed inside each job card.', roster: roster.value, rules: rulesForAi.value, ...(sop.value ? { sop: sop.value } : {}),
       }, lang.value)
       chat.value.push({ role: 'assistant', content: answer })
     } catch (e) {
@@ -187,7 +197,8 @@ export const useOperation = defineStore('operation', () => {
     houses.value = []
     roster.value = ''
     rules.value = ''
-    Object.assign(settings, { ...SUNDAY, date: new Date().toISOString().slice(0, 10) })
+    Object.assign(settings, { ...SUNDAY, date: today() })
+    sopOff.value = false
     opId.value = null
     opName.value = name
     offlineAt.value = 0
@@ -226,7 +237,7 @@ export const useOperation = defineStore('operation', () => {
     return {
       houses: houses.value.map(({ id, notes, photoName, photoKey, credit, photoData, photoUrl }) =>
         ({ id, notes, photoName, photoKey, credit, ...(withPhotos ? { photoData, photoUrl: /^(blob|data|https?):/.test(photoUrl) ? '' : photoUrl } : {}) })),
-      roster: roster.value, rules: rules.value, settings: { ...settings }, language: lang.value,
+      roster: roster.value, rules: rules.value, settings: { ...settings }, language: lang.value, // saved as typed; other_needs travel in settings
       assessments: Object.fromEntries(Object.entries(assessments).filter(([, a]) => a.data).map(([k, a]) => [k, a.data])),
       plan: plan.value, approved: approved.value, briefings: briefings.value, status: status.value,
       ...(withPhotos ? { sop: sop.value } : {}),
@@ -281,7 +292,7 @@ export const useOperation = defineStore('operation', () => {
   }
 
   return {
-    sop,
+    sop, sopOff,
     opId, opName, saving, offlineAt, status, save, open, startNew, snapshot, restore,
     houses, roster, rules, settings, lang, assessments, job, plan, approved, briefings, briefStatus, chat,
     assessedList, allAssessed, approvedCrews, crewKey, crewTitle: (c: { crew: string; house_id: string }) => crewTitle(c, i18n.global.t('wa.team')),

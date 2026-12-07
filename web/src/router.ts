@@ -18,6 +18,7 @@ const routes: RouteRecordRaw[] = [
     meta: { feature: 'accounts', module: 'M4' },
     children: [
       { path: '', component: () => import('./pages/DashboardPage.vue'), meta: { module: 'M4' } },
+      { path: 'operations', component: () => import('./pages/OperationsPage.vue'), meta: { module: 'M4' } },
       { path: 'operations/new', component: () => import('./pages/WizardPage.vue'), meta: { module: 'M2' } },
       { path: 'operations/:id', component: () => import('./pages/WizardPage.vue'), meta: { module: 'M2' } },
       { path: 'rosters', component: () => import('./pages/SavedPage.vue'), props: { kind: 'roster' }, meta: { module: 'M4' } },
