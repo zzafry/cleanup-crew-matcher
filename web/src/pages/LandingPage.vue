@@ -31,7 +31,7 @@ const previewRows = list('landing.preview.rows')
           <mark class="rounded-md bg-accent-soft px-1.5 py-0.5 text-accent-strong">{{ highlight[1] }}</mark>
         </p>
         <h1 class="max-w-[19ch] text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl">
-          {{ title[0] }} <span class="text-accent-strong">{{ title[1] }}</span> {{ title[2] }}
+          {{ title[0] }} <span class="text-accent-strong">{{ title[1] }}</span>{{ title[2] === '.' ? '' : ' ' }}{{ title[2] }}
         </h1>
         <i18n-t keypath="landing.lead" tag="p" class="mt-4 max-w-[58ch] text-base text-ink/80 sm:mt-6 sm:text-lg" scope="global">
           <template #planner><b class="font-bold text-ink">{{ $t('landing.planner') }}</b></template>

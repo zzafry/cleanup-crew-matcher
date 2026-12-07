@@ -7,7 +7,7 @@ const ms: typeof en = {
   nav: { operations: 'Operasi', dashboard: 'Papan pemuka', newOp: 'Operasi baharu', rosters: 'Senarai', rules: 'Peraturan', sop: 'SOP keselamatan', settings: 'Tetapan' },
   landing: {
     eyebrow: 'Bantuan banjir · AI di Amazon Bedrock',
-    title: ['Tugaskan sukarelawan ke rumah', 'rosak akibat banjir', 'dalam beberapa minit.'],
+    title: ['Tugaskan sukarelawan yang tepat ke setiap rumah', 'rosak akibat banjir', '.'],
     planner: 'Perancang pembersihan', lead: '{planner} untuk bantuan banjir. Muat naik gambar rumah dan senarai sukarelawan anda. AI menentukan siapa ke rumah mana, menyemak setiap peraturan keselamatan, dan menyediakan taklimat WhatsApp.',
     cta2: 'Cara ia berfungsi',
     badges: ['Peraturan disemak oleh kod, bukan diteka', 'Penyelaras meluluskan setiap pasukan', 'Dihoskan di AWS Malaysia', 'Bahasa Inggeris & Bahasa Melayu'],

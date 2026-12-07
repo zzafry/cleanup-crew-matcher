@@ -5,7 +5,7 @@ export default {
   nav: { operations: 'Operations', dashboard: 'Dashboard', newOp: 'New operation', rosters: 'Rosters', rules: 'Rules', sop: 'Safety SOP', settings: 'Settings' },
   landing: {
     eyebrow: 'Flood relief · AI on Amazon Bedrock',
-    title: ['Assign volunteers to', 'flood-damaged', 'houses in minutes.'], // the middle words are highlighted (bold, coral)
+    title: ['Assign the right volunteers to every', 'flood-damaged', 'house.'], // the middle words are highlighted (bold, coral)
     planner: 'clean-up planner', lead: 'A {planner} for flood relief. Upload house photos and your volunteer list. The AI decides who goes to which house, checks every safety rule, and prepares the WhatsApp briefings.',
     cta2: 'How it works',
     badges: ['Rules checked by code, not guessed', 'Coordinator approves every team', 'Hosted in AWS Malaysia', 'English & Bahasa Melayu'],
