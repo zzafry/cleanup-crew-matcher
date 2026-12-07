@@ -3,7 +3,7 @@ import type { Settings } from './types'
 // M1 demo sets. Files live in web/public/demo/ (credits for real photos: public/demo/real/CREDITS.md).
 export const SUNDAY: Settings = {
   date: '2026-11-15', start: '08:00', end: '12:00', min_age: 18, exact_age_required: true, max_crew_size: 5,
-  required_roles: ['team leader', 'first aider'], structural_not_ready: true, electrical_needs_electrician: true, bulky_needs_vehicle: true,
+  required_roles: ['team leader', 'first aider'], other_needs: [], structural_not_ready: true, electrical_needs_electrician: true, bulky_needs_vehicle: true,
 }
 
 const CC_BY_SA_4 = 'CC BY-SA 4.0'

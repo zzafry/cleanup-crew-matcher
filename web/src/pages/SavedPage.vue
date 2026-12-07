@@ -84,6 +84,6 @@ const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'medium' } as nev
       </div>
     </form>
     </Transition>
-    <SignupPanel v-if="kind === 'roster' && features.signupLink" :rosters="items" class="lg:col-span-2" @changed="load(); current?.id && open(current.id); useAccount().loadPending()" />
+    <SignupPanel v-if="kind === 'roster' && features.signupLink" :rosters="items" class="mt-6 lg:col-span-2" @changed="load(); current?.id && open(current.id); useAccount().loadPending()" />
   </section>
 </template>

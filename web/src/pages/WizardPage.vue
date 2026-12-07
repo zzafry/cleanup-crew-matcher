@@ -84,7 +84,7 @@ async function plan() {
   <SiteHeader v-if="!appMode" />
   <main class="mx-auto max-w-6xl pb-20" :class="appMode ? '' : 'px-4'">
     <div v-if="appMode" class="glass mb-4 flex flex-wrap items-center gap-3 rounded-3xl p-3">
-      <RouterLink to="/app" class="btn-ghost min-h-9 px-3 text-sm"><Icon name="left" :size="16" />{{ $t('op.back') }}</RouterLink>
+      <RouterLink to="/app/operations" class="btn-ghost min-h-9 px-3 text-sm"><Icon name="left" :size="16" />{{ $t('op.back') }}</RouterLink>
       <input v-model="op.opName" :placeholder="$t('op.name')" :aria-label="$t('op.name')" maxlength="120"
              class="min-h-10 min-w-48 flex-1 rounded-xl border border-line bg-canvas px-3 font-semibold text-ink" />
       <span class="text-sm" :class="op.saving.status === 'error' ? 'font-semibold text-bad' : 'text-muted'" role="status">

@@ -37,6 +37,11 @@ export const useOperation = defineStore('operation', () => {
   const saving = reactive({ status: 'idle' as Status, error: '', at: 0 })
   const offlineAt = ref(0) // M10: > 0 when the open operation is this device's offline copy (time it was saved)
 
+  // "Every team needs" items the coordinator typed in: the AI follows them as a rule (code checks only the fixed roles)
+  const rulesForAi = computed(() => {
+    const other = (settings.other_needs ?? []).filter((x) => x.trim())
+    return other.length ? `${rules.value}\n\nEvery team also needs: ${other.join('; ')}.` : rules.value
+  })
   const assessedList = computed(() => houses.value.map((h) => assessments[h.id]?.data).filter((a): a is Assessment => !!a))
   const allAssessed = computed(() => houses.value.length > 0 && houses.value.every((h) => assessments[h.id]?.status === 'done'))
   const crewKey = (c: { crew: string; house_id: string }) => `${c.crew}|${c.house_id}`
@@ -92,7 +97,7 @@ export const useOperation = defineStore('operation', () => {
     if (!h.photoData) h.photoData = await toJpegBase64(await fetch(h.photoUrl).then((r) => r.blob())) // reopened operation
     for (let attempt = 0; ; attempt++) {
       try {
-        const data = await api<Assessment>('assess_house', { house_id: h.id, notes: h.notes, rules: rules.value, images: [{ name: h.photoName, data: h.photoData }], ...(sop.value ? { sop: sop.value } : {}) }, lang.value)
+        const data = await api<Assessment>('assess_house', { house_id: h.id, notes: h.notes, rules: rulesForAi.value, images: [{ name: h.photoName, data: h.photoData }], ...(sop.value ? { sop: sop.value } : {}) }, lang.value)
         assessments[h.id] = { status: 'done', data }
         return
       } catch (e) {
@@ -116,7 +121,7 @@ export const useOperation = defineStore('operation', () => {
   }
 
   async function planJob(extra: Record<string, unknown> = {}): Promise<Plan> {
-    const { job_id } = await api<{ job_id: string }>('plan_start', { houses: assessedList.value, roster: roster.value, rules: rules.value, settings: { ...settings }, ...extra }, lang.value)
+    const { job_id } = await api<{ job_id: string }>('plan_start', { houses: assessedList.value, roster: roster.value, rules: rulesForAi.value, settings: { ...settings }, ...extra }, lang.value)
     for (let i = 0; i < 120; i++) { // up to ~6 minutes
       await sleep(3000)
       const st = await api<{ status: string; stage: string; result?: Plan; error?: string }>('job_status', { job_id }, lang.value)
@@ -178,7 +183,7 @@ export const useOperation = defineStore('operation', () => {
     try {
       const answer = await api<string>('chat', {
         messages: chat.value, crew_plan: JSON.stringify(plan.value), job_cards: JSON.stringify(assessedList.value),
-        safety: 'Hazards are listed inside each job card.', roster: roster.value, rules: rules.value, ...(sop.value ? { sop: sop.value } : {}),
+        safety: 'Hazards are listed inside each job card.', roster: roster.value, rules: rulesForAi.value, ...(sop.value ? { sop: sop.value } : {}),
       }, lang.value)
       chat.value.push({ role: 'assistant', content: answer })
     } catch (e) {
@@ -232,7 +237,7 @@ export const useOperation = defineStore('operation', () => {
     return {
       houses: houses.value.map(({ id, notes, photoName, photoKey, credit, photoData, photoUrl }) =>
         ({ id, notes, photoName, photoKey, credit, ...(withPhotos ? { photoData, photoUrl: /^(blob|data|https?):/.test(photoUrl) ? '' : photoUrl } : {}) })),
-      roster: roster.value, rules: rules.value, settings: { ...settings }, language: lang.value,
+      roster: roster.value, rules: rules.value, settings: { ...settings }, language: lang.value, // saved as typed; other_needs travel in settings
       assessments: Object.fromEntries(Object.entries(assessments).filter(([, a]) => a.data).map(([k, a]) => [k, a.data])),
       plan: plan.value, approved: approved.value, briefings: briefings.value, status: status.value,
       ...(withPhotos ? { sop: sop.value } : {}),

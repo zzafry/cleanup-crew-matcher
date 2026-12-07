@@ -15,14 +15,16 @@ const { t, te, locale } = useI18n()
 const rows = ref<string[][]>([])
 const unclear = ref(new Set<number>())
 const asText = ref(false)
-let emitted = ''
+// Re-read the table whenever the roster differs from what the table shows. (Comparing with the last value this
+// editor wrote missed outside changes: "Clear" after "Upload demo roster" left the old rows on screen.)
+const shown = () => (rows.value.length ? toCsv(rows.value) : '')
 watch(text, (v) => {
-  if (v === emitted) return
+  if (v === shown()) return
   rows.value = parseCsv(v)
   unclear.value = new Set()
   asText.value = !!v.trim() && (rows.value[0]?.length ?? 0) < 3 // not a table: show it as text
 }, { immediate: true })
-function commit() { emitted = toCsv(rows.value); text.value = rows.value.length ? emitted : '' }
+function commit() { text.value = shown() }
 
 const header = computed(() => rows.value[0] ?? COLUMNS)
 const label = (h: string) => (te(`roster.col.${h}`) ? t(`roster.col.${h}`) : h)

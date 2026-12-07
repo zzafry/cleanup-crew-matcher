@@ -1,13 +1,16 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { sectionLabel } from '../../lib/briefing'
 import type { Assessment, HouseInput } from '../../lib/types'
 import { useOperation } from '../../stores/operation'
 import Chip from '../Chip.vue'
 import Icon from '../Icon.vue'
+import PhotoViewer from '../PhotoViewer.vue'
 
 defineProps<{ house: HouseInput; status?: string; data?: Assessment; error?: string }>()
 defineEmits<{ retry: [] }>()
 const op = useOperation()
+const big = ref(false) // photo shown full size
 const sectionTitle = (id: string) => op.sop?.sections.find((s) => s.id === id)?.title ?? ''
 const PRIO = { High: 'bad', Medium: 'warn', Low: 'ok' } as const
 // One tag per kind of hazard; every hazard is still listed in full below.
@@ -17,7 +20,8 @@ const tags = (d: Assessment) => [...new Map(d.hazards.map((z) => [`${z.category}
 <template>
   <article class="glass overflow-hidden rounded-3xl">
     <div class="relative">
-      <img :src="house.photoUrl" :alt="house.id" class="aspect-[2/1] w-full object-cover sm:aspect-[16/9]" />
+      <button type="button" class="block w-full overflow-hidden" :aria-label="$t('photo.view', { id: house.id })" @click="big = true"><img :src="house.photoUrl" :alt="house.id" class="aspect-[2/1] w-full object-cover transition-transform duration-300 hover:scale-105 sm:aspect-[16/9]" /></button>
+      <PhotoViewer v-model="big" :src="house.photoUrl" :alt="house.id" :caption="[house.id, house.credit].filter(Boolean).join(' · ')" />
       <div class="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
         <span class="rounded-full bg-ink px-3 py-1 text-sm font-bold text-canvas shadow">{{ house.id }}</span>
         <Chip v-if="data" :tone="PRIO[data.priority]">{{ $t(`assess.priority.${data.priority}`) }}</Chip>
