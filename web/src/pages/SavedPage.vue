@@ -44,7 +44,7 @@ const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'medium' } as nev
 </script>
 
 <template>
-  <section class="mx-auto grid max-w-6xl gap-5 lg:grid-cols-[320px_1fr]">
+  <section class="mx-auto grid max-w-6xl gap-5 lg:grid-cols-[320px_1fr] [&>*]:min-w-0"><!-- min-w-0: the wide roster table scrolls inside its box, not the page -->
     <div>
       <header class="mb-4 flex items-center justify-between">
         <h1 class="text-2xl font-bold">{{ kind === 'roster' ? $t('saved.rosters') : $t('saved.rules') }}</h1>
@@ -62,6 +62,9 @@ const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'medium' } as nev
       </ul>
     </div>
     <form v-if="current" class="glass rounded-3xl p-5" @submit.prevent="save">
+      <div class="mb-3 flex justify-end">
+        <button type="button" class="btn-ghost min-h-9 px-3 text-sm" @click="current = null"><Icon name="x" :size="16" />{{ $t('saved.close') }}</button>
+      </div>
       <label class="block text-sm font-semibold">{{ $t('saved.name') }}
         <input v-model="current.name" required maxlength="120" class="mt-1 min-h-11 w-full rounded-xl border border-line bg-canvas px-3 font-normal text-ink" />
       </label>

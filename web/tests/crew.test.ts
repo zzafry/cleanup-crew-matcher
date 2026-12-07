@@ -1,13 +1,19 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { sectionLabel } from '../src/lib/briefing.ts'
 import { crewTitle } from '../src/lib/crew.ts'
 
 test('crew titles name the house once', () => {
   const t = (crew: string, house_id: string) => crewTitle({ crew, house_id })
-  assert.equal(t('Crew B1', 'B1'), 'Crew B1')
-  assert.equal(t('Crew R2-A', 'R2'), 'Crew R2-A')
+  assert.equal(t('Crew B1', 'B1'), 'Team B1')
+  assert.equal(t('Crew R2-A', 'R2'), 'Team R2-A')
   assert.equal(t('A', 'B1'), 'A · B1')
-  assert.equal(t('Crew B10', 'B1'), 'Crew B10 · B1') // B10 is another house
+  assert.equal(t('Crew B10', 'B1'), 'Team B10 · B1') // B10 is another house
+  assert.equal(crewTitle({ crew: 'Crew B1', house_id: 'B1' }, 'Pasukan'), 'Pasukan B1')
   assert.equal(t('-', 'B4'), 'B4')
   assert.equal(t('x', 'a.b'), 'x · a.b') // dots in an id are not regex wildcards
+})
+
+test('SOP sections show as plain numbers', () => {
+  assert.deepEqual(['§3.2', '1', '2.2', ' § 4 '].map(sectionLabel), ['3.2', '1.0', '2.2', '4.0'])
 })

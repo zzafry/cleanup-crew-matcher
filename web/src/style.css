@@ -64,7 +64,8 @@
   --color-bad: var(--bad); --color-bad-soft: var(--bad-soft);
 }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; font-size: 15px; } /* phones: every rem-based size ~6% smaller */
+@media (min-width: 640px) { html { font-size: 16px; } }
 body {
   margin: 0;
   font-family: var(--font-sans);
@@ -112,6 +113,11 @@ body::before {
   background-image: var(--accent-grad);
   box-shadow: 0 8px 20px rgb(178 58 43 / 0.3);
 }
+/* the one main action of a wizard step: sticks to the bottom of the screen while the step is in view */
+@utility action-bar {
+  @apply glass sticky bottom-3 z-20 flex flex-wrap items-center gap-2 rounded-[1.75rem] p-2 sm:ml-auto sm:w-fit sm:max-w-full; /* phone: full width; computer: compact, on the right */
+  & > .btn-primary { @apply min-w-0 flex-1 sm:flex-none; }
+}
 @utility btn-ghost { @apply btn glass text-ink hover:bg-surface-solid; }
 @utility btn-dark { @apply btn bg-ink text-canvas hover:-translate-y-px; }
 /* buttons on a coral card */
@@ -126,6 +132,19 @@ body::before {
 .page-leave-active { transition: opacity 0.14s ease-in; }
 .page-enter-from { opacity: 0; transform: translateY(8px); }
 .page-leave-to { opacity: 0; }
+/* phone menu (NavDrawer.vue) */
+.drawer-enter-active, .drawer-leave-active { transition: opacity 0.3s var(--ease-out); }
+.drawer-enter-active .drawer-panel, .drawer-leave-active .drawer-panel { transition: transform 0.35s var(--ease-out); }
+.drawer-enter-from, .drawer-leave-to { opacity: 0; }
+.drawer-enter-from .drawer-panel, .drawer-leave-to .drawer-panel { transform: translateX(-105%); }
+/* folded sections (<details class="fold">): "Edit" shows only while folded */
+.fold > summary { list-style: none; } .fold > summary::-webkit-details-marker { display: none; }
+.fold[open] .fold-hint { display: none; }
+/* the visible Hide / Show button of a folded section */
+.fold-toggle { @apply rounded-full bg-surface-solid px-3 py-1.5 text-sm font-semibold text-accent-strong shadow-sm; }
+.fold[open] .when-closed, .fold:not([open]) .when-open { display: none; }
+/* sideways sliders: no scrollbar, but still scrollable by touch, trackpad, keyboard and the arrow buttons */
+.slider { scrollbar-width: none; } .slider::-webkit-scrollbar { display: none; }
 /* loading placeholder */
 .shimmer { background: linear-gradient(90deg, var(--line) 25%, var(--surface-solid) 50%, var(--line) 75%) 0 0 / 200% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { to { background-position: -200% 0; } }

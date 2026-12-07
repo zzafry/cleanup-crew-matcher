@@ -17,6 +17,7 @@ import { useOperation } from '../stores/operation'
 const op = useOperation()
 const { tm, rt } = useI18n()
 const stepNames = computed(() => (tm('steps') as Parameters<typeof rt>[0][]).map((s) => rt(s)))
+const stepHints = computed(() => (tm('stepHints') as Parameters<typeof rt>[0][]).map((s) => rt(s)))
 const route = useRoute()
 const router = useRouter()
 const step = computed(() => Math.min(5, Math.max(1, Number(route.query.step) || 1)))
@@ -27,7 +28,7 @@ const appMode = computed(() => route.path.startsWith('/app'))
 const loadError = ref('')
 
 // M9: demo mode keeps the operation in this browser only, so a refresh does not lose it.
-const DEMO_KEY = 'ccm-demo-v1'
+const DEMO_KEY = 'ccm-demo-v2' // v2: the demo roster is added by the visitor; v1 sessions had it filled in
 const restored = ref(false)
 function restoreDemo() {
   try {
@@ -91,10 +92,10 @@ async function plan() {
       </span>
       <button class="btn-primary min-h-10" :disabled="!op.houses.length || op.saving.status === 'running'" @click="op.save()">{{ $t('op.save') }}</button>
     </div>
-    <div v-if="!appMode && op.houses.length" class="glass mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3 text-sm" role="status">
-      <span class="text-muted">{{ restored ? $t('op.restored') : $t('op.demoNote') }}</span>
-      <button class="btn-ghost min-h-9 px-3 text-sm" @click="startOver"><Icon name="refresh" :size="16" />{{ $t('op.startOver') }}</button>
-    </div>
+    <p v-if="!appMode && op.houses.length" class="mb-3 flex flex-wrap items-center gap-x-2 px-1 text-xs text-muted" role="status">
+      {{ restored ? $t('op.restored') : $t('op.demoNote') }}
+      <button class="inline-flex min-h-8 items-center gap-1 font-semibold text-accent-strong underline" @click="startOver"><Icon name="refresh" :size="14" />{{ $t('op.startOver') }}</button>
+    </p>
     <p v-if="op.offlineAt" class="mb-4 rounded-2xl bg-warn-soft p-3 text-sm font-semibold text-warn" role="status">
       {{ $t('offline.copy', { time: new Date(op.offlineAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) }) }}
     </p>
@@ -102,8 +103,19 @@ async function plan() {
       <Icon name="shield" :size="16" />{{ $t('op.piiHidden') }}
     </p>
     <p v-if="loadError" class="glass mb-4 rounded-2xl p-4 font-semibold text-bad" role="alert">{{ loadError }}</p>
-    <nav class="sticky top-2 z-10 mb-6" aria-label="Steps">
-      <ol class="flex gap-1 overflow-x-auto rounded-full border border-line bg-surface-solid p-1.5 shadow-md">
+    <nav class="sticky top-2 z-10 mb-3" :aria-label="$t('stepsLabel')">
+      <!-- phone: where you are, with arrows; computer: every step -->
+      <div class="flex items-center gap-2 rounded-full border border-line bg-surface-solid p-1.5 shadow-md sm:hidden">
+        <button class="grid size-10 shrink-0 place-items-center rounded-full bg-canvas disabled:opacity-40" :disabled="step === 1" :aria-label="$t('back')" @click="go(step - 1)"><Icon name="left" :size="18" /></button>
+        <div class="min-w-0 flex-1 text-center">
+          <p class="truncate text-sm font-bold">{{ $t('stepOf', { n: step, total: 5 }) }} · {{ stepNames[step - 1] }}</p>
+          <p class="mt-1 flex justify-center gap-1.5" aria-hidden="true">
+            <span v-for="i in 5" :key="i" class="h-1.5 rounded-full transition-all" :class="i === step ? 'w-5 bg-accent' : i < step || reachable(i) ? 'w-1.5 bg-ink/50' : 'w-1.5 bg-line'" />
+          </p>
+        </div>
+        <button class="grid size-10 shrink-0 place-items-center rounded-full bg-canvas disabled:opacity-40" :disabled="step === 5 || !reachable(step + 1)" :aria-label="$t('next')" @click="go(step + 1)"><Icon name="right" :size="18" /></button>
+      </div>
+      <ol class="hidden gap-1 rounded-full border border-line bg-surface-solid p-1.5 shadow-md sm:flex">
         <li v-for="(s, i) in stepNames" :key="i" class="flex-1">
           <button class="flex w-full min-w-max items-center justify-center gap-2 rounded-full px-3 py-2 text-sm font-semibold transition-colors"
                   :class="step === i + 1 ? 'bg-ink text-canvas' : reachable(i + 1) ? 'text-ink hover:bg-surface-solid' : 'cursor-not-allowed text-muted opacity-60'"
@@ -113,6 +125,7 @@ async function plan() {
         </li>
       </ol>
     </nav>
+    <p class="mb-5 px-1 text-sm text-muted sm:text-base">{{ stepHints[step - 1] }}</p>
 
     <Transition name="page" mode="out-in">
       <StepInputs v-if="step === 1" :app-mode="appMode" @assess="assess" />
@@ -122,10 +135,6 @@ async function plan() {
       <StepAsk v-else />
     </Transition>
 
-    <div class="mt-8 flex justify-between">
-      <button v-if="step > 1" class="btn-ghost" @click="go(step - 1)"><Icon name="left" />{{ $t('back') }}</button><span v-else />
-      <button v-if="step < 5" class="btn-ghost" :disabled="!reachable(step + 1)" @click="go(step + 1)">{{ $t('next') }}<Icon name="right" /></button>
-    </div>
   </main>
   </div>
 </template>

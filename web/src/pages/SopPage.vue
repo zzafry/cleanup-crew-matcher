@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { sectionLabel } from '../lib/briefing'
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Icon from '../components/Icon.vue'
@@ -81,7 +82,7 @@ const shown = () => draft.value ?? saved.value?.data ?? null
     <article v-if="shown()" class="glass rounded-3xl p-6">
       <h2 class="text-xl font-bold">{{ shown()!.title }}</h2>
       <section v-for="s in shown()!.sections" :id="`sop-${s.id}`" :key="s.id + s.title" class="mt-4 border-t border-line pt-3">
-        <h3 class="font-semibold"><span class="mr-2 rounded-md bg-accent-soft px-1.5 py-0.5 font-mono text-sm text-accent-strong">§{{ s.id }}</span>{{ s.title }}</h3>
+        <h3 class="font-semibold"><span class="mr-2 rounded-md bg-accent-soft px-1.5 py-0.5 font-mono text-sm text-accent-strong">{{ sectionLabel(s.id) }}</span>{{ s.title }}</h3>
         <p class="mt-1 whitespace-pre-line text-sm text-muted">{{ s.text }}</p>
       </section>
     </article>
