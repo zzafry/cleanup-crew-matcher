@@ -43,8 +43,8 @@ const highlight = list('landing.highlight')
     </section>
 
     <section id="how" class="mt-6 scroll-mt-8 sm:mt-10" aria-labelledby="h-how"><!-- no panel behind: the step cards stand on their own -->
-      <h2 id="h-how" class="text-3xl font-extrabold tracking-normal sm:text-4xl">{{ $t('landing.howTitle') }}</h2>
-      <span class="mt-2 block h-1.5 w-16 rounded-full bg-accent" aria-hidden="true" /><!-- coral underline -->
+      <!-- coral underline as wide as the title -->
+      <h2 id="h-how" class="inline-block border-b-[6px] border-accent pb-2 text-3xl font-extrabold tracking-normal sm:text-4xl">{{ $t('landing.howTitle') }}</h2>
       <HowCarousel class="mt-4" :steps="how" :icons="HOW_ICONS" />
     </section>
 
