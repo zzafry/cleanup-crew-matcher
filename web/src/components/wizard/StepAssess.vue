@@ -19,7 +19,7 @@ const done = computed(() => op.houses.filter((h) => op.assessments[h.id]?.status
         </div>
       </div>
     </div>
-    <div class="grid gap-5 md:grid-cols-2 lg:gap-6 xl:grid-cols-3">
+    <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
       <HouseResult v-for="(h, i) in op.houses" :key="h.id" class="rise" :style="{ '--i': i }" :house="h" v-bind="op.assessments[h.id]" @retry="op.assessOne(h)" />
     </div>
     <div class="action-bar">

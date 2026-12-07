@@ -20,7 +20,7 @@ const highlight = list('landing.highlight')
 <template>
   <div><!-- one root element, so page transitions can animate it -->
   <SiteHeader cta />
-  <main class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 pb-28 sm:pb-16">
+  <main class="mx-auto max-w-6xl px-4 pb-28 sm:pb-16">
     <section class="py-5 sm:py-12 md:py-20">
       <div class="rise">
         <!-- who it is for: plain bold text with an icon, "volunteer coordinators" marked like a highlighter -->

@@ -16,7 +16,7 @@ const links = [
 </script>
 
 <template>
-  <header class="mx-auto flex max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-10 py-3 sm:justify-between sm:py-5">
+  <header class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:justify-between sm:py-5">
     <button class="glass grid size-11 shrink-0 place-items-center rounded-full sm:hidden" :aria-label="$t('shell.open')" :aria-expanded="menu" @click="menu = true"><Icon name="menu" /></button>
     <Logo />
     <!-- computer and tablet -->

@@ -94,7 +94,7 @@ const dayLabel = (iso: string) => d(new Date(`${iso}T00:00:00`), { day: 'numeric
     </form>
   </section>
 
-  <section v-else class="mx-auto max-w-7xl">
+  <section v-else class="mx-auto max-w-6xl">
     <header class="rise mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
         <h1 class="text-3xl font-bold tracking-tight md:text-4xl">{{ greeting }}, {{ account.me.org.name }}</h1>

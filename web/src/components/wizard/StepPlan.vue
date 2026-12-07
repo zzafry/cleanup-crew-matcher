@@ -98,7 +98,7 @@ const tiles = computed(() => [
         <span v-if="op.plan.replan.summary" class="block text-muted">{{ op.plan.replan.summary }}</span>
       </div>
 
-      <div class="grid gap-5 md:grid-cols-2 lg:gap-6">
+      <div class="grid gap-5 md:grid-cols-2">
         <CrewCard v-for="(c, i) in op.plan.crews" :key="op.crewKey(c)" class="rise" :style="{ '--i': Math.min(i, 9) + 5 }" :crew="c" :blocked="blocked"
                   :approved="op.approved.includes(op.crewKey(c))" @approve="op.toggleApprove(op.crewKey(c), $event)" />
       </div>

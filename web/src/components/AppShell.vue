@@ -38,7 +38,7 @@ const menu = ref(false) // phone menu open
       </div>
       <ShellNav :narrow="narrow" class="flex flex-1 flex-col" />
     </aside>
-    <main class="min-w-0 p-3 md:p-6 lg:p-10">
+    <main class="min-w-0 p-3 md:p-6">
       <div class="mb-2 hidden justify-end md:flex"><ThemeToggle /></div>
       <p v-if="error" class="glass rounded-2xl p-4 font-semibold text-bad" role="alert">{{ error }}</p>
       <RouterView v-else-if="account.me" v-slot="{ Component, route }">

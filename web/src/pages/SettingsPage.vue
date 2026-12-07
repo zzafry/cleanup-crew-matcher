@@ -47,7 +47,7 @@ const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'short', timeStyl
 </script>
 
 <template>
-  <section class="mx-auto max-w-6xl space-y-5">
+  <section class="mx-auto max-w-5xl space-y-5">
     <h1 class="text-3xl font-bold tracking-tight">{{ $t('settings.title') }}</h1>
     <p v-if="msg" class="rounded-2xl bg-bad-soft p-3 text-sm font-semibold text-bad" role="alert">{{ msg }}</p>
 
