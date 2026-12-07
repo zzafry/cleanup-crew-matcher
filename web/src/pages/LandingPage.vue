@@ -10,7 +10,6 @@ import StatTile from '../components/StatTile.vue'
 const STAT_ICONS = ['shield', 'spark', 'home', 'check']
 const FEATURE_ICONS = ['alert', 'refresh', 'upload', 'users', 'shield', 'cloud', 'print', 'camera']
 const PROBLEM_ICONS = ['users', 'alert', 'home']
-const AWS = ['Amazon CloudFront', 'Amazon S3', 'Amazon API Gateway', 'AWS Lambda', 'Amazon DynamoDB', 'Amazon Bedrock · Claude']
 
 // Lists from the translation files, resolved for the current language.
 const { tm, rt } = useI18n()
@@ -75,7 +74,7 @@ const previewRows = list('landing.preview.rows')
     <section class="mt-14 sm:mt-24" aria-labelledby="h-features">
       <div class="flex items-end justify-between gap-3">
         <h2 id="h-features" class="max-w-[24ch] text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl">{{ $t('landing.featuresTitle') }}</h2>
-        <span class="hidden shrink-0 gap-2 sm:flex">
+        <span class="flex shrink-0 gap-2">
           <button class="glass grid size-10 place-items-center rounded-full" :aria-label="$t('back')" @click="slide(-1)"><Icon name="left" :size="18" /></button>
           <button class="glass grid size-10 place-items-center rounded-full" :aria-label="$t('next')" @click="slide(1)"><Icon name="right" :size="18" /></button>
         </span>
@@ -112,18 +111,6 @@ const previewRows = list('landing.preview.rows')
       </ol>
     </section>
 
-    <section class="glass mt-5 rounded-[2rem] p-5 sm:p-8">
-      <div aria-labelledby="h-aws">
-        <h2 id="h-aws" class="text-xl font-bold tracking-tight sm:text-2xl">{{ $t('landing.awsTitle') }}</h2>
-        <p class="mt-2 text-muted">{{ $t('landing.awsLead') }}</p>
-        <ol class="mt-4 flex flex-wrap items-center gap-1.5 text-xs font-semibold sm:gap-2 sm:text-sm">
-          <template v-for="(a, i) in AWS" :key="a">
-            <li class="rounded-xl bg-surface-solid px-3 py-2 shadow-sm">{{ a }}</li>
-            <li v-if="i < AWS.length - 1" aria-hidden="true" class="text-muted">→</li>
-          </template>
-        </ol>
-      </div>
-    </section>
 
     <section class="card-accent mt-14 overflow-hidden rounded-[2rem] p-6 sm:mt-24 sm:p-10 md:p-14">
       <h2 class="max-w-[20ch] text-2xl font-bold tracking-tight sm:text-3xl md:text-5xl">{{ $t('landing.ctaTitle') }}</h2>

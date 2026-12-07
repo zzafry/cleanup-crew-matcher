@@ -60,7 +60,7 @@ export default {
   ],
   steps: ['Inputs', 'Assess', 'Team plan', 'Approve & brief', 'Ask'],
   inputs: {
-    hide: 'Hide', show: 'Show', demoRoster: 'Use demo roster (18 volunteers)', edit: 'Edit', ruleCount: '{n} rules', demoTitle: 'Demo mode', demoLead: 'Load a ready-made operation, or use your own photos and roster. Your work stays only in this browser.',
+    hide: 'Hide', show: 'Show', demoRoster: 'Upload demo roster (18 volunteers)', edit: 'Edit', ruleCount: '{n} rules', demoTitle: 'Demo mode', demoLead: 'Load a ready-made operation, or use your own photos and roster. Your work stays only in this browser.',
     demoKampung: 'Demo village (4 houses)', demoReal: 'Real flood photos (3 houses, shows safety hand-offs)', loading: 'Loading…',
     housesTitle: 'Houses', housesHint: 'One photo per house, named after the house (H1.jpg…). No faces, number plates or house numbers. Up to {max}.',
     addPhotos: 'Add house photos', houseId: 'House ID', notes: 'Notes', notesHint: 'ID ; area, distance ; house type ; residents ; work needed', remove: 'Remove {id}',

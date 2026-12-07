@@ -28,7 +28,7 @@ const appMode = computed(() => route.path.startsWith('/app'))
 const loadError = ref('')
 
 // M9: demo mode keeps the operation in this browser only, so a refresh does not lose it.
-const DEMO_KEY = 'ccm-demo-v1'
+const DEMO_KEY = 'ccm-demo-v2' // v2: the demo roster is added by the visitor; v1 sessions had it filled in
 const restored = ref(false)
 function restoreDemo() {
   try {
