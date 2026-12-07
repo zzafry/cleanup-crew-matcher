@@ -1,11 +1,13 @@
-# Cleanup Crew Matcher v2 (Vue)
+# Cleanup Crew Matcher: web app (Vue 3)
 
-Plan, modules and on/off switches: [`../docs/v2/PLAN.md`](../docs/v2/PLAN.md). Module switches: `src/config/features.ts`.
+The live app. Setup, private settings and how to contribute: [`../CONTRIBUTING.md`](../CONTRIBUTING.md).
 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm run build    # type-check + build to dist/
+npm run build    # type check + build to dist/
 ```
 
-v1 (`../frontend/index.html`) stays the live site until v2 is switched on.
+- Screen text: `src/i18n/en.ts` and `src/i18n/ms.ts`
+- Pages: `src/pages/`; demo steps: `src/components/wizard/`; shared logic: `src/lib/`; state: `src/stores/`
+- Module switches: `src/config/features.ts`; module plan: [`../docs/v2/PLAN.md`](../docs/v2/PLAN.md)
