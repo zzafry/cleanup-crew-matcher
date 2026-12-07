@@ -26,7 +26,7 @@ const TONE = { draft: 'plain', assessed: 'accent', planned: 'warn', approved: 'o
 </script>
 
 <template>
-  <section class="mx-auto max-w-5xl">
+  <section class="mx-auto max-w-6xl">
     <header class="rise mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
         <h1 class="text-3xl font-bold tracking-tight">{{ $t('ops.title') }}</h1>

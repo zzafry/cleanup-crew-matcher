@@ -33,7 +33,7 @@ const ICONS = ['users', 'shield', 'cloud']
 <template>
   <div><!-- one root element, so page transitions can animate it -->
   <SiteHeader />
-  <main class="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-16 pt-4 md:grid-cols-[1fr_minmax(0,440px)] md:pt-12">
+  <main class="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:px-10 pb-16 pt-4 md:grid-cols-[1fr_minmax(0,440px)] md:pt-12">
     <section>
       <p class="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3 py-1 text-sm font-semibold text-accent-strong"><Icon name="spark" :size="16" />{{ $t('account.eyebrow') }}</p>
       <h1 class="mt-4 max-w-[18ch] text-4xl font-extrabold leading-[1.05] tracking-tight md:text-5xl">{{ $t('account.signInTitle') }}</h1>

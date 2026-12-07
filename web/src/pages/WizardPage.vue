@@ -82,7 +82,7 @@ async function plan() {
 <template>
   <div><!-- one root element, so page transitions can animate it -->
   <SiteHeader v-if="!appMode" />
-  <main class="mx-auto max-w-6xl pb-20" :class="appMode ? '' : 'px-4'">
+  <main class="mx-auto max-w-7xl pb-20" :class="appMode ? '' : 'px-4 sm:px-6 lg:px-10'">
     <div v-if="appMode" class="glass mb-4 flex flex-wrap items-center gap-3 rounded-3xl p-3">
       <RouterLink to="/app/operations" class="btn-ghost min-h-9 px-3 text-sm"><Icon name="left" :size="16" />{{ $t('op.back') }}</RouterLink>
       <input v-model="op.opName" :placeholder="$t('op.name')" :aria-label="$t('op.name')" maxlength="120"

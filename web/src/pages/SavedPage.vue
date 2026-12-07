@@ -46,7 +46,7 @@ const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'medium' } as nev
 </script>
 
 <template>
-  <section class="mx-auto grid max-w-6xl gap-5 lg:grid-cols-[320px_1fr] [&>*]:min-w-0"><!-- min-w-0: the wide roster table scrolls inside its box, not the page -->
+  <section class="mx-auto grid max-w-7xl gap-5 lg:gap-7 lg:grid-cols-[320px_1fr] [&>*]:min-w-0"><!-- min-w-0: the wide roster table scrolls inside its box, not the page -->
     <div>
       <header class="mb-4 flex items-center justify-between">
         <h1 class="text-2xl font-bold">{{ kind === 'roster' ? $t('saved.rosters') : $t('saved.rules') }}</h1>
