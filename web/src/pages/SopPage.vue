@@ -2,6 +2,7 @@
 import { sectionLabel } from '../lib/briefing'
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import Icon from '../components/Icon.vue'
 import { orgApi, type SavedSummary } from '../lib/org'
 import { readSop } from '../lib/sop'
@@ -11,6 +12,7 @@ import { useOperation } from '../stores/operation'
 // M6: the organisation's safety SOP, copied once into numbered sections. Hazards and chat cite it.
 const { t, d } = useI18n()
 const op = useOperation()
+const back = String(useRoute().query.back ?? '').startsWith('/app/operations') ? String(useRoute().query.back) : '' // only our own pages
 const saved = ref<(SavedSummary & { data?: Sop }) | null>(null)
 const draft = ref<Sop | null>(null)
 const busy = ref(0)
@@ -54,6 +56,7 @@ const shown = () => draft.value ?? saved.value?.data ?? null
 <template>
   <section class="mx-auto max-w-4xl space-y-5">
     <header>
+      <RouterLink v-if="back" :to="back" class="btn-ghost mb-3 min-h-10 text-sm"><Icon name="left" :size="16" />{{ $t('sop.backToOp') }}</RouterLink>
       <h1 class="text-3xl font-bold tracking-tight">{{ $t('sop.title') }}</h1>
       <p class="mt-2 max-w-[70ch] text-muted">{{ $t('sop.lead') }}</p>
     </header>

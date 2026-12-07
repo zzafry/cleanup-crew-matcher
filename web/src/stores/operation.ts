@@ -18,9 +18,11 @@ export const useOperation = defineStore('operation', () => {
   const houses = ref<HouseInput[]>([])
   const roster = ref('')
   const rules = ref('')
-  const settings = reactive<Settings>({ ...SUNDAY, date: new Date().toISOString().slice(0, 10) })
+  const today = () => new Date().toLocaleDateString('en-CA') // YYYY-MM-DD in Malaysian time, not UTC (UTC is yesterday before 8 am)
+  const settings = reactive<Settings>({ ...SUNDAY, date: today() })
   const lang = ref<Lang>('English')
   const sop = ref<Sop | null>(null) // M6: the organisation's safety SOP, cited in hazards and chat
+  const sopOff = ref(false) // the coordinator chose "Don't use" for this operation
 
   const assessments = reactive<Record<string, { status: Status; data?: Assessment; error?: string }>>({})
   const job = reactive({ status: 'idle' as Status, stage: '', error: '' })
@@ -69,18 +71,21 @@ export const useOperation = defineStore('operation', () => {
     delete assessments[id]
   }
 
-  async function loadDemo(set: DemoSet) {
+  // Demo photos only: the roster and rules are added by the visitor ("Upload demo roster", "Use demo rules").
+  // Signed in, the operation keeps its own date so the dashboard calendar stays right; the demo uses its Sunday.
+  async function loadDemo(set: DemoSet, keepDate = false) {
     resetResults()
     const base = import.meta.env.BASE_URL + 'demo/'
-    const rulesText = await fetch(base + 'rules_sunday.txt').then((r) => r.text()) // the roster is added by the visitor ("Use demo roster")
     houses.value = await Promise.all(DEMO_SETS[set].houses.map(async (h) => {
       const blob = await fetch(base + h.file).then((r) => r.blob())
       return { id: h.id, notes: h.notes, photoName: `${h.id}.jpg`, photoData: await toJpegBase64(blob), photoUrl: base + h.file, credit: 'credit' in h ? h.credit : undefined }
     }))
     roster.value = ''
-    rules.value = rulesText
-    Object.assign(settings, SUNDAY)
+    rules.value = ''
+    const { date, start, end } = settings
+    Object.assign(settings, SUNDAY, keepDate ? { date, start, end } : {})
   }
+
 
   async function assessOne(h: HouseInput) {
     assessments[h.id] = { status: 'running' }
@@ -187,7 +192,8 @@ export const useOperation = defineStore('operation', () => {
     houses.value = []
     roster.value = ''
     rules.value = ''
-    Object.assign(settings, { ...SUNDAY, date: new Date().toISOString().slice(0, 10) })
+    Object.assign(settings, { ...SUNDAY, date: today() })
+    sopOff.value = false
     opId.value = null
     opName.value = name
     offlineAt.value = 0
@@ -281,7 +287,7 @@ export const useOperation = defineStore('operation', () => {
   }
 
   return {
-    sop,
+    sop, sopOff,
     opId, opName, saving, offlineAt, status, save, open, startNew, snapshot, restore,
     houses, roster, rules, settings, lang, assessments, job, plan, approved, briefings, briefStatus, chat,
     assessedList, allAssessed, approvedCrews, crewKey, crewTitle: (c: { crew: string; house_id: string }) => crewTitle(c, i18n.global.t('wa.team')),

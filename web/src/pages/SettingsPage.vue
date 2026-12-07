@@ -19,10 +19,11 @@ const sent = ref<{ email: string; code: string } | null>(null)
 const isAdmin = () => account.me?.role === 'admin'
 
 async function load() {
+  if (!account.me?.org) return // e.g. right after "Delete everything"
   team.value = await orgApi('members')
   log.value = (await orgApi<{ entries: typeof log.value }>('audit')).entries
 }
-onMounted(load)
+onMounted(() => load().catch((e) => (msg.value = (e as Error).message)))
 
 async function act(fn: () => Promise<unknown>) {
   msg.value = ''

@@ -62,7 +62,7 @@ onMounted(async () => {
   } catch (e) { loadError.value = (e as Error).message }
 })
 // Save automatically after each milestone: assessed, planned or re-planned, approvals changed, briefings written.
-watch(() => [op.status, op.approved.join(), op.briefings.length, op.plan], () => {
+watch(() => [op.status, op.approved.join(), op.briefings.length, op.plan, op.settings.date, op.settings.start, op.settings.end], () => {
   if (appMode.value && op.houses.length && !op.offlineAt) op.save().then(() => {
     if (!route.params.id && op.opId) router.replace({ path: `/app/operations/${op.opId}`, query: route.query })
   })

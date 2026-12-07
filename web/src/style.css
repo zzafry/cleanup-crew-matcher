@@ -145,6 +145,9 @@ body::before {
 .fold[open] .when-closed, .fold:not([open]) .when-open { display: none; }
 /* sideways sliders: no scrollbar, but still scrollable by touch, trackpad, keyboard and the arrow buttons */
 .slider { scrollbar-width: none; } .slider::-webkit-scrollbar { display: none; }
+/* step 1: numbered boxes and their inputs */
+.step-no { @apply grid size-7 shrink-0 place-items-center rounded-full bg-ink text-sm font-bold text-canvas; }
+.field { @apply w-full rounded-lg border border-line bg-canvas px-2 py-1.5 text-sm text-ink; }
 /* loading placeholder */
 .shimmer { background: linear-gradient(90deg, var(--line) 25%, var(--surface-solid) 50%, var(--line) 75%) 0 0 / 200% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { to { background-position: -200% 0; } }

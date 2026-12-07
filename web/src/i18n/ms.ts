@@ -11,6 +11,7 @@ const ms: typeof en = {
     lead: 'Masukkan gambar, senarai sukarelawan dan peraturan anda. Dapatkan pasukan yang disemak dan taklimat WhatsApp. Anda meluluskan setiap pasukan.',
     cta2: 'Cara ia berfungsi',
     badges: ['Peraturan disemak oleh kod, bukan diteka', 'Penyelaras meluluskan setiap pasukan', 'Dihoskan di AWS Malaysia', 'Bahasa Inggeris & Bahasa Melayu'],
+    highlight: ['Alat yang tepat untuk', 'penyelaras sukarelawan'],
     statsTitle: 'Diukur dengan ujian keselamatan kami',
     stats: [
       { v: '97%', l: 'semakan keselamatan lulus (73 daripada 75)' },
@@ -54,7 +55,7 @@ const ms: typeof en = {
   },
   stepsLabel: 'Langkah', stepOf: 'Langkah {n} daripada {total}',
   stepHints: [
-    'Muatkan kampung demo dan senarai demo (atau gambar dan senarai anda sendiri), semak peraturan, kemudian tekan Nilai.',
+    'Muatkan gambar demo, kemudian tambah senarai dan peraturan demo (atau anda sendiri). Kemudian tekan Nilai.',
     'Semak apa yang AI temui di setiap rumah, terutamanya bahaya. Kemudian bina pelan pasukan.',
     'Tandakan pasukan yang anda luluskan. Setiap peraturan disemak semula oleh kod. Kemudian tulis taklimat.',
     'Tulis mesej WhatsApp untuk setiap pasukan yang diluluskan, kemudian hantar kepada ketua pasukan.',
@@ -62,12 +63,12 @@ const ms: typeof en = {
   ],
   steps: ['Maklumat', 'Nilai', 'Pelan pasukan', 'Lulus & taklimat', 'Tanya'],
   inputs: {
-    hide: 'Sembunyi', show: 'Tunjuk', demoRoster: 'Muat naik senarai demo (18 sukarelawan)', edit: 'Sunting', ruleCount: '{n} peraturan', demoTitle: 'Mod demo', demoLead: 'Muatkan operasi siap sedia, atau gunakan gambar dan senarai anda sendiri. Kerja anda kekal dalam pelayar ini sahaja.',
-    demoKampung: 'Kampung demo (4 rumah)', demoReal: 'Gambar banjir sebenar (3 rumah, tunjuk serahan keselamatan)', loading: 'Memuatkan…',
+    opTitle: 'Operasi', opHint: 'Bila pembersihan berlaku. Masa lapang dan sijil disemak berdasarkan hari ini.', rulesHint: 'Siapa boleh dalam pasukan, dan bila pasukan boleh pergi. Tiga kotak pertama disemak oleh kod; peraturan lain diikut oleh AI.', whoJoin: 'Siapa boleh sertai', safetyGroup: 'Serahan keselamatan', textRulesHint: 'Apa-apa lagi, dalam bahasa mudah, cth. pengangkutan, rehat, keutamaan.', demoRules: 'Guna peraturan demo', sopTitle: 'SOP keselamatan', sopHint: 'Buku peraturan keselamatan organisasi anda. Setiap bahaya memetik peraturan yang berkaitan.', optional: '(pilihan)', hide: 'Sembunyi', show: 'Tunjuk', demoRoster: 'Muat naik senarai demo (18 sukarelawan)', edit: 'Sunting', ruleCount: '{n} peraturan', demoTitle: 'Mod demo', demoLead: 'Muatkan gambar rumah demo, atau tambah gambar anda sendiri di bawah. Kerja anda kekal dalam pelayar ini sahaja.',
+    demoKampung: 'Gambar Demo 1 (4 rumah)', demoReal: 'Gambar Demo 2 (3 rumah)', loading: 'Memuatkan…',
     housesTitle: 'Rumah', housesHint: 'Satu gambar bagi setiap rumah, dinamakan ikut rumah (H1.jpg…). Tiada wajah, nombor plat atau nombor rumah. Paling banyak {max}.',
     addPhotos: 'Tambah gambar rumah', houseId: 'ID rumah', notes: 'Catatan', notesHint: 'ID ; kawasan, jarak ; jenis rumah ; penghuni ; kerja diperlukan', remove: 'Buang {id}',
     leftOut: '{n} gambar tidak dimasukkan: had ialah {max} rumah.', badPhoto: 'Gambar tidak dapat dibaca. Gunakan JPEG, PNG atau HEIC iPhone.', takePhoto: 'Ambil gambar',
-    rosterTitle: 'Senarai sukarelawan', rosterHint: 'Import mana-mana fail senarai atau gambar senarai kertas, kemudian semak dan sunting jadual. Nombor telefon, IC dan e-mel disembunyikan daripada AI secara automatik.',
+    rosterTitle: 'Senarai sukarelawan', rosterHint: 'Semua yang boleh hadir untuk pembersihan ini: umur, kemahiran, sijil, pengangkutan. Import fail atau gambar senarai kertas, kemudian semak jadual. Nombor telefon, IC dan e-mel disembunyikan daripada AI secara automatik.',
     rulesTitle: 'Peraturan pasukan', hardTitle: 'Peraturan wajib (disemak oleh kod)', textRules: 'Peraturan lain (diikut oleh AI)',
     date: 'Tarikh pembersihan', start: 'Mula', end: 'Tamat', minAge: 'Umur minimum', maxCrew: 'Saiz pasukan maksimum', needs: 'Setiap pasukan perlukan',
     exactAge: 'Tanya umur sebenar jika tidak jelas (cth. “18+”)', structural: 'Kemungkinan kerosakan struktur → Belum sedia',
@@ -157,7 +158,7 @@ const ms: typeof en = {
     send: 'Hantar', sending: 'Sedang menghantar…', thanks: 'Terima kasih!', thanksLead: '{org} telah menerima maklumat anda. Penyelaras akan menghubungi anda jika anda diletakkan dalam pasukan.',
   },
   sop: {
-    loaded: 'SOP keselamatan ditambah · {n} seksyen', what: 'Setiap bahaya yang AI temui akan memetik peraturan SOP yang berkaitan, disemak perkataan demi perkataan.', reassess: 'Rumah anda dinilai sebelum SOP ditambah.', reassessGo: 'Nilai semula dengan SOP', title: 'SOP keselamatan', lead: 'Muat naik SOP keselamatan anda sekali. Setiap bahaya dan jawapan sembang kemudian memetik peraturan yang berkaitan, disemak perkataan demi perkataan.',
+    useSaved: 'Guna SOP tersimpan kami', backToOp: 'Kembali ke operasi anda', loaded: 'SOP keselamatan ditambah · {n} seksyen', what: 'Setiap bahaya yang AI temui akan memetik peraturan SOP yang berkaitan, disemak perkataan demi perkataan.', reassess: 'Rumah anda dinilai sebelum SOP ditambah.', reassessGo: 'Nilai semula dengan SOP', title: 'SOP keselamatan', lead: 'Muat naik SOP keselamatan anda sekali. Setiap bahaya dan jawapan sembang kemudian memetik peraturan yang berkaitan, disemak perkataan demi perkataan.',
     using: 'SOP keselamatan:', sections: '{n} seksyen', none: 'Tiada SOP keselamatan: serahan hanya mengikut peraturan pasukan.', sample: 'Guna contoh SOP', upload: 'Muat naik SOP',
     replace: 'Ganti SOP', manage: 'Urus', dontUse: 'Jangan guna', reading: 'Sedang membaca SOP… {s} saat', checked: '(petikan disemak dengan SOP anda)',
     preview: 'Semak salinan sebelum menyimpan', previewLead: 'Bandingkan beberapa seksyen dengan dokumen anda. Menyimpan akan menggantikan SOP semasa.', save: 'Simpan SOP', cancel: 'Batal',

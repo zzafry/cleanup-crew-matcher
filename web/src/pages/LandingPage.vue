@@ -25,6 +25,7 @@ const features_ = pairs('landing.features', 't', 'd')
 const track = ref<HTMLElement>()
 const slide = (dir: number) => track.value?.scrollBy({ left: dir * track.value.clientWidth * 0.8 })
 const title = list('landing.title')
+const highlight = list('landing.highlight')
 const previewRows = list('landing.preview.rows')
 </script>
 
@@ -62,6 +63,12 @@ const previewRows = list('landing.preview.rows')
           </li>
         </ul>
       </div>
+    </section>
+
+    <!-- highlight: who it is for -->
+    <section class="card-accent rise mb-10 flex items-center gap-4 overflow-hidden rounded-[2rem] px-6 py-6 sm:mb-14 sm:px-10 sm:py-8" style="--i: 4">
+      <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/20 sm:size-14"><Icon name="users" :size="26" /></span>
+      <p class="text-2xl font-bold leading-tight tracking-tight sm:text-4xl">{{ highlight[0] }} <em class="font-serif text-[1.15em] font-normal">{{ highlight[1] }}</em></p>
     </section>
 
     <section aria-labelledby="h-stats">
