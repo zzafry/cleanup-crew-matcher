@@ -1,14 +1,11 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { features } from '../config/features'
 import Icon from '../components/Icon.vue'
 import SiteHeader from '../components/SiteHeader.vue'
 import Ring from '../components/Ring.vue'
-import StatTile from '../components/StatTile.vue'
 
-const STAT_ICONS = ['shield', 'spark', 'home', 'check']
-const FEATURE_ICONS = ['alert', 'refresh', 'upload', 'users', 'shield', 'cloud', 'print', 'camera']
 
 // Lists from the translation files, resolved for the current language.
 const { tm, rt } = useI18n()
@@ -16,11 +13,7 @@ type Msg = Parameters<typeof rt>[0]
 const list = (key: string) => computed(() => (tm(key) as Msg[]).map((x) => rt(x)))
 const pairs = <K extends string>(key: string, a: K, b: K) =>
   computed(() => (tm(key) as Record<K, Msg>[]).map((x) => ({ [a]: rt(x[a]), [b]: rt(x[b]) }) as Record<K, string>))
-const stats = pairs('landing.stats', 'v', 'l')
 const how = pairs('landing.how', 't', 'd')
-const features_ = pairs('landing.features', 't', 'd')
-const track = ref<HTMLElement>()
-const slide = (dir: number) => track.value?.scrollBy({ left: dir * track.value.clientWidth * 0.8 })
 const title = list('landing.title')
 const highlight = list('landing.highlight')
 const previewRows = list('landing.preview.rows')
@@ -77,37 +70,12 @@ const previewRows = list('landing.preview.rows')
     </section>
 
 
-    <section class="mt-14 sm:mt-24" aria-labelledby="h-features">
-      <div class="flex items-end justify-between gap-3">
-        <h2 id="h-features" class="max-w-[24ch] text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl">{{ $t('landing.featuresTitle') }}</h2>
-        <span class="flex shrink-0 gap-2">
-          <button class="glass grid size-10 place-items-center rounded-full" :aria-label="$t('back')" @click="slide(-1)"><Icon name="left" :size="18" /></button>
-          <button class="glass grid size-10 place-items-center rounded-full" :aria-label="$t('next')" @click="slide(1)"><Icon name="right" :size="18" /></button>
-        </span>
-      </div>
-      <!-- one row that slides sideways; it bleeds to the screen edges so the next and previous cards peek in -->
-      <ul ref="track" class="slider -mx-4 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-[12%] pb-3 pt-1 sm:mt-6 sm:px-4" :aria-label="$t('landing.featuresTitle')">
-        <li v-for="(f, i) in features_" :key="i" class="glass w-[76%] shrink-0 snap-center rounded-3xl p-4 sm:w-[44%] sm:snap-start sm:p-5 lg:w-[23.5%]">
-          <span class="grid size-9 place-items-center rounded-xl bg-surface-solid text-accent-strong shadow-sm sm:size-11 sm:rounded-2xl"><Icon :name="FEATURE_ICONS[i]" :size="18" /></span>
-          <h3 class="mt-3 text-sm font-bold sm:text-base">{{ f.t }}</h3>
-          <p class="mt-1 text-xs text-muted sm:text-sm">{{ f.d }}</p>
-        </li>
-      </ul>
-    </section>
-
     <!-- the problem and how it works, one card each -->
 
     <section class="card-accent mt-14 overflow-hidden rounded-[2rem] p-6 sm:mt-24 sm:p-10 md:p-14">
       <h2 class="max-w-[20ch] text-2xl font-bold tracking-tight sm:text-3xl md:text-5xl">{{ $t('landing.ctaTitle') }}</h2>
       <p class="mt-3 text-white/90">{{ $t('landing.ctaLead') }}</p>
       <RouterLink v-if="features.demo" to="/demo" class="btn-light mt-6 px-7 text-base sm:mt-8">{{ $t('tryDemo') }}<Icon name="right" /></RouterLink>
-    </section>
-
-    <section class="mt-14 sm:mt-20" aria-labelledby="h-stats">
-      <h2 id="h-stats" class="mb-4 text-sm font-bold uppercase tracking-wide text-muted">{{ $t('landing.statsTitle') }}</h2>
-      <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <StatTile v-for="(s, i) in stats" :key="i" :value="s.v" :label="s.l" :icon="STAT_ICONS[i]" :highlight="i === 0" class="rise" :style="{ '--i': i + 5 }" />
-      </div>
     </section>
 
 
