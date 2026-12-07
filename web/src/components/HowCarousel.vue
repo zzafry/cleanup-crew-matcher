@@ -8,22 +8,50 @@ const props = defineProps<{ steps: { t: string; d: string }[]; icons: string[] }
 const at = ref(0)
 const go = (i: number) => (at.value = Math.min(props.steps.length - 1, Math.max(0, i)))
 
-let startX = 0
-const touchEnd = (e: TouchEvent) => { const dx = e.changedTouches[0].clientX - startX; if (Math.abs(dx) > 40) go(at.value + (dx < 0 ? 1 : -1)) }
-let wheelLock = 0
-function wheel(e: WheelEvent) { // trackpad swipe: one step per gesture
-  if (Math.abs(e.deltaX) < Math.abs(e.deltaY) || Math.abs(e.deltaX) < 25 || Date.now() < wheelLock) return
-  e.preventDefault()
-  wheelLock = Date.now() + 600
-  go(at.value + (e.deltaX > 0 ? 1 : -1))
+// Swipes follow the fingers (trackpad or touch): the row moves by `drag` pixels while swiping, then snaps to
+// the nearest step. Small trackpad signals are added up, so a normal-speed swipe works, not only a fast flick.
+const view = ref<HTMLElement>()
+const drag = ref(0)
+const dragging = ref(false)
+const stepPx = () => { const c = view.value?.querySelectorAll<HTMLElement>('.carousel-card'); return c && c.length > 1 ? c[1].offsetLeft - c[0].offsetLeft : 300 }
+function move(dx: number) {
+  const atEdge = (at.value === 0 && dx > 0) || (at.value === props.steps.length - 1 && dx < 0)
+  drag.value = atEdge ? dx / 3 : dx // resistance past the first and last step
 }
+function settle() {
+  const step = stepPx(), moved = -drag.value / step
+  const by = Math.abs(drag.value) < 30 ? 0 : Math.sign(moved) * Math.max(1, Math.round(Math.abs(moved)))
+  dragging.value = false
+  drag.value = 0
+  go(at.value + by)
+}
+
+let wheelX = 0, wheelTimer = 0
+function wheel(e: WheelEvent) {
+  if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return // up/down: let the page scroll
+  e.preventDefault() // sideways: ours, so the browser's back/forward swipe does not start
+  dragging.value = true
+  wheelX -= e.deltaX
+  move(wheelX)
+  clearTimeout(wheelTimer)
+  wheelTimer = window.setTimeout(() => { settle(); wheelX = 0 }, 120) // fingers lifted
+}
+
+let startX = 0, startY = 0, sideways: boolean | null = null
+function touchStart(e: TouchEvent) { startX = e.touches[0].clientX; startY = e.touches[0].clientY; sideways = null }
+function touchMove(e: TouchEvent) {
+  const dx = e.touches[0].clientX - startX, dy = e.touches[0].clientY - startY
+  if (sideways === null && Math.abs(dx) + Math.abs(dy) > 8) sideways = Math.abs(dx) > Math.abs(dy)
+  if (sideways) { dragging.value = true; move(dx) }
+}
+function touchEnd() { if (sideways) settle(); sideways = null }
 </script>
 
 <template>
   <div class="relative" role="group" aria-roledescription="carousel" :aria-label="$t('landing.howSteps')"
        @keydown.left.prevent="go(at - 1)" @keydown.right.prevent="go(at + 1)">
-    <div class="carousel overflow-hidden py-4" @touchstart.passive="startX = $event.touches[0].clientX" @touchend.passive="touchEnd" @wheel="wheel">
-      <ol class="carousel-track flex" :style="{ '--at': at }">
+    <div ref="view" class="carousel py-4" @touchstart.passive="touchStart" @touchmove.passive="touchMove" @touchend.passive="touchEnd" @wheel="wheel">
+      <ol class="carousel-track flex" :class="{ 'is-dragging': dragging }" :style="{ '--at': at, '--drag': `${drag}px` }">
         <li v-for="(s, i) in steps" :key="i" class="carousel-card" :class="{ 'is-on': i === at }" :aria-current="i === at ? 'step' : undefined"
             :aria-label="$t('landing.howStep', { n: i + 1, total: steps.length })" @click="go(i)">
           <div class="glass h-full rounded-3xl p-5 sm:p-6">

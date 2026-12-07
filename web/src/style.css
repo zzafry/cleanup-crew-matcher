@@ -190,8 +190,9 @@ details.fold[open] > :not(summary) { animation: fold-in 0.35s var(--ease-out); }
 .loading-bar::after { content: ""; position: absolute; inset: 0; width: 40%; border-radius: inherit; background-image: var(--accent-grad); animation: loading 1.3s var(--ease-out) infinite; }
 @keyframes loading { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
 /* "How it works" carousel: the middle card is centred, full size and in front; the others shrink and fade behind */
-.carousel { container-type: inline-size; }
-.carousel-track { --w: 72cqw; --g: 3cqw; gap: var(--g); transform: translateX(calc(50cqw - var(--w) / 2 - var(--at) * (var(--w) + var(--g)))); transition: transform 0.55s var(--ease-out); }
+.carousel { container-type: inline-size; touch-action: pan-y; overflow: clip; } /* clip, not hidden: not a scroll area, so up/down swipes always reach the page */
+.carousel-track { --w: 72cqw; --g: 3cqw; gap: var(--g); transform: translateX(calc(50cqw - var(--w) / 2 - var(--at) * (var(--w) + var(--g)) + var(--drag, 0px))); transition: transform 0.55s var(--ease-out); }
+.carousel-track.is-dragging { transition: none; } /* follow the fingers exactly while swiping */
 @media (min-width: 640px) { .carousel-track { --w: 46cqw; } }
 @media (min-width: 1024px) { .carousel-track { --w: 34cqw; } }
 .carousel-card { flex: 0 0 var(--w); cursor: pointer; transform: scale(0.84); opacity: 0.45; transition: transform 0.55s var(--ease-out), opacity 0.55s var(--ease-out); }
