@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import Chip from '../components/Chip.vue'
 import { orgApi } from '../lib/org'
+import { toastError } from '../lib/toast'
 import { useAccount } from '../stores/account'
 
 // M4: members, invitations, audit log and "delete everything" (PDPA).
@@ -23,11 +24,11 @@ async function load() {
   team.value = await orgApi('members')
   log.value = (await orgApi<{ entries: typeof log.value }>('audit')).entries
 }
-onMounted(() => load().catch((e) => (msg.value = (e as Error).message)))
+onMounted(() => load().catch((e) => toastError((msg.value = (e as Error).message))))
 
 async function act(fn: () => Promise<unknown>) {
   msg.value = ''
-  try { await fn(); await load() } catch (e) { msg.value = (e as Error).message }
+  try { await fn(); await load() } catch (e) { msg.value = (e as Error).message; toastError(msg.value) }
 }
 const invite = () => act(async () => {
   const r = await orgApi<{ invited: string; code: string }>('invite', { email: email.value })
@@ -41,7 +42,7 @@ async function deleteAll() {
     await orgApi('delete_org', { confirm: confirmText.value })
     await account.load()
     router.replace('/app')
-  } catch (e) { msg.value = (e as Error).message }
+  } catch (e) { msg.value = (e as Error).message; toastError(msg.value) }
 }
 const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'short', timeStyle: 'short' } as never)
 </script>
@@ -101,7 +102,7 @@ const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'short', timeStyl
         <label class="text-sm font-semibold">{{ $t('settings.deleteType') }}
           <input v-model="confirmText" autocomplete="off" class="mt-1 block min-h-11 rounded-xl border border-line bg-canvas px-3 font-normal text-ink" />
         </label>
-        <button class="btn min-h-11 bg-[var(--bad)] text-white disabled:opacity-50" :disabled="confirmText !== 'DELETE'">{{ $t('settings.deleteBtn') }}</button>
+        <button class="btn min-h-11 bg-bad text-canvas" :disabled="confirmText !== 'DELETE'">{{ $t('settings.deleteBtn') }}</button>
       </form>
     </div>
     <p v-else class="text-sm text-muted">{{ $t('settings.adminOnly') }}</p>

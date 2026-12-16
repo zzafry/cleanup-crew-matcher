@@ -25,7 +25,7 @@ function play() {
   animKey.value += 1
   visible.value = true
   clearTimeout(timer)
-  timer = window.setTimeout(hide, 2150)
+  timer = window.setTimeout(hide, 3600)
 }
 
 onMounted(play)
@@ -43,8 +43,10 @@ defineExpose({ play, hide })
   >
     <div :key="animKey" class="splash-inner">
       <svg class="splash-logo" viewBox="0 0 200 200" aria-hidden="true">
-        <path class="draw-arc" d="M167.5 61 A78 78 0 1 1 139 32.5" fill="none" stroke="#14B8A6" stroke-width="14" stroke-linecap="round" />
-        <circle class="pop-dot" cx="167.5" cy="61" r="9" fill="#F97316" />
+        <path class="draw-arc" d="M100 22 A78 78 0 1 0 139 32.45" fill="none" stroke="#14B8A6" stroke-width="14" stroke-linecap="round" />
+        <g class="lead-dot">
+          <circle class="lead-dot-core" cx="100" cy="22" r="9" fill="#F97316" />
+        </g>
         <path class="draw-house" d="M66 104 L100 72 L134 104" fill="none" stroke="#F8FAFC" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
         <path class="draw-house" d="M76 96 V132 H124 V96" fill="none" stroke="#F8FAFC" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
         <path class="draw-house" d="M88 114 L98 124 L114 106" fill="none" stroke="#F97316" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
@@ -80,19 +82,22 @@ defineExpose({ play, hide })
   gap: 14px;
 }
 .splash-logo { width: 92px; height: 92px; }
-.splash-logo .draw-arc { stroke-dasharray: 440; stroke-dashoffset: 440; animation: s-draw 880ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-.splash-logo .draw-house { stroke-dasharray: 260; stroke-dashoffset: 260; animation: s-draw 680ms 160ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-.splash-logo .draw-wave { stroke-dasharray: 180; stroke-dashoffset: 180; animation: s-draw 620ms 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-.splash-logo .pop-dot { opacity: 0; transform-origin: 167.5px 61px; transform: scale(0.3); animation: s-pop 380ms 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+/* Arc and dot share duration + easing so the dot stays glued to the stroke tip. */
+.splash-logo .draw-arc { stroke-dasharray: 452; stroke-dashoffset: 452; animation: s-draw 1600ms cubic-bezier(0.45, 0.05, 0.25, 1) forwards; }
+.splash-logo .lead-dot { transform-box: view-box; transform-origin: 100px 100px; animation: s-orbit 1600ms cubic-bezier(0.45, 0.05, 0.25, 1) forwards; }
+.splash-logo .lead-dot-core { transform-box: fill-box; transform-origin: center; transform: scale(0.35); animation: s-dot-in 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.splash-logo .draw-house { stroke-dasharray: 260; stroke-dashoffset: 260; animation: s-draw 760ms 1500ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.splash-logo .draw-wave { stroke-dasharray: 180; stroke-dashoffset: 180; animation: s-draw 700ms 1750ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 @keyframes s-draw { to { stroke-dashoffset: 0; } }
-@keyframes s-pop { to { opacity: 1; transform: scale(1); } }
+@keyframes s-orbit { from { transform: rotate(0deg); } to { transform: rotate(-330deg); } }
+@keyframes s-dot-in { to { transform: scale(1); } }
 .splash-brand {
   font-family: var(--font-display);
   font-size: clamp(1rem, 2vw, 1.2rem);
   font-weight: 600;
   color: #A8B8C0;
   opacity: 0; transform: translateY(8px);
-  animation: s-up 480ms 260ms ease forwards;
+  animation: s-up 480ms 1900ms ease forwards;
 }
 .splash-headline {
   font-family: var(--font-display);
@@ -102,7 +107,7 @@ defineExpose({ play, hide })
   letter-spacing: -0.028em;
   color: #FFFFFF;
   opacity: 0; transform: translateY(12px);
-  animation: s-up 540ms 400ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: s-up 540ms 2150ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 .splash-headline .hl { color: #F0705A; }
 @keyframes s-up { to { opacity: 1; transform: translateY(0); } }

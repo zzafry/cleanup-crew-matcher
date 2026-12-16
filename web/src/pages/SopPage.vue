@@ -6,6 +6,7 @@ import { useRoute } from 'vue-router'
 import Icon from '../components/Icon.vue'
 import { orgApi, type SavedSummary } from '../lib/org'
 import { readSop } from '../lib/sop'
+import { toastError } from '../lib/toast'
 import type { Sop } from '../lib/types'
 import { useOperation } from '../stores/operation'
 
@@ -22,7 +23,7 @@ async function load() {
   const latest = (await orgApi<{ items: SavedSummary[] }>('list', { kind: 'sop' })).items[0]
   saved.value = latest ? { ...latest, data: (await orgApi<{ data: Sop }>('get', { kind: 'sop', id: latest.id })).data } : null
 }
-onMounted(() => load().catch((e) => (msg.value = (e as Error).message)))
+onMounted(() => load().catch((e) => toastError((msg.value = (e as Error).message))))
 
 async function onFile(e: Event) {
   const input = e.target as HTMLInputElement
@@ -31,7 +32,7 @@ async function onFile(e: Event) {
   if (!f) return
   msg.value = ''
   busy.value = 1
-  try { draft.value = await readSop(f, (s) => (busy.value = s)) } catch (err) { msg.value = (err as Error).message }
+  try { draft.value = await readSop(f, (s) => (busy.value = s)) } catch (err) { msg.value = (err as Error).message; toastError(msg.value) }
   busy.value = 0
 }
 async function save() {
@@ -42,11 +43,11 @@ async function save() {
     await load()
     draft.value = null
     msg.value = t('sop.saved')
-  } catch (err) { msg.value = (err as Error).message }
+  } catch (err) { msg.value = (err as Error).message; toastError(msg.value) }
 }
 async function remove() {
   if (!saved.value || !confirm(t('dash.confirmDelete', { name: saved.value.name }))) return
-  await orgApi('delete', { kind: 'sop', id: saved.value.id })
+  try { await orgApi('delete', { kind: 'sop', id: saved.value.id }) } catch (err) { toastError((err as Error).message); return }
   op.sop = null
   await load()
 }
@@ -59,7 +60,7 @@ const jump = (id: string) => document.getElementById(`sop-${id}`)?.scrollIntoVie
     <header class="rise">
       <RouterLink v-if="back" :to="back" class="btn-ghost mb-3 min-h-10 text-sm"><Icon name="left" :size="16" />{{ $t('sop.backToOp') }}</RouterLink>
       <h1 class="text-3xl font-bold tracking-normal">{{ $t('sop.title') }}</h1>
-      <p class="mt-2 max-w-[70ch] text-muted">{{ $t('sop.lead') }}</p>
+      <p class="mt-2 max-w-[70ch] text-ink">{{ $t('sop.lead') }}</p>
     </header>
 
     <!-- one card: no SOP yet / checking a new copy / the SOP in use -->

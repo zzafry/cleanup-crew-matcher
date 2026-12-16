@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { features } from '../config/features'
-
-defineEmits<{ replaySplash: [] }>()
+import FloatingTrash from '../components/FloatingTrash.vue'
 
 const { tm, rt, locale } = useI18n()
 type Msg = Parameters<typeof rt>[0]
@@ -54,8 +52,14 @@ function onTimeUpdate() {
   </div>
 
   <!-- Dedicated 27-Second Demo Section -->
-  <section id="walkthrough-section" class="scroll-mt-16 border-b border-line bg-surface py-14 md:py-18" aria-labelledby="h-demo">
-    <div class="mx-auto max-w-[1280px] px-4 sm:px-7">
+  <section
+    id="walkthrough-section"
+    class="relative scroll-mt-16 border-b border-line bg-surface py-14 md:py-18"
+    style="--trash-keepout: 880px;"
+    aria-labelledby="h-demo"
+  >
+    <FloatingTrash />
+    <div class="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-7">
       <div class="reveal mx-auto mb-6 flex max-w-[880px] flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div>
           <h2 id="h-demo" class="text-[clamp(1.3rem,2.4vw,1.7rem)] font-bold leading-tight tracking-tight text-ink">
@@ -67,9 +71,6 @@ function onTimeUpdate() {
               : 'From flood photos and your safety rules to code-checked teams and WhatsApp briefings.' }}
           </p>
         </div>
-        <RouterLink v-if="features.demo" to="/demo" class="inline-flex min-h-11 items-center font-bold text-accent-strong underline underline-offset-4" style="font-family: var(--font-display)">
-          {{ $t('tryDemo') }}
-        </RouterLink>
       </div>
 
       <div class="reveal mx-auto max-w-[880px]" style="--d: 90ms;">
@@ -101,11 +102,8 @@ function onTimeUpdate() {
             <span class="rounded bg-[#140F0D]/75 px-2 py-1 text-xs font-semibold tabular-nums text-[#E2D9D4]">{{ currentTime }} / 0:27</span>
           </button>
         </div>
-        <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+        <div class="mt-2.5 text-xs text-muted">
           <span>{{ locale === 'ms' ? 'Panduan menggunakan data kampung contoh.' : 'Walkthrough using sample village data.' }}</span>
-          <button type="button" class="min-h-9 font-semibold text-accent-strong underline underline-offset-3" @click="$emit('replaySplash')">
-            {{ locale === 'ms' ? 'Main semula pembuka' : 'Replay splash' }}
-          </button>
         </div>
       </div>
     </div>

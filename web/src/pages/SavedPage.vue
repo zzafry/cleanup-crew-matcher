@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import Icon from '../components/Icon.vue'
 import RosterEditor from '../components/RosterEditor.vue'
 import { orgApi, type SavedSummary } from '../lib/org'
+import { toastError } from '../lib/toast'
 
 // M4: rosters and rule sets saved by the organisation, reusable in every operation.
 const props = defineProps<{ kind: 'roster' | 'rules' }>()
@@ -11,15 +12,20 @@ const { t, d } = useI18n()
 const items = ref<SavedSummary[]>([])
 const current = ref<{ id?: string; name: string; data: Record<string, unknown> } | null>(null)
 const status = ref('')
+const error = ref('') // loading, opening or deleting failed
+const loaded = ref(false) // "nothing saved yet" only once the list has arrived
 const textKey = computed(() => (props.kind === 'roster' ? 'text' : 'rules'))
 
 async function load() {
-  items.value = (await orgApi<{ items: SavedSummary[] }>('list', { kind: props.kind })).items
+  try { items.value = (await orgApi<{ items: SavedSummary[] }>('list', { kind: props.kind })).items; error.value = '' } catch (e) { error.value = (e as Error).message; toastError(error.value) }
+  loaded.value = true
 }
 onMounted(load)
-watch(() => props.kind, () => { current.value = null; load() })
+watch(() => props.kind, () => { current.value = null; loaded.value = false; items.value = []; load() })
 
-async function open(id: string) { current.value = await orgApi('get', { kind: props.kind, id }) }
+async function open(id: string) {
+  try { current.value = await orgApi('get', { kind: props.kind, id }); error.value = '' } catch (e) { error.value = (e as Error).message; toastError(error.value) }
+}
 // a new key each time, so the editor starts empty (it used to keep the open roster's rows)
 const created = ref(0)
 function create() { created.value++; current.value = { name: '', data: { [textKey.value]: '' } } }
@@ -31,11 +37,12 @@ async function save() {
     status.value = t('saved.saved')
     await load()
     await open(id)
-  } catch (e) { status.value = (e as Error).message }
+  } catch (e) { status.value = (e as Error).message; toastError(status.value) }
 }
 async function remove(it: SavedSummary) {
   if (!confirm(t('dash.confirmDelete', { name: it.name }))) return
-  await orgApi('delete', { kind: props.kind, id: it.id })
+  error.value = ''
+  try { await orgApi('delete', { kind: props.kind, id: it.id }) } catch (e) { error.value = (e as Error).message; toastError(error.value); return }
   if (current.value?.id === it.id) current.value = null
   await load()
 }
@@ -49,7 +56,8 @@ const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'medium' } as nev
         <h1 class="text-2xl font-bold">{{ kind === 'roster' ? $t('saved.rosters') : $t('saved.rules') }}</h1>
         <button class="btn-primary min-h-9 px-3 text-sm" @click="create"><Icon name="plus" :size="16" />{{ $t('saved.new') }}</button>
       </header>
-      <p v-if="!items.length" class="glass rounded-2xl p-4 text-sm text-muted">{{ $t('saved.empty') }}</p>
+      <p v-if="error" class="mb-3 font-semibold text-bad" role="alert">{{ error }}</p>
+      <p v-if="loaded && !items.length && !error" class="glass rounded-2xl p-4 text-sm text-muted">{{ $t('saved.empty') }}</p>
       <ul class="space-y-2">
         <li v-for="it in items" :key="it.id" class="glass flex items-center justify-between gap-2 rounded-2xl p-3"
             :class="{ 'ring-2 ring-[var(--accent)]': current?.id === it.id }">
