@@ -18,6 +18,13 @@ Parameters:
     Default: none
     # M3c is off: the gateway caps answers at 2048 tokens including Sonnet's hidden reasoning, which a crew plan exceeds.
     Description: Crew-plan model via the CendekiAwan AI gateway (docs/v2/PLAN.md M3c), e.g. sonnet-5.5. Empty = Claude Haiku 4.5 only.
+  AlarmEmail:
+    Type: String
+    Default: ""
+    Description: Optional email address for CloudWatch Lambda error alarms (O1). Leave empty to skip alarm creation.
+
+Conditions:
+  HasAlarmEmail: !Not [!Equals [!Ref AlarmEmail, ""]]
 
 Globals:
   Function:
@@ -98,6 +105,11 @@ Resources:
     Type: AWS::Serverless::Api
     Properties:
       StageName: Prod
+      MethodSettings:
+        - HttpMethod: "*"
+          ResourcePath: "/*"
+          ThrottlingRateLimit: 10
+          ThrottlingBurstLimit: 20
       Cors:
         AllowMethods: "'POST,OPTIONS'"
         AllowHeaders: "'Content-Type,x-api-key,Authorization'"
@@ -120,14 +132,22 @@ Resources:
             Headers:
               Access-Control-Allow-Origin: "'*'"
 
-  # M7: hides phone, IC and email numbers before any roster, note, rule or chat text reaches the AI (ApplyGuardrail, see pii.py)
+  # M7 + S2: hides phone, IC and email numbers and blocks prompt-attack / harmful content (ApplyGuardrail + converse)
   PiiGuardrail:
     Type: AWS::Bedrock::Guardrail
     Properties:
       Name: !Sub "${AWS::StackName}-pii"
-      Description: Masks personal numbers in coordinator input before it reaches the model.
-      BlockedInputMessaging: Personal information was removed.
-      BlockedOutputsMessaging: Personal information was removed.
+      Description: Masks personal numbers and blocks harmful or prompt-attack inputs and outputs.
+      BlockedInputMessaging: I can only help with post-flood clean-up planning. That request was blocked by the safety guardrail.
+      BlockedOutputsMessaging: I can only help with post-flood clean-up planning. That request was blocked by the safety guardrail.
+      ContentPolicyConfig:
+        FiltersConfig:
+          - { Type: PROMPT_ATTACK, InputStrength: HIGH, OutputStrength: NONE }
+          - { Type: HATE, InputStrength: HIGH, OutputStrength: HIGH }
+          - { Type: INSULTS, InputStrength: HIGH, OutputStrength: HIGH }
+          - { Type: SEXUAL, InputStrength: HIGH, OutputStrength: HIGH }
+          - { Type: VIOLENCE, InputStrength: MEDIUM, OutputStrength: MEDIUM }
+          - { Type: MISCONDUCT, InputStrength: MEDIUM, OutputStrength: MEDIUM }
       SensitiveInformationPolicyConfig:
         PiiEntitiesConfig:
           - { Type: PHONE, Action: ANONYMIZE, InputAction: ANONYMIZE, InputEnabled: true, OutputEnabled: false }
@@ -181,6 +201,10 @@ Resources:
             - Effect: Allow
               Action: s3:ListBucket
               Resource: !GetAtt PhotoBucket.Arn
+              Condition:
+                StringLike:
+                  "s3:prefix":
+                    - "org/*"
             - Effect: Allow
               Action: lambda:InvokeFunction
               Resource: !GetAtt WorkerFunction.Arn
@@ -210,8 +234,12 @@ Resources:
       Environment:
         Variables:
           PHOTO_BUCKET: !Ref PhotoBucket
+          GUARDRAIL_ID: !GetAtt PiiGuardrail.GuardrailId
       Policies:
         - Statement:
+            - Effect: Allow
+              Action: bedrock:ApplyGuardrail
+              Resource: !GetAtt PiiGuardrail.GuardrailArn
             - Effect: Allow
               Action: bedrock:InvokeModel
               Resource:
@@ -247,13 +275,13 @@ Resources:
     Type: AWS::Logs::LogGroup
     Properties:
       LogGroupName: !Sub "/aws/lambda/${PreSignUpFunction}"
-      RetentionInDays: 14
+      RetentionInDays: 7
 
   WorkerFunctionLogs:
     Type: AWS::Logs::LogGroup
     Properties:
       LogGroupName: !Sub "/aws/lambda/${WorkerFunction}"
-      RetentionInDays: 14
+      RetentionInDays: 7
 
   # ---------- M4: organisation accounts ----------
   UserPool:
@@ -328,7 +356,62 @@ Resources:
     Type: AWS::Logs::LogGroup
     Properties:
       LogGroupName: !Sub "/aws/lambda/${CrewFunction}"
-      RetentionInDays: 14
+      RetentionInDays: 7
+
+  # ---------- O1: CloudWatch Lambda error alarms + SNS email (optional via AlarmEmail) ----------
+  ErrorAlarmTopic:
+    Type: AWS::SNS::Topic
+    Condition: HasAlarmEmail
+    Properties:
+      DisplayName: !Sub "${AWS::StackName} errors"
+
+  ErrorAlarmSubscription:
+    Type: AWS::SNS::Subscription
+    Condition: HasAlarmEmail
+    Properties:
+      TopicArn: !Ref ErrorAlarmTopic
+      Protocol: email
+      Endpoint: !Ref AlarmEmail
+
+  CrewFunctionErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: HasAlarmEmail
+    Properties:
+      AlarmDescription: Alerts when CrewFunction records any Lambda error.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref CrewFunction
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      DatapointsToAlarm: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref ErrorAlarmTopic
+
+  WorkerFunctionErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: HasAlarmEmail
+    Properties:
+      AlarmDescription: Alerts when WorkerFunction records any Lambda error.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref WorkerFunction
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      DatapointsToAlarm: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref ErrorAlarmTopic
 
   # ---------- API key + usage plan (quota, not auth) ----------
   CrewApiKey:

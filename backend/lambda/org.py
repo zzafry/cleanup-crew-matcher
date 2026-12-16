@@ -346,6 +346,8 @@ def run(event, body):
         return 403, {"error": "You do not have permission to do that."}
     except BadInput as e:
         return 400, {"error": str(e)}
-    except Exception as e:  # noqa: BLE001 - log the real error; a data error is not an AI error
-        print(f"/org {action} failed: {e!r}")
+    except Exception as e:  # noqa: BLE001 - log the error type; a data error is not an AI error
+        code = ((getattr(e, "response", None) or {}).get("Error") or {}).get("Code")
+        err = f"{type(e).__name__}({code})" if code else type(e).__name__
+        print(f"/org {action} failed: {err}")
         return 500, {"error": "Saving or loading failed. Please try again."}

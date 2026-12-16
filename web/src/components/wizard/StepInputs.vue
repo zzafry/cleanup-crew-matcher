@@ -192,11 +192,17 @@ function openWhereLeft() {
 onMounted(async () => { await nextTick(); openWhereLeft() })
 watch(() => op.opId, openWhereLeft)
 watch(() => !op.houses.length && !op.roster.trim() && !op.rules.trim(), (fresh) => { if (fresh) openPart.value = 0 }) // Start over
+const MAX_TEXT = 40_000
 function submit() {
+  notice.value = ''
   const firstMissing = partStatus.value.findIndex((x) => x === 'todo')
   if (firstMissing >= 0) openPart.value = firstMissing // show the part that still needs filling in
   if (pastDate.value) notice.value = t('inputs.pastDate')
   else if (missing.value.length) notice.value = t('inputs.missing', { list: missing.value.join(', ') })
+  else if (op.houses.some((h) => !h.notes.trim())) { openPart.value = 1; notice.value = t('inputs.emptyNotes') }
+  else if (op.houses.some((h) => h.notes.length > MAX_TEXT)) { openPart.value = 1; notice.value = t('inputs.tooLong', { field: t('inputs.notes') }) }
+  else if (op.roster.length > MAX_TEXT) { openPart.value = 2; notice.value = t('inputs.tooLong', { field: t('inputs.rosterTitle') }) }
+  else if (op.rules.length > MAX_TEXT) { openPart.value = 3; notice.value = t('inputs.tooLong', { field: t('inputs.rulesTitle') }) }
   else emit('assess')
 }
 </script>

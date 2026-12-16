@@ -4,22 +4,12 @@ quote; code keeps a citation only if that quote really is in the SOP."""
 import re
 
 from app import BadRequest, arr, obj, S
+from prompts import SOP_CHAT_CITE as CHAT_CITE, SOP_CITE as CITE, SOP_PROMPT as PROMPT
 
 MAX_CHARS = 100_000  # ~25k tokens: room for a long SOP and still well inside Claude's context
 MAX_SECTIONS = 300
 
 SCHEMA = obj(["title", "sections"], title=S, sections=arr(obj(["id", "title", "text"], id=S, title=S, text=S)))
-PROMPT = """Copy this safety SOP (standard operating procedure) into its sections, word for word.
-- id: the document's own section number (e.g. "3.2"); if it has no numbers, number the sections 1, 2, 3 in order.
-- Keep each numbered subsection as its own section. title: its heading ("" if none). text: its full wording.
-- Do not summarise, translate, reword, add or drop anything. Skip only cover pages, page numbers, headers and footers.
-Answer by calling the sop tool."""
-
-CITE = """The organisation's safety SOP is below. Hazard handling and hand-offs must follow it. For each hazard, if an SOP section
-covers it, set sop_section to that section's id and sop_quote to a short exact quote (5-20 words, copied character for character)
-from that section; otherwise leave both empty. Never cite a section that is not in the SOP."""
-CHAT_CITE = """Follow the organisation's safety SOP below when it covers the question, and cite it like (SOP 3.2).
-Never cite a section that is not in the SOP."""
 
 
 def read(body):

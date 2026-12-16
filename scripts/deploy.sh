@@ -8,7 +8,7 @@ AWS=(aws --profile "$PROFILE" --region "$REGION")
 
 sam build --template infra/template.yaml
 sam deploy --stack-name "$STACK" --resolve-s3 --capabilities CAPABILITY_IAM \
-  --region "$REGION" --profile "$PROFILE" --parameter-overrides "ApiKeyValue=$API_KEY_VALUE" "PlanModel=${PLAN_MODEL:-none}" \
+  --region "$REGION" --profile "$PROFILE" --parameter-overrides "ApiKeyValue=$API_KEY_VALUE" "PlanModel=${PLAN_MODEL:-none}" "AlarmEmail=${ALARM_EMAIL:-}" \
   --no-confirm-changeset --no-fail-on-empty-changeset
 
 out() { "${AWS[@]}" cloudformation describe-stacks --stack-name "$STACK" --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text; }

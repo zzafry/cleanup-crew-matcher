@@ -27,7 +27,7 @@ Phone / browser ──► CloudFront ──► private S3 (the Vue app in web/)
       └── API Gateway (API key, 600 requests/day) ──► Lambda (Python 3.13) ──► Amazon Bedrock (Claude Haiku 4.5)
                     └── Cognito sign-in for /org          ├── DynamoDB (organisations, saved data, jobs)
                                                           ├── S3 (house photos, deleted after 30 days)
-                                                          └── Bedrock Guardrails (hides phone, IC and email numbers)
+                                                          └── Bedrock Guardrails (masks phone, IC and email; blocks prompt attacks and harmful content)
 ```
 
 Everything runs in **AWS Asia Pacific (Malaysia), ap-southeast-5**, defined in one AWS SAM template.
@@ -37,7 +37,7 @@ Everything runs in **AWS Asia Pacific (Malaysia), ap-southeast-5**, defined in o
 | Folder | What is in it |
 |---|---|
 | `web/` | **The app** (Vue 3 + TypeScript + Tailwind). Pages in `src/pages/`, wizard steps in `src/components/wizard/`, all screen text in `src/i18n/en.ts` and `ms.ts` |
-| `backend/lambda/` | **The API** (Python): `app.py` routes requests, `v2.py` the AI steps and prompts, `engine.py` the rule checks, `org.py` signed-in data, `sop.py` SOP citations, `pii.py` privacy filter |
+| `backend/lambda/` | **The API** (Python): `app.py` routes requests, `v2.py` the AI steps, `prompts.py` all system prompts, `engine.py` the rule checks, `org.py` signed-in data, `sop.py` SOP citations, `pii.py` privacy and safety guardrail filter |
 | `backend/tests/`, `web/tests/` | Unit tests (no AWS needed) |
 | `backend/eval/` | Accuracy test against the live API (costs a few US cents per run) |
 | `infra/template.yaml` | All AWS resources (SAM) |
@@ -64,6 +64,30 @@ node --test web/tests/*.test.ts                      # frontend logic
 pip install boto3 -r backend/lambda/requirements.txt && python3 -m unittest discover backend/tests   # backend (the AI is faked)
 cd web && npm run build                               # type check + build
 ```
+
+## How to redeploy
+
+Team lead only (requires AWS CLI, AWS SAM CLI, Node.js 22+, and the sandbox SSO profile):
+
+1. Copy `.env.example` to `.env.local` and set `API_KEY_VALUE` (and optional `ALARM_EMAIL` for CloudWatch Lambda error alerts).
+2. Sign in with SSO and deploy both backend and frontend:
+   ```bash
+   aws sso login --profile sandbox
+   scripts/deploy.sh
+   ```
+3. If `ALARM_EMAIL` was set for the first time, open the AWS SNS email and click **Confirm subscription**.
+
+## Rollback
+
+Every verified deployment is saved as a Git tag on GitHub (for example `v1-day2`, tagged via `git tag -a v1-day2 -m "Day 2 working release" && git push origin v1-day2`). To roll back to the last working version, run:
+
+```bash
+git checkout v1-day2 && scripts/deploy.sh
+```
+
+## Deployment credentials
+
+Deployments use short-lived AWS SSO credentials held by the team lead only (no IAM users and no long-lived access keys in GitHub or on laptops). Access is scoped to the AWS CendekiAwan sandbox lease and is removed automatically when the event ends (17 Dec 2026 / 30-day sandbox lease expiry).
 
 ## Data and privacy
 

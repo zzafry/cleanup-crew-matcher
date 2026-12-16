@@ -2,11 +2,13 @@
 import DOMPurify from 'dompurify'
 import { marked } from 'marked'
 import { nextTick, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { CHAT_SANITIZE } from '../../lib/markdown'
 import { useOperation } from '../../stores/operation'
 import Icon from '../Icon.vue'
 
 const op = useOperation()
+const { t } = useI18n()
 const q = ref('')
 const busy = ref(false)
 const error = ref('')
@@ -15,8 +17,10 @@ const log = ref<HTMLElement>()
 const md = (text: string) => DOMPurify.sanitize(marked.parse(text, { async: false }), CHAT_SANITIZE)
 
 async function send() {
+  if (busy.value) return
   const question = q.value.trim()
-  if (!question || busy.value) return
+  if (!question) { error.value = t('chat.emptyError'); return }
+  if (question.length > 4000) { error.value = t('chat.tooLongError'); return }
   q.value = ''
   busy.value = true
   error.value = ''

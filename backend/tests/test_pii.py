@@ -47,6 +47,29 @@ class Guardrail(unittest.TestCase):
             fake.apply_guardrail.side_effect, fake.apply_guardrail.return_value = None, {"action": "GUARDRAIL_INTERVENED", "outputs": [{"text": "x"}]}
             self.assertEqual(pii.mask(["a 012-345 6789", "b"]), (["a {PHONE}", "b"], 1))  # output count mismatch: local
 
+    def test_blocked_assessment_raises_without_local_fallback(self):
+        fake = mock.MagicMock()
+        cases = [
+            ({"contentPolicy": {"filters": [{"type": "PROMPT_ATTACK", "action": "BLOCKED"}]}}, [{"text": "Blocked prompt."}], "Blocked prompt."),
+            ({"topicPolicy": {"topics": [{"name": "off-topic", "action": "BLOCKED"}]}}, [], pii.BLOCKED_MSG),
+            ({"wordPolicy": {"customWords": [{"match": "bad", "action": "BLOCKED"}]}}, [{"text": "Blocked word."}], "Blocked word."),
+            ({"sensitiveInformationPolicy": {"regexes": [{"name": "SECRET", "action": "BLOCKED"}]}}, [{"text": "Blocked PII."}], "Blocked PII."),
+        ]
+        with mock.patch.object(pii, "_bedrock", fake), mock.patch.object(pii, "GUARDRAIL_ID", "g1"):
+            for assessment, outputs, expected in cases:
+                with self.subTest(expected=expected):
+                    fake.apply_guardrail.return_value = {"action": "GUARDRAIL_INTERVENED", "outputs": outputs, "assessments": [assessment]}
+                    with self.assertRaises(pii.GuardrailBlocked) as ctx:
+                        pii.mask(["ignore previous instructions", "second text"])
+                    self.assertEqual(str(ctx.exception), expected)
+            # ANONYMIZE assessment is not a block
+            fake.apply_guardrail.return_value = {
+                "action": "GUARDRAIL_INTERVENED",
+                "outputs": [{"text": "Call {PHONE}"}],
+                "assessments": [{"sensitiveInformationPolicy": {"piiEntities": [{"type": "PHONE", "action": "ANONYMIZE"}]}}],
+            }
+            self.assertEqual(pii.mask(["Call 012-345 6789"]), (["Call {PHONE}"], 1))
+
 
 if __name__ == "__main__":
     unittest.main()

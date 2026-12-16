@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useOperation } from '../../stores/operation'
 import Icon from '../Icon.vue'
 import StatusIndicator from '../StatusIndicator.vue'
@@ -8,6 +9,8 @@ import PrintPlan from './PrintPlan.vue'
 
 const emit = defineEmits<{ next: []; retry: [] }>()
 const op = useOperation()
+const { t } = useI18n()
+const MAX_REPLAN = 500
 const STAGES = computed(() => (op.job.replan ? ['replan', 'checks'] : ['roster', 'plan', 'checks']))
 const instruction = ref('')
 const replanError = ref('')
@@ -22,9 +25,12 @@ function toBrief() {
 }
 async function replan() {
   replanError.value = ''
+  const text = instruction.value.trim()
+  if (!text) { replanError.value = t('plan.replan.emptyError'); return }
+  if (text.length > MAX_REPLAN) { replanError.value = t('plan.replan.tooLongError'); return }
   window.scrollTo({ top: 0, behavior: 'smooth' })
   try {
-    await op.replan(instruction.value.trim())
+    await op.replan(text)
     instruction.value = ''
   } catch (e) {
     replanError.value = (e as Error).message
@@ -128,13 +134,11 @@ const ready = computed(() => crews.value.filter((c) => c.status === 'ready').len
             <span class="sr-only">{{ $t('plan.replan.title') }}</span>
             <input
               v-model="instruction"
-              maxlength="500"
-              required
               :placeholder="$t('plan.replan.placeholder')"
               class="min-h-11 w-full rounded-md border-[1.5px] border-[var(--line-strong)] bg-surface px-3.5 text-ink"
             />
           </label>
-          <button class="btn-primary" :disabled="!instruction.trim()">{{ $t('plan.replan.go') }}</button>
+          <button class="btn-primary">{{ $t('plan.replan.go') }}</button>
         </form>
         <p v-if="replanError" class="mt-2 text-sm font-semibold text-bad" role="alert">{{ replanError }}</p>
       </section>

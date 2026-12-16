@@ -63,7 +63,7 @@ Keep each pull request to one topic. Never push straight to `main`.
 | Colours, glass, buttons, motion | `web/src/style.css` |
 | Phone menu / signed-in menu | `web/src/components/NavDrawer.vue`, `ShellNav.vue`, `AppShell.vue` |
 | Demo houses, roster, rules, SOP | `web/public/demo/` and `web/src/lib/demo.ts` |
-| What the AI is asked to do (prompts) | `backend/lambda/v2.py` (assess, team plan, re-plan), `app.py` (chat) |
+| What the AI is asked to do (prompts) | `backend/lambda/prompts.py` (all system prompts, re-exported by `app.py`, `v2.py` and `sop.py`) |
 | A hard rule checked by code | `backend/lambda/engine.py` (+ a test in `backend/tests/test_engine.py`) |
 | AWS resources | `infra/template.yaml` (talk to the team lead first) |
 

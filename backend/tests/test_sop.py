@@ -43,7 +43,7 @@ class Requests(unittest.TestCase):
             {"category": "electrical", "sop_section": "3.1", "sop_quote": "Hand off to a licensed electrician"},
             {"category": "gas", "sop_section": "5.1", "sop_quote": "call Bomba for gas cylinders"}]}
         with mock.patch.object(v2, "bedrock_form", return_value=form) as bf:
-            out = v2.assess_house({"house_id": "B1", "images": [{"name": "a", "data": "/9j/wAARCAABAAEDAREAAhEBAxEB/9k="}], "sop": SOP}, "English")
+            out = v2.assess_house({"house_id": "B1", "notes": "B1 ; wet sockets", "rules": "R1", "images": [{"name": "a", "data": "/9j/wAARCAABAAEDAREAAhEBAxEB/9k="}], "sop": SOP}, "English")
         content = bf.call_args.args[1]
         self.assertIn("Section 3.1 Electrical", content[0]["text"])
         self.assertEqual(content[1], {"cachePoint": {"type": "default"}})

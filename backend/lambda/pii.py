@@ -7,9 +7,15 @@ import os
 import re
 
 import boto3
+from botocore.config import Config
 
 GUARDRAIL_ID = os.environ.get("GUARDRAIL_ID", "")
-_bedrock = boto3.client("bedrock-runtime") if GUARDRAIL_ID else None
+_bedrock = boto3.client("bedrock-runtime", config=Config(connect_timeout=3, read_timeout=10, retries={"max_attempts": 1})) if GUARDRAIL_ID else None
+BLOCKED_MSG = "I can only help with post-flood clean-up planning. That request was blocked by the safety guardrail."
+
+
+class GuardrailBlocked(ValueError):
+    pass
 TEXT_FIELDS = ("roster", "notes", "rules")  # what coordinators type or paste; AI outputs (job_cards, crew_plan) are not re-checked
 # Same patterns as the guardrail's regexes, plus email (the guardrail uses its own EMAIL detector).
 LOCAL = [("IC", re.compile(r"\b\d{6}-?\d{2}-?\d{4}\b")),
@@ -25,12 +31,31 @@ def _local(text):
     return text
 
 
+def _is_blocked(resp):
+    for a in resp.get("assessments") or []:
+        if not isinstance(a, dict):
+            continue
+        if any(f.get("action") == "BLOCKED" for f in (a.get("contentPolicy") or {}).get("filters") or []):
+            return True
+        if any(t.get("action") == "BLOCKED" for t in (a.get("topicPolicy") or {}).get("topics") or []):
+            return True
+        wp = a.get("wordPolicy") or {}
+        if any(w.get("action") == "BLOCKED" for w in (wp.get("customWords") or []) + (wp.get("managedWordLists") or [])):
+            return True
+        sip = a.get("sensitiveInformationPolicy") or {}
+        if any(x.get("action") == "BLOCKED" for x in (sip.get("piiEntities") or []) + (sip.get("regexes") or [])):
+            return True
+    return False
+
+
 def _guardrail(texts):
     resp = _bedrock.apply_guardrail(guardrailIdentifier=GUARDRAIL_ID, guardrailVersion="DRAFT", source="INPUT",
                                     content=[{"text": {"text": t}} for t in texts])
     if resp.get("action") != "GUARDRAIL_INTERVENED":
         return texts
     outs = [o.get("text", "") for o in resp.get("outputs", [])]
+    if _is_blocked(resp):
+        raise GuardrailBlocked(outs[0] if outs and outs[0] else BLOCKED_MSG)
     if len(outs) != len(texts):
         raise RuntimeError(f"guardrail returned {len(outs)} outputs for {len(texts)} texts")
     # the built-in PHONE detector and our PHONE_MY pattern both tag Malaysian numbers: "{PHONE}{PHONE_MY}" -> "{PHONE}"
@@ -43,8 +68,10 @@ def mask(texts):
         return texts, 0
     try:
         out = _guardrail(texts) if _bedrock else [_local(t) for t in texts]
+    except GuardrailBlocked:
+        raise
     except Exception as e:  # noqa: BLE001 - never send the text unmasked
-        print(f"Guardrail failed, masking locally: {e!r}")
+        print(f"Guardrail failed, masking locally: {type(e).__name__}")
         out = [_local(t) for t in texts]
     out = [_local(t) for t in out]  # belt and braces: anything the guardrail missed
     hidden = sum(len(TAGS.findall(o)) - len(TAGS.findall(t)) for t, o in zip(texts, out))

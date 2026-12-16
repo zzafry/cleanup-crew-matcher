@@ -54,7 +54,7 @@ const ms: typeof en = {
     awsTitle: 'Dibina di AWS', awsLead: 'Tanpa pelayan di AWS Malaysia: hampir percuma ketika tidak digunakan, berkembang semasa banjir.',
     disclaimerTitle: 'Penafian', ctaSub: '2 minit · tanpa pendaftaran', 
     ctaTitle: 'Lihat ia merancang operasi sebenar', ctaLead: 'Muatkan gambar demo dengan satu klik. Tanpa pendaftaran.',
-    disclaimer: 'Cleanup Crew Matcher mencadangkan kad kerja dan krew berdasarkan gambar, catatan dan peraturan yang anda masukkan. Ia tidak dapat menilai keselamatan daripada gambar dan tidak menggantikan pemeriksaan tapak oleh ketua pasukan atau nasihat pihak yang layak dan pihak berkuasa. Penyelaras meluluskan setiap krew. Dalam kecemasan, hubungi 999 dan ikut arahan Bilik Gerakan Bencana Daerah.',
+    disclaimer: 'Jawapan, kad kerja dan pelan pasukan dijana oleh AI (Amazon Bedrock) dan mungkin tidak tepat. Cleanup Crew Matcher tidak dapat menilai keselamatan daripada gambar dan tidak menggantikan pemeriksaan tapak oleh ketua pasukan atau nasihat pihak yang layak dan pihak berkuasa. Penyelaras meluluskan setiap pasukan. Dalam kecemasan, hubungi 999 dan ikut arahan Bilik Gerakan Bencana Daerah.',
     footer: 'Pasukan Z++, UIAM · AWS CendekiAwan 2026 · GovTech & Impak Sosial', credits: 'Kredit gambar',
   },
   stepsLabel: 'Langkah', stepOf: 'Langkah {n} daripada {total}',
@@ -85,6 +85,7 @@ const ms: typeof en = {
     exactAge: 'Tanya umur sebenar jika tidak jelas (cth. “18+”)', structural: 'Kemungkinan kerosakan struktur → Belum sedia',
     electrical: 'Bahaya elektrik → serahkan kepada juruelektrik berlesen (disenaraikan sebagai kekurangan)', bulky: 'Sisa pukal → senaraikan keperluan van atau lori',
     assess: 'Nilai {n} rumah', missing: 'Sila tambah: {list}', fHouses: 'sekurang-kurangnya satu rumah', fRoster: 'senarai sukarelawan', fRules: 'peraturan pasukan',
+    emptyNotes: 'Sila tambah catatan bagi setiap rumah sebelum menilai.', tooLong: '{field} terlalu panjang (maksimum 40,000 aksara).',
   },
   assess: {
     details: 'Tunjuk butiran', progress: '{done} daripada {total} rumah dinilai', seen: 'Dilihat dalam gambar', fromNotes: 'Daripada catatan', tasks: 'Tugasan', tools: 'Peralatan',
@@ -106,7 +107,8 @@ const ms: typeof en = {
     hero: { a: '{ready} daripada {total} pasukan', em: 'sedia bergerak', lead: '{hazards} bahaya diserahkan kepada pihak yang layak. Dirancang dalam {s} s.', ring: 'pasukan sedia' }, approvedN: 'Diluluskan',
     toBrief: 'Lulus & taklimat ({n})',
     replan: { title: 'Ubah pelan', hint: 'Nyatakan perubahan dalam satu ayat — pasukan dikemas kini dan kod menyemak semula setiap peraturan.',
-      placeholder: 'cth. W02 Grace tidak dapat hadir · Pindahkan W05 ke B3 · Tambah seorang pembersih di B1', go: 'Rancang semula', done: 'Dirancang semula: {n} pasukan berubah.', changed: 'Berubah' },
+      placeholder: 'cth. W02 Grace tidak dapat hadir · Pindahkan W05 ke B3 · Tambah seorang pembersih di B1', go: 'Rancang semula', done: 'Dirancang semula: {n} pasukan berubah.', changed: 'Berubah',
+      emptyError: 'Sila nyatakan perubahan yang diperlukan sebelum merancang semula.', tooLongError: 'Arahan terlalu panjang. Sila pastikan di bawah 500 aksara.' },
     print: 'Cetak / Simpan PDF', printTitle: 'Pelan pasukan', approved: 'Diluluskan', missing: 'Kurang', notAssigned: 'Tidak ditugaskan (atau tanya dahulu)',
     check: { eligible: 'Layak', roles: 'Peranan sah', one_crew_each: 'Satu pasukan sahaja', crew_size: 'Saiz pasukan', has_team_leader: 'Ketua pasukan',
       has_first_aider: 'Pertolongan cemas', has_electrician: 'Juruelektrik', structural: 'Struktur', electrician: 'Juruelektrik', bulky_vehicle: 'Van/lori' },
@@ -179,6 +181,7 @@ const ms: typeof en = {
     deleteTitle: 'Padam semua data organisasi', deleteLead: 'Memadam setiap senarai, set peraturan, operasi, gambar, ahli dan entri log organisasi ini. Tindakan ini tidak boleh dibatalkan.',
     deleteType: 'Taip DELETE untuk mengesahkan', deleteBtn: 'Padam semuanya', adminOnly: 'Hanya pentadbir boleh mengubah tetapan ini.',
   },
-  chat: { title: 'Pembantu penyelaras', hint: 'Tanya soalan “bagaimana jika”, cth. “W02 Grace tidak dapat datang. Apa yang berubah?”', placeholder: 'Tanya soalan…', send: 'Tanya', thinking: 'Sedang berfikir…', needPlan: 'Bina pelan pasukan dahulu.' },
+  chat: { title: 'Pembantu penyelaras', hint: 'Tanya soalan “bagaimana jika”, cth. “W02 Grace tidak dapat datang. Apa yang berubah?”', placeholder: 'Tanya soalan…', send: 'Tanya', thinking: 'Sedang berfikir…', needPlan: 'Bina pelan pasukan dahulu.',
+    emptyError: 'Sila masukkan mesej sebelum menghantar.', tooLongError: 'Mesej terlalu panjang. Sila pastikan di bawah 4,000 aksara.' },
 }
 export default ms

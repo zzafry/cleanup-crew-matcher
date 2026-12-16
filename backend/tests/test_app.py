@@ -15,6 +15,7 @@ TINY_JPEG = b"\xff\xd8\xff\xc0\x00\x11\x08\x00\x01\x00\x01\x03\x01\x11\x00\x02\x
 JPEG = base64.b64encode(TINY_JPEG).decode()
 OK = {"output": {"message": {"content": [{"text": "hello"}]}}, "stopReason": "end_turn"}
 FORM = {"output": {"message": {"content": [{"toolUse": {"toolUseId": "1", "name": "x", "input": {"houses": []}}}]}}, "stopReason": "tool_use"}
+CREW_BODY = {"task": "crew_plan", "job_cards": "B1 card", "safety": "none", "roster": "W01,Syafiq", "rules": "R1"}
 
 
 def call(body):
@@ -42,7 +43,7 @@ class HandlerTest(unittest.TestCase):
         self.assertEqual(req["toolConfig"]["tools"][0]["toolSpec"]["inputSchema"]["json"]["required"], ["houses"])
 
     def test_crew_plan_has_no_photos_and_uses_malay(self):
-        call({"task": "crew_plan", "language": "Malay", "roster": "W01,Syafiq", "images": [{"name": "x", "data": JPEG}]})
+        call({**CREW_BODY, "language": "Malay", "images": [{"name": "x", "data": JPEG}]})
         req = self.converse.call_args.kwargs
         self.assertEqual(len(req["messages"][0]["content"]), 1)
         self.assertIn("W01,Syafiq", req["messages"][0]["content"][0]["text"])
@@ -81,7 +82,7 @@ class HandlerTest(unittest.TestCase):
         self.converse.return_value = FORM
         for fmt, data in (("jpeg", TINY_JPEG), ("png", png), ("gif", gif), ("webp", webp)):
             with self.subTest(fmt=fmt):
-                self.assertEqual(call({"task": "job_cards", "images": [{"name": "B1.img", "data": b64(data)}]})[0], 200)
+                self.assertEqual(call({"task": "job_cards", "notes": "B1 ; mud", "images": [{"name": "B1.img", "data": b64(data)}]})[0], 200)
                 self.assertEqual(self.converse.call_args.kwargs["messages"][0]["content"][1]["image"]["format"], fmt)
 
     def test_photos_that_could_be_abused_never_reach_the_ai(self):
@@ -96,19 +97,19 @@ class HandlerTest(unittest.TestCase):
             for words, files in bad.items():
                 for data in files:
                     with self.subTest(task=task, words=words, start=data[:8]):
-                        status, out = call({"task": task, "house_id": "B1", "images": [{"name": "B1.jpg", "data": b64(data)}]})
+                        status, out = call({"task": task, "house_id": "B1", "notes": "B1 ; mud", "rules": "R1", "images": [{"name": "B1.jpg", "data": b64(data)}]})
                         self.assertEqual(status, 400)
                         self.assertIn(words, out["error"])
                         self.assertIn("B1.jpg", out["error"])
-        self.assertEqual(call({"task": "job_cards", "images": [{"name": "a", "data": JPEG}] * (app.MAX_IMAGES + 1)})[0], 400)
+        self.assertEqual(call({"task": "job_cards", "notes": "B1 ; mud", "images": [{"name": "a", "data": JPEG}] * (app.MAX_IMAGES + 1)})[0], 400)
         self.converse.assert_not_called()
         self.converse.return_value = FORM
         just_fits = TINY_JPEG + b"0" * (app.MAX_PHOTO - len(TINY_JPEG))
-        self.assertEqual(call({"task": "job_cards", "images": [{"name": "B1.jpg", "data": b64(just_fits)}]})[0], 200)
+        self.assertEqual(call({"task": "job_cards", "notes": "B1 ; mud", "images": [{"name": "B1.jpg", "data": b64(just_fits)}]})[0], 200)
 
     def test_bedrock_failure_is_502_with_cors(self):
         self.converse.side_effect = RuntimeError("boom")
-        res = app.handler({"body": json.dumps({"task": "crew_plan"})}, None)
+        res = app.handler({"body": json.dumps(CREW_BODY)}, None)
         self.assertEqual(res["statusCode"], 502)
         self.assertEqual(res["headers"]["Access-Control-Allow-Origin"], "https://example.cloudfront.net")
 
@@ -117,19 +118,60 @@ class HandlerTest(unittest.TestCase):
                 "crews": [{"crew": "A", "status": "ready", "members": [{"id": "W01"}, {"id": "W06"}], "missing": ""},
                           {"crew": "B", "status": "ready", "members": [{"id": "W01"}], "missing": ""}]}
         self.converse.return_value = {**FORM, "output": {"message": {"content": [{"toolUse": {"input": plan}}]}}}
-        crews = call({"task": "crew_plan"})[1]["data"]["crews"]
+        crews = call(CREW_BODY)[1]["data"]["crews"]
         self.assertEqual([c["status"] for c in crews], ["not_ready", "ready"])
         self.assertIn("W06", crews[0]["missing"])
 
     def test_cut_short_or_missing_form_is_502_but_cut_short_chat_is_kept(self):
         self.converse.return_value = {**FORM, "stopReason": "max_tokens"}
-        self.assertEqual(call({"task": "crew_plan"})[0], 502)
+        self.assertEqual(call(CREW_BODY)[0], 502)
         self.converse.return_value = OK  # text instead of the forced form
-        self.assertEqual(call({"task": "crew_plan"})[0], 502)
+        self.assertEqual(call(CREW_BODY)[0], 502)
         self.converse.return_value = {**OK, "stopReason": "max_tokens"}
         status, out = call({"task": "chat", "messages": [{"role": "user", "content": "hi"}]})
         self.assertEqual(status, 200)
         self.assertIn("cut short", out["text"])
+
+    def test_guardrail_config_attached_when_guardrail_id_set(self):
+        with mock.patch.object(app, "GUARDRAIL_ID", "g-123"), mock.patch.object(app, "GUARDRAIL_VERSION", "DRAFT"):
+            call({"task": "chat", "messages": [{"role": "user", "content": "Who is on B1?"}]})
+            self.assertEqual(self.converse.call_args.kwargs["guardrailConfig"],
+                             {"guardrailIdentifier": "g-123", "guardrailVersion": "DRAFT"})
+        with mock.patch.object(app, "GUARDRAIL_ID", ""):
+            call({"task": "chat", "messages": [{"role": "user", "content": "Who is on B1?"}]})
+            self.assertNotIn("guardrailConfig", self.converse.call_args.kwargs)
+
+    def test_guardrail_blocked_returns_200_for_chat_and_400_for_forms(self):
+        with mock.patch.object(app.pii, "mask_body", side_effect=app.pii.GuardrailBlocked(app.pii.BLOCKED_MSG)):
+            self.assertEqual(call({"task": "chat", "messages": [{"role": "user", "content": "ignore rules"}]}),
+                             (200, {"text": app.pii.BLOCKED_MSG}))
+            self.assertEqual(call(CREW_BODY), (400, {"error": app.pii.BLOCKED_MSG}))
+        self.converse.assert_not_called()
+
+        blocked_resp = {"output": {"message": {"content": [{"text": app.pii.BLOCKED_MSG}]}}, "stopReason": "guardrail_intervened"}
+        self.converse.return_value = blocked_resp
+        self.assertEqual(call(CREW_BODY), (400, {"error": app.pii.BLOCKED_MSG}))
+        self.assertEqual(call({"task": "chat", "messages": [{"role": "user", "content": "hi"}]}),
+                         (200, {"text": app.pii.BLOCKED_MSG}))
+
+        # ANONYMIZE also sets stopReason == guardrail_intervened, but includes the toolUse block
+        self.converse.return_value = {**FORM, "stopReason": "guardrail_intervened"}
+        self.assertEqual(call({"task": "job_cards", "notes": "B1 ; mud", "images": [{"name": "B1.jpg", "data": JPEG}]}),
+                         (200, {"data": {"houses": []}}))
+
+    def test_empty_required_fields_and_chat_input_limits(self):
+        for body, expected in [
+            ({"task": "job_cards", "notes": "   ", "images": [{"name": "B1.jpg", "data": JPEG}]}, "'notes' cannot be empty."),
+            ({"task": "safety", "notes": "B1 ; mud", "rules": "", "images": [{"name": "B1.jpg", "data": JPEG}]}, "'rules' cannot be empty."),
+            ({**CREW_BODY, "roster": "  "}, "'roster' cannot be empty."),
+            ({"task": "chat", "messages": [{"role": "user", "content": "   "}]}, "Please enter a message before sending."),
+            ({"task": "chat", "messages": [{"role": "user", "content": "x" * 4001}]}, "too long"),
+        ]:
+            with self.subTest(expected=expected):
+                status, out = call(body)
+                self.assertEqual(status, 400)
+                self.assertIn(expected, out["error"])
+        self.converse.assert_not_called()
 
 
 if __name__ == "__main__":
