@@ -17,6 +17,10 @@ const how = pairs('landing.how', 't', 'd')
 const HOW_ICONS = ['upload', 'home', 'users', 'send', 'refresh']
 const title = list('landing.title')
 const highlight = list('landing.highlight')
+// the demo video plays by itself only when the device allows motion
+// bound as strings, so the template compiler does not try to import them (they live in public/demo/)
+const VIDEO = 'demo/cleanup-crew-demo.mp4', POSTER = 'demo/cleanup-crew-demo-poster.jpg'
+const autoplay = typeof window !== 'undefined' && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 </script>
 
 <template>
@@ -41,6 +45,14 @@ const highlight = list('landing.highlight')
         </div>
       </div>
     </section>
+
+    <!-- 27 s animated walkthrough (sample data). Not in the offline cache: MP4s are left out of the PWA globPatterns. -->
+    <figure class="rise mt-2 sm:mt-4">
+      <video class="block aspect-video w-full rounded-3xl border border-line bg-surface-solid shadow-[var(--shadow)]"
+             :src="VIDEO" :poster="POSTER" :aria-label="$t('landing.video.label')"
+             :autoplay="autoplay" muted loop playsinline controls preload="metadata" />
+      <figcaption class="mt-2 text-center text-sm text-muted">{{ $t('landing.video.caption') }}</figcaption>
+    </figure>
 
     <section id="how" class="mt-6 scroll-mt-8 sm:mt-10" aria-labelledby="h-how"><!-- no panel behind: the step cards stand on their own -->
       <!-- coral underline as wide as the title -->
