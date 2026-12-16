@@ -184,6 +184,7 @@ export const useOperation = defineStore('operation', () => {
       const answer = await api<string>('chat', {
         messages: chat.value, crew_plan: JSON.stringify(plan.value), job_cards: JSON.stringify(assessedList.value),
         safety: 'Hazards are listed inside each job card.', roster: roster.value, rules: rulesForAi.value, ...(sop.value ? { sop: sop.value } : {}),
+        settings: { max_crew_size: settings.max_crew_size }, // the backend counts places per crew (backend/lambda/summary.py)
       }, lang.value)
       chat.value.push({ role: 'assistant', content: answer })
     } catch (e) {
