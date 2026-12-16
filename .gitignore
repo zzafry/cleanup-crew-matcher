@@ -1,7 +1,7 @@
 .DS_Store
 *.tmp
 # secrets + build output: never commit (public repo)
-.env.local
+.env*
 build/
 .aws-sam/
 samconfig.toml
