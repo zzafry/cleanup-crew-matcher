@@ -15,15 +15,14 @@ used for the Day 2 readiness check.
 
 | Item | Where | Status |
 |---|---|---|
-| S2 chat guardrail, S3 refuse empty input, O1 error alarms + email, T3 deploy tags | PR #29, branch `wip/wa-review-code-fixes` | Open, tests pass, waiting for the team lead to merge and deploy |
+| S2 chat guardrail, S3 refuse empty input, O1 error alarms + email, T3 deploy tags, S5 scoped permissions, S6 AI notice, C5 7-day logs | PR #29, branch `wip/wa-review-code-fixes` | Open, tests pass, waiting for the team lead to merge and deploy |
 | O2 redeploy steps, T3 rollback steps, O3 Kiro spec | PR #27 | Merged |
 | Plan for the above | `.kiro/specs/readiness-fixes/` | Tasks list what is left |
 | C1 budget, O1 email confirmation, T4 screenshots | AWS console | Team lead only |
 
 If you need to change `backend/lambda/app.py`, `backend/lambda/v2.py`, `infra/template.yaml` or `scripts/deploy.sh`
 before PR #29 is merged, build on that branch or wait, so the two do not conflict.
-Still open for anyone: S6 (add "AI suggestions may be wrong" to the disclaimer), C5 (log retention 7 days, stop logging raw AI
-output at `app.py` "No tool output"), S7 (credential removal date, ask the team lead), O3 (prompts in one file).
+Still open for anyone: O3 (prompts in one file). Needs the team lead: S7 (credential removal date).
 
 ## 3. Team rules (from CONTRIBUTING.md)
 
