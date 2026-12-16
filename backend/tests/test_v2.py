@@ -205,10 +205,23 @@ class Requests(unittest.TestCase):
         reply = {"output": {"message": {"content": [{"text": 'Here you go:\n```json\n{"crews": [], "gaps": []}\n```'}]}}, "stopReason": "end_turn"}
         fake = mock.MagicMock()
         fake.__enter__.return_value.read.return_value = json.dumps(reply).encode()
-        with mock.patch.object(v2.urllib.request, "urlopen", return_value=fake), mock.patch.object(v2, "GATEWAY_URL", "https://gw.example/prod/v1/converse"), \
+        with mock.patch.object(v2.urllib.request, "urlopen", return_value=fake) as uo, mock.patch.object(v2, "GATEWAY_URL", "https://gw.example/prod/v1/converse"), \
              mock.patch.object(v2.boto3, "Session") as sess:
             sess.return_value.get_credentials.return_value.get_frozen_credentials.return_value = mock.MagicMock(access_key="a", secret_key="b", token=None)
             self.assertEqual(v2.gateway_json("sonnet-5.5", "sys", "text", v2.PLAN, 100), {"crews": [], "gaps": []})
+            sent = json.loads(uo.call_args.args[0].data)
+            self.assertEqual(sent["inferenceConfig"], {"maxTokens": 100})
+
+    def test_gateway_json_sets_temperature_only_for_non_thinking_models(self):
+        reply = {"output": {"message": {"content": [{"text": '{"crews": [], "gaps": []}'}]}}, "stopReason": "end_turn"}
+        fake = mock.MagicMock()
+        fake.__enter__.return_value.read.return_value = json.dumps(reply).encode()
+        with mock.patch.object(v2.urllib.request, "urlopen", return_value=fake) as uo, mock.patch.object(v2, "GATEWAY_URL", "https://gw.example/prod/v1/converse"), \
+             mock.patch.object(v2.boto3, "Session") as sess:
+            sess.return_value.get_credentials.return_value.get_frozen_credentials.return_value = mock.MagicMock(access_key="a", secret_key="b", token=None)
+            v2.gateway_json("haiku-4.5", "sys", "text", v2.PLAN, 100)
+            sent = json.loads(uo.call_args.args[0].data)
+            self.assertEqual(sent["inferenceConfig"], {"maxTokens": 100, "temperature": 0.2})
 
 
 if __name__ == "__main__":
