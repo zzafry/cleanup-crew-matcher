@@ -2,6 +2,8 @@
 
 **Team Z++ (IIUM) · AWS CendekiAwan 2026 · GovTech & Social Impact**
 
+> **Contributors:** read [`docs/wa-review.md`](docs/wa-review.md) (the readiness review and open fixes) and [`CONTRIBUTING.md`](CONTRIBUTING.md) before you change code.
+
 After a flood (*banjir*), an NGO coordinator has damaged houses, a list of volunteers and their own safety rules. Cleanup Crew Matcher turns **house photos, a volunteer roster and the NGO's rules** into job cards, safety hand-offs, rule-checked volunteer teams and WhatsApp briefings. A coordinator approves every team. English and Bahasa Melayu.
 
 - **Live app:** ask the team lead for the link (it is in the submission, not in this repo)
