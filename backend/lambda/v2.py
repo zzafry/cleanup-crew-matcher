@@ -61,6 +61,38 @@ do not list generic risks that every flooded house has. Write 'possible' unless 
 instructions. HAND OFF TO follows the crew rules (for example a licensed electrician, the coordinator, the authorities).
 Use only the photo, notes and rules. Never invent residents, damage or details. Answer by calling the assess_house tool."""
 
+# Safety floor independent of the AI: notes text (or an instruction planted in it) can talk the model into leaving a hazard
+# out, and then engine.guard_plan never sees it. Code re-adds any hazard type the notes name. English and Malaysian Malay.
+HAZARD_WORDS = {
+    "electrical": r"wir(?:e|es|ing)|sockets?|plugs?|switch(?:es|board)?|fuse ?box|fuses?|electric\w*|power|meter box|"
+                  r"appliances?|washing machines?|fridges?|refrigerators?|freezers?|water heaters?|"
+                  r"elektrik|soket|suis|pendawaian|wayar|fius|papan suis|peti sejuk|mesin basuh|pemanas air",
+    "structural": r"crack\w*|sagg\w*|bulg\w*|leaning|tilt\w*|collaps\w*|cave[sd]? in|rott\w*|termites?|stilts?|"
+                  r"retak\w*|condong|senget|runtuh|reput|anai-anai|mendap|bertiang|rumah panggung",
+    "gas": r"gas|lpg|cylinders?|tong gas|dapur gas|tabung gas",
+}
+NEGATION = re.compile(r"\b(?:no|not|without|never|tiada|tidak|tak|bukan|tanpa)\b(?:\W+\w+)?\W*$", re.I)
+FLOOR_TEXT = {
+    "English": ("Notes mention '{}'", "Added by the safety check: the notes name this hazard. Confirm on arrival.", "Team leader or coordinator"),
+    "Malay": ("Nota menyebut '{}'", "Ditambah oleh semakan keselamatan: nota menyebut bahaya ini. Sahkan semasa tiba.", "Ketua pasukan atau penyelaras"),
+}
+
+
+def hazard_floor(notes, hazards, language="English"):
+    """Add a 'reported' hazard for each hazard type the notes name but the AI left out. A word right after 'no'/'tiada'
+    ('no cracks seen') does not count, but any other mention of the same type still does."""
+    have = {h.get("category") for h in hazards}
+    seen, why, who = FLOOR_TEXT["Malay" if language.startswith("Malaysian") else "English"]
+    for category, words in HAZARD_WORDS.items():
+        if category in have:
+            continue
+        hit = next((m for m in re.finditer(rf"\b(?:{words})\b", notes, re.I) if not NEGATION.search(notes[:m.start()])), None)
+        if hit:
+            hazards.append({"category": category, "certainty": "reported", "seen_or_reported": seen.format(hit.group(0)),
+                            "why_it_matters": why, "hand_off_to": who, "sop_section": "", "sop_quote": "", "added_by": "code"})
+    return hazards
+
+
 CERT = obj(["role", "text", "expires_on", "precision", "expired_stated"],
            role=enum("first aider", "electrician"), text=S,
            expires_on={**S, "description": "YYYY-MM-DD; for 'until 2027' use 2027-01-01, for 'until Nov 2026' use 2026-11-01; empty if unknown"},
@@ -247,6 +279,7 @@ def assess_house(body, language):
     data["tasks"], data["tools"] = as_list(data.get("tasks")), as_list(data.get("tools"))
     data["hazards"] = [z for z in data.get("hazards", []) if isinstance(z, dict)] if isinstance(data.get("hazards"), list) else []
     sop_mod.verify(data["hazards"], sop)
+    hazard_floor(str(body.get("notes") or ""), data["hazards"], language)
     return data
 
 

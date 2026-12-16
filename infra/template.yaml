@@ -378,3 +378,5 @@ Outputs:
     Value: !Ref UserPoolClient
   OrgUrl:
     Value: !Sub "https://${CrewApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/org"
+  PhotoHost: # the only outside host the page may load images from (img-src CSP, web/vite.config.ts)
+    Value: !Sub "https://${PhotoBucket}.s3.${AWS::Region}.amazonaws.com"

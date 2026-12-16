@@ -1,8 +1,21 @@
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { readFileSync } from 'node:fs'
+
+// Images may load only from the app itself, data:/blob: previews and the photo bucket (VITE_PHOTO_HOST, set by
+// scripts/deploy.sh). AI text that slips an <img> past the chat sanitiser (lib/markdown.ts) then still cannot send data
+// to another server. Build only: `npm run dev` stays unrestricted. A meta tag, not a CloudFront header, because the
+// photo bucket already refers to the distribution (CORS) and CloudFormation forbids the loop.
+function imageCsp(photoHost = ''): Plugin {
+  if (photoHost && !/^https:\/\/[a-z0-9.-]+\.amazonaws\.com$/.test(photoHost)) throw new Error(`VITE_PHOTO_HOST is not an S3 host: ${photoHost}`)
+  const policy = ["img-src 'self' data: blob:", photoHost].filter(Boolean).join(' ')
+  return {
+    name: 'image-csp', apply: 'build',
+    transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: policy }, injectTo: 'head-prepend' }],
+  }
+}
 
 // `npm run dev` talks to the real API through this proxy, so there is no CORS problem and the key stays server-side.
 // DEV_API_URL is written to web/.env.local by scripts/deploy.sh; the key comes from the repo's git-ignored .env.local.
@@ -13,7 +26,7 @@ export default defineConfig(({ mode }) => {
   const target = env.DEV_API_URL ? new URL(env.DEV_API_URL) : null
   return {
     base: './', // the build also works under the /v2/ preview path
-    plugins: [vue(), tailwindcss(), VitePWA({
+    plugins: [vue(), tailwindcss(), imageCsp(env.VITE_PHOTO_HOST), VitePWA({
       // M10: installable, and opens with no signal (the app files and demo photos are kept on the device)
       registerType: 'autoUpdate',
       manifest: {
