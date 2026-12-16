@@ -2,6 +2,7 @@
 import DOMPurify from 'dompurify'
 import { marked } from 'marked'
 import { nextTick, ref } from 'vue'
+import { CHAT_SANITIZE } from '../../lib/markdown'
 import { useOperation } from '../../stores/operation'
 import Icon from '../Icon.vue'
 
@@ -10,8 +11,8 @@ const q = ref('')
 const busy = ref(false)
 const error = ref('')
 const log = ref<HTMLElement>()
-// AI answers use Markdown; sanitise before rendering so no HTML from the model can run.
-const md = (text: string) => DOMPurify.sanitize(marked.parse(text, { async: false }))
+// AI answers use Markdown; keep only text formatting (see lib/markdown.ts) so nothing from the model can run or load.
+const md = (text: string) => DOMPurify.sanitize(marked.parse(text, { async: false }), CHAT_SANITIZE)
 
 async function send() {
   const question = q.value.trim()

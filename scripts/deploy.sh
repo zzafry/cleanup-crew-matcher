@@ -18,7 +18,7 @@ out() { "${AWS[@]}" cloudformation describe-stacks --stack-name "$STACK" --query
 API_URL="$(out ApiUrl)"
 # For `npm run dev` (proxy + sign-in). Cognito IDs are not secrets; the file is git-ignored anyway.
 printf 'DEV_API_URL=%s\nVITE_USER_POOL_ID=%s\nVITE_USER_POOL_CLIENT_ID=%s\n' "$API_URL" "$(out UserPoolId)" "$(out UserPoolClientId)" > web/.env.local
-(cd web && npm ci --silent && VITE_API_URL="$API_URL" VITE_API_KEY="$API_KEY_VALUE" VITE_ORG_URL="$(out OrgUrl)" npm run build)
+(cd web && npm ci --silent && VITE_API_URL="$API_URL" VITE_API_KEY="$API_KEY_VALUE" VITE_ORG_URL="$(out OrgUrl)" VITE_PHOTO_HOST="$(out PhotoHost)" npm run build)
 BUCKET="s3://$(out FrontendBucketName)"
 # site root; --exclude keeps the /v2/ copy, so links and QR codes made during the preview keep working
 "${AWS[@]}" s3 sync web/dist/ "$BUCKET/" --cache-control no-cache --delete --exclude "v2/*"
