@@ -2,15 +2,13 @@
 import { onMounted, ref } from 'vue'
 import { isSignedIn } from '../lib/auth'
 defineProps<{ compact?: boolean }>()
-// signed in, the logo leads to the dashboard instead of the public home page
 const to = ref('/')
 onMounted(async () => { if (await isSignedIn()) to.value = '/app' })
 </script>
 
 <template>
-  <RouterLink :to="to" class="inline-flex items-center gap-2.5 font-bold tracking-normal">
-    <!-- team logo (public/logo.svg); the house follows the theme so it stays visible in dark mode -->
-    <svg width="36" height="36" viewBox="0 0 200 200" aria-hidden="true">
+  <RouterLink :to="to" class="inline-flex min-w-0 items-center gap-2 whitespace-nowrap text-[0.95rem] font-bold tracking-tight text-ink sm:gap-2.5 sm:text-base" style="font-family: var(--font-display)">
+    <svg class="size-[30px] shrink-0 sm:size-8" viewBox="0 0 200 200" aria-hidden="true">
       <path d="M167.5 61 A78 78 0 1 1 139 32.5" fill="none" stroke="#0F766E" stroke-width="14" stroke-linecap="round" />
       <circle cx="167.5" cy="61" r="9" fill="#F97316" />
       <path d="M66 104 L100 72 L134 104" fill="none" stroke="var(--logo-house)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />

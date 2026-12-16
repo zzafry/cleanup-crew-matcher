@@ -1,79 +1,107 @@
 @import "tailwindcss";
 
-/* "Glassy" design tokens: frosted panels over a blurred warm photo, coral accent (design pass after M10).
-   Coral is the brand accent; danger (not ready, hazards) is a deeper crimson and always has an icon. */
+/* Field-first civic-editorial design tokens:
+   Matte warm-white paper (light) & espresso-charcoal (dark), restrained Coral brand accent,
+   distinct semantic status colours always paired with geometric shapes/icons. */
 :root {
-  /* light mode: a clay / terracotta tint, dimmed (no bright white anywhere) */
-  --canvas: #D8C2B6;
-  --surface: rgb(232 214 204 / 0.78);
-  --surface-solid: #ECDDD4;
-  --surface-border: rgb(255 240 232 / 0.4);
-  --line: #CDB3A6;
-  --ink: #1F1A17;
-  --muted: #544840;
-  --accent: #E0553F; /* coral: fills, rings, large text */
-  --accent-strong: #952E25; /* small coral text and outlines (AA on the clay surfaces) */
-  --accent-grad: linear-gradient(135deg, #CC4632 0%, #B83C2C 55%, #942B21 100%); /* white text >= 4.5:1 everywhere */
+  --canvas: #FAF7F5;
+  --surface: #FFFFFF;
+  --surface-solid: #F2ECE9;
+  --surface-border: #E2D9D4;
+  --line: #E2D9D4;
+  --line-strong: #786C66;
+  --ink: #1C1614;
+  --ink-2: #463B36;
+  --muted: #665851;
+
+  --accent: #C23E2B;
+  --accent-hover: #A63322;
+  --accent-strong: #952E25;
+  --accent-grad: linear-gradient(135deg, #C23E2B 0%, #A63322 100%);
   --on-accent: #FFFFFF;
-  --accent-soft: #F1C9BB;
-  --ok: #0F5F2D; --ok-soft: #D3F0DC;
-  --warn: #8A5306; --warn-soft: #F6E6B8;
-  --bad: #9F1239; --bad-soft: #FFE4E6;
-  --veil: linear-gradient(160deg, rgb(205 176 160 / 0.55), rgb(176 140 122 / 0.45));
-  --shadow: 0 1px 1px rgb(60 25 15 / 0.04), 0 18px 40px rgb(60 25 15 / 0.13);
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* quick start, soft settle: used by every movement */
-  --logo-house: #0B3B5C; /* logo house outline: navy here, light in dark mode */
+  --accent-soft: #FCEAE6;
+
+  --ok: #0F5F2D;
+  --ok-soft: #ECFDF3;
+  --ok-ink: #0A4A22;
+
+  --handoff: #B45309;
+  --handoff-soft: #FFF7E6;
+  --handoff-ink: #8A4006;
+
+  --warn: #8A5306;
+  --warn-soft: #FEFBE8;
+  --warn-ink: #6B4004;
+
+  --bad: #9F1239;
+  --bad-soft: #FFF1F2;
+  --bad-ink: #881337;
+
+  --wa-head: #075E54;
+  --wa-wall: #ECE5DD;
+  --wa-bubble: #FFFFFF;
+  --wa-ink: #111B21;
+  --wa-meta: #54656F;
+  --wa-btn: #117A6E;
+
+  --shadow: 0 1px 2px rgb(28 22 20 / 0.05);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --logo-house: #0B3B5C;
+  --font-display: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color-scheme: light;
 }
-/* dark colours: chosen with the switch (data-theme), or the device setting when nothing was chosen */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --canvas: #15100E;
-    --surface: rgb(30 22 19 / 0.62);
-    --surface-solid: #221A17;
-    --surface-border: rgb(255 255 255 / 0.10);
-    --line: #3A2E29;
-    --ink: #F5EEEA;
-    --muted: #C2B4AA;
-    --accent: #F0705A;
-    --accent-strong: #FF9580;
-    --accent-grad: linear-gradient(135deg, #D9533E 0%, #B23A2B 55%, #8A2A20 100%);
-    --on-accent: #FFFFFF;
-    --accent-soft: #3D1C15;
-    --ok: #86EFAC; --ok-soft: #0F2E1D;
-    --warn: #FCD34D; --warn-soft: #33240A;
-    --bad: #FDA4AF; --bad-soft: #3B1220;
-    --veil: linear-gradient(160deg, rgb(18 12 10 / 0.78), rgb(30 16 12 / 0.7));
-    --shadow: 0 1px 1px rgb(0 0 0 / 0.2), 0 18px 40px rgb(0 0 0 / 0.35);
-    --logo-house: #E2E8F0;
-    color-scheme: dark;
-  }
-}
+
 :root[data-theme="dark"] {
-  --canvas: #15100E;
-  --surface: rgb(30 22 19 / 0.62);
-  --surface-solid: #221A17;
-  --surface-border: rgb(255 255 255 / 0.10);
-  --line: #3A2E29;
-  --ink: #F5EEEA;
-  --muted: #C2B4AA;
+  --canvas: #14100E;
+  --surface: #1D1715;
+  --surface-solid: #28201D;
+  --surface-border: #3A2F2A;
+  --line: #3A2F2A;
+  --line-strong: #7A6961;
+  --ink: #F6F0ED;
+  --ink-2: #D4C8C1;
+  --muted: #A99B92;
+
   --accent: #F0705A;
+  --accent-hover: #FF9580;
   --accent-strong: #FF9580;
-  --accent-grad: linear-gradient(135deg, #D9533E 0%, #B23A2B 55%, #8A2A20 100%);
-  --on-accent: #FFFFFF;
+  --accent-grad: linear-gradient(135deg, #F0705A 0%, #D9533E 100%);
+  --on-accent: #1B0B08;
   --accent-soft: #3D1C15;
-  --ok: #86EFAC; --ok-soft: #0F2E1D;
-  --warn: #FCD34D; --warn-soft: #33240A;
-  --bad: #FDA4AF; --bad-soft: #3B1220;
-  --veil: linear-gradient(160deg, rgb(18 12 10 / 0.78), rgb(30 16 12 / 0.7));
-  --shadow: 0 1px 1px rgb(0 0 0 / 0.2), 0 18px 40px rgb(0 0 0 / 0.35);
+
+  --ok: #86EFAC;
+  --ok-soft: #0F2E1D;
+  --ok-ink: #BBF7D0;
+
+  --handoff: #FCD34D;
+  --handoff-soft: #33240A;
+  --handoff-ink: #FDE68A;
+
+  --warn: #FCD34D;
+  --warn-soft: #2E2109;
+  --warn-ink: #FDE68A;
+
+  --bad: #FDA4AF;
+  --bad-soft: #3B1220;
+  --bad-ink: #FFE4E6;
+
+  --wa-head: #113C36;
+  --wa-wall: #0B141A;
+  --wa-bubble: #18262E;
+  --wa-ink: #E9EDEF;
+  --wa-meta: #8696A0;
+  --wa-btn: #0F766E;
+
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.25);
   --logo-house: #E2E8F0;
   color-scheme: dark;
 }
 
 @theme inline {
-  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-sans: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
   --color-surface-solid: var(--surface-solid);
@@ -89,136 +117,221 @@
   --color-bad: var(--bad); --color-bad-soft: var(--bad-soft);
 }
 
-html { scroll-behavior: smooth; font-size: 15px; } /* phones: every rem-based size ~6% smaller */
-@media (min-width: 640px) { html { font-size: 16px; } }
+html { scroll-behavior: smooth; font-size: 16px; }
 body {
   margin: 0;
-  font-family: var(--font-sans);
+  font-family: var(--font-body);
   color: var(--ink);
   background-color: var(--canvas);
   -webkit-font-smoothing: antialiased;
 }
-/* blurred warm room photo behind everything (a fixed layer: background-attachment: fixed is ignored on iPhones) */
-body::before {
-  content: ""; position: fixed; inset: 0; z-index: -1;
-  background: var(--veil), url("./assets/bg.jpg") center / cover no-repeat, var(--canvas);
-}
+h1, h2, h3, h4 { font-family: var(--font-display); }
 
+/* Flat matte paper surface (replaces old frosted glass blur across the whole app) */
 @utility glass {
   background: var(--surface);
-  border: 1px solid var(--surface-border);
-  backdrop-filter: blur(22px) saturate(1.5);
-  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  border: 1px solid var(--line);
   box-shadow: var(--shadow);
 }
-/* the highlighted coral card (main summary, one key number) */
+
+/* Primary operation / summary sheet with crisp 3px coral top accent (replaces coral gradient slab) */
 @utility card-accent {
-  background-image: var(--accent-grad);
-  color: #fff;
-  border: 1px solid rgb(255 255 255 / 0.28);
-  box-shadow: 0 18px 40px rgb(154 47 36 / 0.32);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--accent);
+  box-shadow: var(--shadow);
 }
-/* hover lift: only transform and opacity move (cheap over frosted glass); the bigger shadow fades in on its own layer */
+
 @utility lift {
-  position: relative;
-  transition: transform 0.35s var(--ease-out);
-  &::after {
-    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-    box-shadow: 0 30px 55px rgb(60 25 15 / 0.2); opacity: 0; transition: opacity 0.35s var(--ease-out);
-  }
-  &:hover { transform: translateY(-4px); }
-  &:hover::after { opacity: 1; }
+  transition: border-color 180ms ease, transform 200ms var(--ease-out);
+  &:hover { border-color: var(--line-strong); transform: translateY(-1px); }
 }
+
 @utility btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 font-semibold transition duration-200 active:scale-[0.97];
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 font-semibold transition duration-150 active:translate-y-px;
+  font-family: var(--font-display);
+  border: 1.5px solid transparent;
   transition-timing-function: var(--ease-out);
 }
 @utility btn-primary {
-  @apply btn text-on-accent hover:-translate-y-px hover:brightness-110;
-  background-image: var(--accent-grad);
-  box-shadow: 0 8px 20px rgb(178 58 43 / 0.3);
+  @apply btn;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+  &:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 }
-/* the one main action of a wizard step: sticks to the bottom of the screen while the step is in view */
+@utility btn-ghost {
+  @apply btn;
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+  &:hover { background: var(--surface-solid); }
+}
+@utility btn-dark {
+  @apply btn;
+  background: var(--ink);
+  color: var(--canvas);
+  border-color: var(--ink);
+  &:hover { opacity: 0.9; }
+}
+@utility btn-light {
+  @apply btn-primary;
+}
+@utility btn-outline-light {
+  @apply btn-ghost;
+}
+
 @utility action-bar {
-  @apply glass sticky bottom-3 z-20 flex flex-wrap items-center gap-2 rounded-[1.75rem] p-2 sm:ml-auto sm:w-fit sm:max-w-full; /* phone: full width; computer: compact, on the right */
+  @apply sticky bottom-3 z-20 flex flex-wrap items-center gap-2 rounded-lg border border-line bg-surface p-2.5 shadow-md sm:ml-auto sm:w-fit sm:max-w-full;
   & > .btn-primary { @apply min-w-0 flex-1 sm:flex-none; }
 }
-@utility btn-ghost { @apply btn glass text-ink hover:bg-surface-solid; }
-@utility btn-dark { @apply btn bg-ink text-canvas hover:-translate-y-px; }
-/* buttons on a coral card */
-@utility btn-light { @apply btn bg-white text-[#9A2F24] hover:-translate-y-px; }
-@utility btn-outline-light { @apply btn border border-white/60 text-white hover:bg-white/15; }
 
-/* cards rise in one after another when a page opens: class "rise" + style="--i: n" */
-.rise { animation: rise 0.6s var(--ease-out) backwards; /* backwards: once done it lets go, so hover lift still animates */ animation-delay: calc(var(--i, 0) * 55ms); }
-@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
-/* page and wizard-step changes (<Transition name="page">) */
-.page-enter-active { transition: opacity 0.32s var(--ease-out), transform 0.32s var(--ease-out); }
-.page-leave-active { transition: opacity 0.14s ease-in; }
-.page-enter-from { opacity: 0; transform: translateY(8px); }
-.page-leave-to { opacity: 0; }
-/* phone menu (NavDrawer.vue) */
-.drawer-enter-active, .drawer-leave-active { transition: opacity 0.3s var(--ease-out); }
-.drawer-enter-active .drawer-panel, .drawer-leave-active .drawer-panel { transition: transform 0.35s var(--ease-out); }
-.drawer-enter-from, .drawer-leave-to { opacity: 0; }
-.drawer-enter-from .drawer-panel, .drawer-leave-to .drawer-panel { transform: translateX(-105%); }
-/* folded sections (<details class="fold">): "Edit" shows only while folded */
-.fold > summary { list-style: none; } .fold > summary::-webkit-details-marker { display: none; }
-.fold[open] .fold-hint { display: none; }
-/* the visible Hide / Show button of a folded section */
-.fold-toggle { @apply rounded-full bg-surface-solid px-3 py-1.5 text-sm font-semibold text-ink/70 shadow-sm; }
-.fold[open] .when-closed, .fold:not([open]) .when-open { display: none; }
-/* sideways sliders: no scrollbar, but still scrollable by touch, trackpad, keyboard and the arrow buttons */
-.slider { scrollbar-width: none; } .slider::-webkit-scrollbar { display: none; }
-/* step 1: numbered boxes and their inputs */
-.step-no { @apply grid size-7 shrink-0 place-items-center rounded-full bg-ink text-sm font-bold text-canvas; }
-.field { @apply w-full rounded-lg border border-line bg-canvas px-2 py-1.5 text-sm text-ink; }
-/* switching between saved rosters / rule sets */
-.swap-enter-active { transition: opacity 0.3s var(--ease-out), transform 0.3s var(--ease-out); }
-.swap-leave-active { transition: opacity 0.15s ease-in, transform 0.15s ease-in; }
-.swap-enter-from { opacity: 0; transform: translateX(14px); }
-.swap-leave-to { opacity: 0; transform: translateX(-10px); }
-/* folded sections open smoothly */
-details.fold[open] > :not(summary) { animation: fold-in 0.35s var(--ease-out); }
-@keyframes fold-in { from { opacity: 0; transform: translateY(-6px); } }
-/* small notice that pops up above a button */
-.pop-enter-active { transition: opacity 0.25s var(--ease-out), transform 0.25s var(--ease-out); }
-.pop-leave-active { transition: opacity 0.2s ease-in, transform 0.2s ease-in; }
-.pop-enter-from, .pop-leave-to { opacity: 0; transform: translateY(8px) scale(0.96); }
-/* a bar that keeps moving while the AI works */
-.loading-bar { position: relative; height: 6px; overflow: hidden; border-radius: 999px; background: var(--line); }
-.loading-bar::after { content: ""; position: absolute; inset: 0; width: 40%; border-radius: inherit; background-image: var(--accent-grad); animation: loading 1.3s var(--ease-out) infinite; }
-@keyframes loading { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
-/* "How it works" carousel: the middle card is centred, full size and in front; the others shrink and fade behind */
-.carousel { container-type: inline-size; touch-action: pan-y; overflow: clip; } /* clip, not hidden: not a scroll area, so up/down swipes always reach the page */
-.carousel-track { --w: 72cqw; --g: 3cqw; gap: var(--g); transform: translateX(calc(50cqw - var(--w) / 2 - var(--at) * (var(--w) + var(--g)) + var(--drag, 0px))); transition: transform 0.4s var(--ease-out); }
-.carousel-track.is-dragging { transition: none; } /* follow the fingers exactly while swiping */
-@media (min-width: 640px) { .carousel-track { --w: 46cqw; } }
-@media (min-width: 1024px) { .carousel-track { --w: 34cqw; } }
-.carousel-card { flex: 0 0 var(--w); cursor: pointer; transition: transform 0.4s var(--ease-out), opacity 0.4s var(--ease-out); } /* size + fade set live from the row position */
-.carousel-card.is-on { cursor: default; }
-.is-dragging .carousel-card { transition: none; }
-/* step 1: an opened part slides in */
-.part-body { animation: fold-in 0.35s var(--ease-out); }
-/* loading placeholder */
-.shimmer { background: linear-gradient(90deg, var(--line) 25%, var(--surface-solid) 50%, var(--line) 75%) 0 0 / 200% 100%; animation: shimmer 1.4s linear infinite; }
-@keyframes shimmer { to { background-position: -200% 0; } }
-/* a crew that a re-plan changed: one coral glow that fades out */
-.glow-once { animation: glow 1.8s var(--ease-out); }
-@keyframes glow { from { box-shadow: 0 0 0 6px rgb(224 85 63 / 0.55), var(--shadow); } }
+/* Shared Civic Patterns: USWDS alerts, GOV.UK warning text, SOP citations, WhatsApp preview */
+.usa-alert {
+  padding: 16px 18px;
+  border-left: 6px solid var(--warn);
+  background: var(--warn-soft);
+  border-radius: 3px;
+  font-size: 0.92rem;
+}
+.usa-alert--error { border-left-color: var(--bad); background: var(--bad-soft); }
+.usa-alert-title { font-family: var(--font-display); font-weight: 700; margin-bottom: 4px; color: var(--ink); }
+.usa-alert p { color: var(--ink-2); }
 
-:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; border-radius: 8px; }
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::after { transition: none !important; animation: none !important; }
+.gov-warning { display: flex; align-items: flex-start; gap: 12px; }
+.gov-warning-icon {
+  width: 30px; height: 30px; border-radius: 50%; background: var(--handoff); color: #FFFFFF;
+  font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; line-height: 1;
+  display: grid; place-items: center; flex-shrink: 0; margin-top: 2px;
+}
+.gov-warning--critical .gov-warning-icon { background: var(--bad); }
+.gov-warning-text { font-family: var(--font-display); font-weight: 700; font-size: 0.95rem; color: var(--ink); }
+.gov-warning-sub { margin-top: 2px; font-size: 0.875rem; color: var(--ink-2); }
+
+.sop-citation {
+  margin: 8px 0 0 42px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--accent);
+  background: var(--canvas);
+  font-size: 0.86rem;
+  color: var(--ink-2);
+}
+@media (max-width: 520px) { .sop-citation { margin-left: 0; } }
+
+.wa-phone {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--wa-wall);
+}
+.wa-phone-head {
+  background: var(--wa-head);
+  color: #FFFFFF;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.wa-chat-body { padding: 14px; }
+.wa-bubble {
+  background: var(--wa-bubble);
+  color: var(--wa-ink);
+  border-radius: 0 8px 8px 8px;
+  padding: 12px 14px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+}
+.wa-actions {
+  background: var(--surface);
+  padding: 12px 14px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-/* Markdown from the AI (chat) */
+/* Corporate Motion System */
+.scroll-progress {
+  position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  background: var(--accent); transform: scaleX(0); transform-origin: left center;
+  pointer-events: none; opacity: 0; transition: opacity 200ms ease;
+}
+.scroll-progress.is-active { opacity: 1; }
+
+.hero-anim {
+  opacity: 0; transform: translateY(16px);
+  transition: opacity 680ms var(--ease-out), transform 680ms var(--ease-out);
+  transition-delay: var(--d, 0ms);
+}
+.hero-entered .hero-anim { opacity: 1; transform: none; }
+
+.reveal {
+  opacity: 0; transform: translateY(18px);
+  transition: opacity 560ms var(--ease-out), transform 560ms var(--ease-out);
+  transition-delay: var(--d, 0ms);
+}
+.reveal.is-visible { opacity: 1; transform: none; }
+
+.rise { animation: rise 0.45s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+
+.page-enter-active { transition: opacity 0.24s var(--ease-out), transform 0.24s var(--ease-out); }
+.page-leave-active { transition: opacity 0.12s ease-in; }
+.page-enter-from { opacity: 0; transform: translateY(6px); }
+.page-leave-to { opacity: 0; }
+
+.drawer-enter-active, .drawer-leave-active { transition: opacity 0.28s var(--ease-out); }
+.drawer-enter-active .drawer-panel, .drawer-leave-active .drawer-panel { transition: transform 0.32s var(--ease-out); }
+.drawer-enter-from, .drawer-leave-to { opacity: 0; }
+.drawer-enter-from .drawer-panel, .drawer-leave-to .drawer-panel { transform: translateX(-105%); }
+
+.fold > summary { list-style: none; } .fold > summary::-webkit-details-marker { display: none; }
+.fold[open] .fold-hint { display: none; }
+.fold-toggle { @apply rounded-md border border-line bg-surface-solid px-3 py-1 text-sm font-semibold text-ink; }
+.fold[open] .when-closed, .fold:not([open]) .when-open { display: none; }
+.slider { scrollbar-width: none; } .slider::-webkit-scrollbar { display: none; }
+.step-no { @apply grid size-7 shrink-0 place-items-center rounded-md bg-ink text-sm font-bold text-canvas; }
+.field { @apply w-full rounded-md border border-line bg-surface px-2.5 py-1.5 text-sm text-ink; }
+
+.swap-enter-active { transition: opacity 0.25s var(--ease-out), transform 0.25s var(--ease-out); }
+.swap-leave-active { transition: opacity 0.14s ease-in, transform 0.14s ease-in; }
+.swap-enter-from { opacity: 0; transform: translateX(12px); }
+.swap-leave-to { opacity: 0; transform: translateX(-8px); }
+
+details.fold[open] > :not(summary) { animation: fold-in 0.28s var(--ease-out); }
+@keyframes fold-in { from { opacity: 0; transform: translateY(-6px); } }
+
+.pop-enter-active { transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out); }
+.pop-leave-active { transition: opacity 0.15s ease-in, transform 0.15s ease-in; }
+.pop-enter-from, .pop-leave-to { opacity: 0; transform: translateY(6px) scale(0.96); }
+
+.loading-bar { position: relative; height: 5px; overflow: hidden; border-radius: 3px; background: var(--line); }
+.loading-bar::after { content: ""; position: absolute; inset: 0; width: 40%; border-radius: inherit; background: var(--accent); animation: loading 1.3s var(--ease-out) infinite; }
+@keyframes loading { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+
+.part-body { animation: fold-in 0.28s var(--ease-out); }
+.shimmer { background: linear-gradient(90deg, var(--line) 25%, var(--surface-solid) 50%, var(--line) 75%) 0 0 / 200% 100%; animation: shimmer 1.4s linear infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+.glow-once { animation: glow 1.6s var(--ease-out); }
+@keyframes glow { from { box-shadow: 0 0 0 3px var(--accent); } }
+
+:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .reveal, .hero-anim { opacity: 1 !important; transform: none !important; }
+  .scroll-progress { display: none !important; }
+}
+
+/* Markdown from chat */
 .md p { margin: 0 0 0.5rem; } .md p:last-child { margin: 0; }
 .md ul, .md ol { margin: 0 0 0.5rem; padding-left: 1.25rem; } .md ul { list-style: disc; } .md ol { list-style: decimal; }
 .md strong { font-weight: 700; }
 
-/* M9: printed crew plan (PrintPlan.vue). Only it is printed, black on white, whatever the theme. */
+/* Printed crew plan (PrintPlan.vue) */
 .print-only { display: none; }
 @media print {
   @page { margin: 12mm; }

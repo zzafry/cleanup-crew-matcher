@@ -9,12 +9,21 @@ function set(l: 'en' | 'ms') {
 </script>
 
 <template>
-  <div class="glass inline-flex rounded-full p-1" role="group" aria-label="Language / Bahasa">
+  <div class="inline-flex items-center gap-0.5" role="group" aria-label="Language / Bahasa">
     <button
-      v-for="l in (['en', 'ms'] as const)" :key="l" type="button"
-      class="min-h-9 rounded-full px-4 text-sm font-semibold"
-      :class="locale === l ? 'bg-ink text-canvas' : 'text-muted'"
-      :aria-pressed="locale === l" @click="set(l)"
-    >{{ l === 'en' ? 'English' : 'BM' }}</button>
+      type="button"
+      class="inline-flex min-h-11 min-w-[38px] items-center justify-center rounded-md px-1.5 text-sm font-semibold transition-colors hover:bg-surface-solid hover:text-ink sm:min-w-11 sm:px-2"
+      :class="locale === 'en' ? 'font-bold text-ink underline decoration-2 underline-offset-4' : 'text-ink/70'"
+      :aria-pressed="locale === 'en'"
+      @click="set('en')"
+    >EN</button>
+    <span class="select-none text-line" aria-hidden="true">|</span>
+    <button
+      type="button"
+      class="inline-flex min-h-11 min-w-[38px] items-center justify-center rounded-md px-1.5 text-sm font-semibold transition-colors hover:bg-surface-solid hover:text-ink sm:min-w-11 sm:px-2"
+      :class="locale === 'ms' ? 'font-bold text-ink underline decoration-2 underline-offset-4' : 'text-ink/70'"
+      :aria-pressed="locale === 'ms'"
+      @click="set('ms')"
+    >BM</button>
   </div>
 </template>
