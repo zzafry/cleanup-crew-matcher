@@ -1,3 +1,3 @@
 <template>
-  <div class="glass rounded-3xl p-6"><slot /></div>
+  <div class="glass rounded-lg p-6"><slot /></div>
 </template>

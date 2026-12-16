@@ -1,0 +1,171 @@
+/* ==========================================================================
+   CLEANUP CREW MATCHER — FIELD-FIRST REDESIGN
+   Crafted from docs/design-references.md:
+   - MYDS: Clean architectural planes, restrained coral accent, hairline rules
+   - GOV.UK: Warning text (!), Task list, Check answers, visible focus rings
+   - Carbon: Distinct geometric status glyphs + plain text (zero pill soup)
+   - USWDS: Flat left-accent alerts used strictly for real warnings
+   - Crisis Cleanup: Photo-first horizontal work-order dossiers
+   - Instrument Sans (headings) + Source Sans 3 (body, outdoor legibility)
+   ========================================================================== */
+:root {
+  --bg: #FAF7F5;
+  --paper: #FFFFFF;
+  --paper-2: #F2ECE9;
+  --line: #E2D9D4;
+  --line-strong: #786C66;
+  --ink: #1C1614;
+  --ink-2: #463B36;
+  --muted: #665851;
+
+  /* Signature Coral accent (from web/src/style.css, tuned for WCAG 2.2 AA+ outdoor contrast) */
+  --accent: #C23E2B;
+  --accent-hover: #A63322;
+  --accent-ink: #952E25;
+  --accent-on: #FFFFFF;
+  --accent-tint: #FCEAE6;
+  --logo-house: #0B3B5C;
+
+  /* Semantic tones — distinct from coral brand; always paired with Carbon geometric shapes */
+  --ok: #0F5F2D;
+  --ok-bg: #ECFDF3;
+  --ok-ink: #0A4A22;
+
+  --handoff: #B45309;
+  --handoff-bg: #FFF7E6;
+  --handoff-ink: #8A4006;
+
+  --warn: #8A5306;
+  --warn-bg: #FEFBE8;
+  --warn-ink: #6B4004;
+
+  --bad: #9F1239;
+  --bad-bg: #FFF1F2;
+  --bad-ink: #881337;
+
+  /* Authentic WhatsApp preview tones */
+  --wa-head: #075E54;
+  --wa-wall: #ECE5DD;
+  --wa-bubble: #FFFFFF;
+  --wa-ink: #111B21;
+  --wa-meta: #54656F;
+  --wa-btn: #117A6E;
+
+  --focus: #952E25;
+  --font-display: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #14100E;
+  --paper: #1D1715;
+  --paper-2: #28201D;
+  --line: #3A2F2A;
+  --line-strong: #7A6961;
+  --ink: #F6F0ED;
+  --ink-2: #D4C8C1;
+  --muted: #A99B92;
+
+  --accent: #F0705A;
+  --accent-hover: #FF9580;
+  --accent-ink: #FF9580;
+  --accent-on: #1B0B08;
+  --accent-tint: #3D1C15;
+  --logo-house: #E2E8F0;
+
+  --ok: #86EFAC;
+  --ok-bg: #0F2E1D;
+  --ok-ink: #BBF7D0;
+
+  --handoff: #FCD34D;
+  --handoff-bg: #33240A;
+  --handoff-ink: #FDE68A;
+
+  --warn: #FCD34D;
+  --warn-bg: #2E2109;
+  --warn-ink: #FDE68A;
+
+  --bad: #FDA4AF;
+  --bad-bg: #3B1220;
+  --bad-ink: #FFE4E6;
+
+  --wa-head: #113C36;
+  --wa-wall: #0B141A;
+  --wa-bubble: #18262E;
+  --wa-ink: #E9EDEF;
+  --wa-meta: #8696A0;
+  --wa-btn: #0F766E;
+
+  --focus: #FF9580;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+img, svg, video { display: block; max-width: 100%; }
+button, input { font: inherit; color: inherit; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, pre, figure, blockquote { margin: 0; }
+a { color: var(--accent-ink); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.skip-link {
+  position: absolute; left: 16px; top: -64px; z-index: 400;
+  padding: 10px 16px; background: #FEF08A; color: #0E171A; font-weight: 700; text-decoration: none; border: 2px solid #0E171A;
+}
+.skip-link:focus { top: 12px; }
+
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.small { font-size: 0.875rem; }
+
+/* ==========================================================================
+   SCREEN CONTAINERS & CORE TYPOGRAPHY
+   ========================================================================== */
+.screen { display: none; }
+.screen.is-active { display: block; }
+
+.container { max-width: 1280px; margin: 0 auto; padding: 0 16px; }
+@media (min-width: 768px) { .container { padding: 0 28px; } }
+
+.h1 { font-family: var(--font-display); font-size: clamp(1.75rem, 3.6vw, 2.5rem); font-weight: 700; line-height: 1.12; letter-spacing: -0.026em; }
+.h2 { font-family: var(--font-display); font-size: clamp(1.3rem, 2.4vw, 1.7rem); font-weight: 700; line-height: 1.18; letter-spacing: -0.022em; }
+.h3 { font-family: var(--font-display); font-size: 1.0625rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
+.lead { font-size: 1.0625rem; color: var(--ink-2); max-width: 58ch; }
+.meta-line { font-size: 0.875rem; color: var(--muted); }
+
+/* Buttons — crisp, tactile, zero gloss */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 46px; min-width: 44px; padding: 10px 20px;
+  border-radius: 6px; border: 1.5px solid transparent;
+  font-family: var(--font-display); font-size: 0.9375rem; font-weight: 700;
+  text-decoration: none; cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 100ms ease;
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--accent); color: var(--accent-on); border-color: var(--accent); }
+.btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn-secondary { background: var(--paper); color: var(--ink); border-color: var(--line-strong); }
+.btn-secondary:hover { background: var(--paper-2); }
+.btn-wa { background: var(--wa-btn); color: #FFFFFF; border-color: var(--wa-btn); }
+.btn-wa:hover { filter: brightness(0.92); }
+.btn-link {
+  min-height: 44px; padding: 8px 4px; border: 0; background: transparent;
+  color: var(--accent-ink); font-family: var(--font-display); font-size: 0.92rem; font-weight: 700;
+  text-decoration: underline; text-underline-offset: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+}
+.btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }

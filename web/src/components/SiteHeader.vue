@@ -1,43 +1,69 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { features } from '../config/features'
-import Icon from './Icon.vue'
 import LangToggle from './LangToggle.vue'
 import Logo from './Logo.vue'
-import NavDrawer from './NavDrawer.vue'
 import ThemeToggle from './ThemeToggle.vue'
-defineProps<{ cta?: boolean }>()
-const menu = ref(false)
-const links = [
-  { to: '/', key: 'home', icon: 'home' },
-  ...(features.demo ? [{ to: '/demo', key: 'demo', icon: 'spark' }] : []),
-  ...(features.accounts ? [{ to: '/login', key: 'signIn', icon: 'users' }] : []),
-]
+
+const props = defineProps<{ progress?: boolean }>()
+const headerEl = ref<HTMLElement>()
+const scrollPct = ref(0)
+const scrollActive = ref(false)
+let raf = 0
+
+function syncHeight() {
+  if (headerEl.value) {
+    document.documentElement.style.setProperty('--topbar-h', `${headerEl.value.offsetHeight}px`)
+  }
+}
+
+function updateProgress() {
+  raf = 0
+  if (!props.progress) return
+  const max = document.documentElement.scrollHeight - window.innerHeight
+  scrollActive.value = window.scrollY > 40
+  scrollPct.value = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
+}
+
+function onScroll() {
+  if (!raf) raf = requestAnimationFrame(updateProgress)
+}
+
+onMounted(() => {
+  syncHeight()
+  window.addEventListener('resize', syncHeight)
+  if (props.progress) window.addEventListener('scroll', onScroll, { passive: true })
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', syncHeight)
+  window.removeEventListener('scroll', onScroll)
+  if (raf) cancelAnimationFrame(raf)
+})
 </script>
 
 <template>
-  <header class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:justify-between sm:py-5">
-    <button class="glass grid size-11 shrink-0 place-items-center rounded-full sm:hidden" :aria-label="$t('shell.open')" :aria-expanded="menu" @click="menu = true"><Icon name="menu" /></button>
-    <Logo />
-    <!-- computer and tablet -->
-    <ThemeToggle class="ml-auto sm:hidden" />
-    <div class="hidden items-center gap-3 sm:flex">
-      <LangToggle />
-      <RouterLink v-if="features.accounts && $route.path !== '/login'" to="/login" class="btn-ghost">{{ $t('signIn') }}</RouterLink>
-      <RouterLink v-if="cta && features.demo" to="/demo" class="btn-primary">{{ $t('tryDemo') }}</RouterLink>
-      <ThemeToggle />
-    </div>
-    <!-- phone: everything else is in the menu (button on the left) -->
-    <NavDrawer v-model="menu">
-      <div class="px-2 pb-3"><Logo /></div>
-      <nav :aria-label="$t('shell.menu')" class="space-y-1">
-        <RouterLink v-for="l in links" :key="l.to" :to="l.to" class="flex items-center gap-3 rounded-full px-4 py-3 font-medium hover:bg-surface-solid/60"
-                    exact-active-class="!bg-surface-solid shadow-sm"><Icon :name="l.icon" :size="18" />{{ $t(`shell.public.${l.key}`) }}</RouterLink>
-      </nav>
-      <div class="mt-auto space-y-3 pt-6">
-        <LangToggle />
-        <RouterLink v-if="features.demo" to="/demo" class="btn-primary w-full">{{ $t('tryDemo') }}<Icon name="right" :size="18" /></RouterLink>
+  <header ref="headerEl" class="sticky top-0 z-50 border-b border-line bg-surface transition-colors">
+    <div class="mx-auto flex max-w-[1280px] flex-nowrap items-center justify-between gap-2 px-3.5 sm:gap-5 sm:px-7">
+      <div class="flex min-h-[58px] min-w-0 items-center">
+        <Logo />
       </div>
-    </NavDrawer>
+      <div class="flex shrink-0 items-center gap-1 sm:gap-2">
+        <RouterLink
+          v-if="features.accounts && $route.path !== '/login'"
+          to="/login"
+          class="hidden min-h-11 items-center rounded-md px-3 text-sm font-semibold text-ink/80 transition-colors hover:bg-surface-solid hover:text-ink sm:inline-flex"
+        >{{ $t('signIn') }}</RouterLink>
+        <LangToggle />
+        <span class="select-none text-line" aria-hidden="true">·</span>
+        <ThemeToggle />
+      </div>
+    </div>
+    <div
+      v-if="progress"
+      class="scroll-progress"
+      :class="{ 'is-active': scrollActive }"
+      :style="{ transform: `scaleX(${scrollPct.toFixed(4)})` }"
+      aria-hidden="true"
+    />
   </header>
 </template>
