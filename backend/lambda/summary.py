@@ -7,7 +7,24 @@ reads the numbers instead of working them out.
 """
 import json
 
-OWN_TRANSPORT = ("car", "van", "lorry", "motorbike", "bicycle")
+# What the chat may read from the crew plan. Run details (which model built the plan, why it fell back, how long it took)
+# are not about the plan: the chat read "model": "Claude Haiku 4.5" and answered "the crew plan data shows I'm Claude
+# Haiku 4.5". An allow-list, so a field added to the plan later reaches the chat only if someone adds it here.
+CHAT_PLAN_FIELDS = ("volunteer_checks", "possible_duplicates", "crews", "gaps", "replan")
+
+
+def chat_plan(plan_text):
+    """The crew plan JSON with only the fields the chat needs. Text that is not a JSON object is returned unchanged."""
+    try:
+        plan = json.loads(plan_text)
+    except (TypeError, ValueError):
+        return plan_text
+    if not isinstance(plan, dict):
+        return plan_text
+    return json.dumps({k: plan[k] for k in CHAT_PLAN_FIELDS if k in plan}, ensure_ascii=False)
+
+
+OWN_TRANSPORT =("car", "van", "lorry", "motorbike", "bicycle")
 SEATS = ("car", "van", "lorry")  # vehicles that can carry passengers
 
 
