@@ -6,6 +6,7 @@ Sonnet 5.5 via the program gateway (fallback Haiku 4.5) -> every crew re-checked
 """
 import base64
 import binascii
+import io
 import json
 import os
 import re
@@ -134,10 +135,28 @@ Answer by calling the roster_rows tool."""
 DOC_FORMATS = {"pdf", "csv", "xlsx", "xls", "docx", "doc", "txt", "html", "md"}
 IMAGE_FORMATS = {"jpeg", "png", "webp"}
 MAX_FILE = 3_500_000  # Bedrock takes up to 4.5 MB per document; the request must stay under Lambda's 6 MB
+# Pages the AI reads, per PDF. 3.5 MB holds hundreds of text pages, and every page is paid for: without a limit, one
+# request can cost about 30 normal ones. A roster of 40 volunteers fits on 1-2 pages; the SOP message says ~40 pages.
+MAX_PDF_PAGES = {"roster": 10, "sop": 40}
 
 
-def read_file(body):
-    """The uploaded file (base64) as (format, bytes)."""
+def pdf_pages(data):
+    """Number of pages in a PDF. pypdf reads the page tree, so compressed PDFs (most modern ones) are counted right."""
+    from pypdf import PdfReader  # only needed for PDFs
+    from pypdf.errors import PyPdfError
+    try:
+        reader = PdfReader(io.BytesIO(data))
+        if reader.is_encrypted and not reader.decrypt(""):  # an owner-only password still opens with ""
+            raise BadRequest("This PDF is protected with a password. Remove the password, or export it again without one.")
+        return len(reader.pages)
+    except BadRequest:
+        raise
+    except (PyPdfError, ValueError, KeyError, TypeError, AttributeError, RecursionError):
+        raise BadRequest("This PDF could not be read. Export it again, or upload a photo or Word file instead.")
+
+
+def read_file(body, purpose):
+    """The uploaded file (base64) as (format, bytes). purpose ('roster' or 'sop') sets the PDF page limit."""
     f = body.get("file") if isinstance(body.get("file"), dict) else {}
     fmt = str(f.get("format", "")).lower()
     if fmt not in DOC_FORMATS | IMAGE_FORMATS:
@@ -148,6 +167,12 @@ def read_file(body):
         raise BadRequest("The file could not be read.")
     if not data or len(data) > MAX_FILE:
         raise BadRequest("The file must be smaller than 3.5 MB.")
+    # a PDF sent under another name (e.g. "txt") is still a PDF: count its pages too
+    if fmt == "pdf" or b"%PDF-" in data[:1024]:
+        pages, limit = pdf_pages(data), MAX_PDF_PAGES[purpose]
+        if pages > limit:
+            raise BadRequest(f"This PDF has {pages} pages. Upload at most {limit} pages: only the pages you need.")
+        fmt = "pdf"
     return fmt, data
 
 
@@ -157,7 +182,7 @@ def file_block(fmt, data, name):
 
 
 def roster_import(body):
-    block = file_block(*read_file(body), "roster")
+    block = file_block(*read_file(body, "roster"), "roster")
     try:
         out = bedrock_form(IMPORT_PROMPT, [block, {"text": "Copy the roster above."}], "roster_rows", IMPORT, 4000)
     except RuntimeError as e:
@@ -312,7 +337,7 @@ def read_replan(r):
 
 def sop_start(body):
     """M6: copy an SOP into sections in the background (a long SOP takes longer than one API request may)."""
-    fmt, data = read_file(body)
+    fmt, data = read_file(body, "sop")
     job_id = uuid.uuid4().hex
     _s3.put_object(Bucket=PHOTOS, Key=f"sop-tmp/{job_id}", Body=data)  # too big for the async payload; deleted by the worker
     _table.put_item(Item={"pk": f"JOB#{job_id}", "sk": "JOB", "status": "running", "stage": "reading", "expires": int(time.time()) + 86400})

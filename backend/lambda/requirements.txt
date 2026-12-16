@@ -1,0 +1,1 @@
+pypdf==6.21.4  # count PDF pages before the AI reads them (v2.py MAX_PDF_PAGES)

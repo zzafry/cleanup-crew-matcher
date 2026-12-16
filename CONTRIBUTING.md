@@ -81,7 +81,7 @@ The plan and status of every module is in [`docs/v2/PLAN.md`](docs/v2/PLAN.md).
 ```bash
 cd web && npm run dev                                  # local app
 node --test web/tests/*.test.ts                        # frontend tests
-python3 -m unittest discover backend/tests             # backend tests (pip install boto3 first)
+python3 -m unittest discover backend/tests             # backend tests (first: pip install boto3 -r backend/lambda/requirements.txt)
 cd web && npm run build                                # type check + production build
 ```
 

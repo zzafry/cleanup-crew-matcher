@@ -33,6 +33,7 @@ _s3 = boto3.client("s3", config=Config(signature_version="s3v4", s3={"addressing
 MAX_ITEM = 350_000  # DynamoDB items are limited to 400 KB
 KINDS = {"roster": "ROSTER", "rules": "RULES", "op": "OP", "sop": "SOP"}
 ID = re.compile(r"^[a-f0-9]{32}$")
+MAX_PHOTO = 3_000_000  # bytes; S3 itself refuses a bigger upload (presigned POST policy below)
 
 
 class Forbidden(Exception):
@@ -277,8 +278,11 @@ def photo_upload(user, m, body):
     out = []
     for _ in range(count):
         key = f"org/{m['org_id']}/{uuid.uuid4().hex}.jpg"
-        out.append({"key": key, "url": _s3.generate_presigned_url(
-            "put_object", Params={"Bucket": PHOTOS, "Key": key, "ContentType": "image/jpeg"}, ExpiresIn=600)})
+        # A presigned POST, not PUT: S3 checks its policy, so an upload over 3 MB, or not sent as image/jpeg, is refused.
+        # (A presigned PUT cannot limit the size: a member could store files of any size.)
+        post = _s3.generate_presigned_post(PHOTOS, key, Fields={"Content-Type": "image/jpeg"}, ExpiresIn=600,
+                                           Conditions=[{"Content-Type": "image/jpeg"}, ["content-length-range", 1, MAX_PHOTO]])
+        out.append({"key": key, "url": post["url"], "fields": post["fields"]})
     return {"uploads": out}
 
 

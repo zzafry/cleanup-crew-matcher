@@ -7,7 +7,7 @@ import { i18n } from '../i18n'
 import { DEMO_SETS, nextSunday, SUNDAY, type DemoSet } from '../lib/demo'
 import { toJpegBase64 } from '../lib/image'
 import { recall, remember } from '../lib/offline'
-import { orgApi, uploadPhoto } from '../lib/org'
+import { orgApi, uploadPhoto, type PhotoUpload } from '../lib/org'
 import type { Assessment, Briefing, ChatMsg, HouseInput, Lang, Plan, Settings, Sop } from '../lib/types'
 
 export const MAX_HOUSES = 10
@@ -216,10 +216,10 @@ export const useOperation = defineStore('operation', () => {
     try {
       const missing = houses.value.filter((h) => !h.photoKey)
       if (missing.length) {
-        const { uploads } = await orgApi<{ uploads: { key: string; url: string }[] }>('photo_upload', { count: missing.length })
+        const { uploads } = await orgApi<{ uploads: PhotoUpload[] }>('photo_upload', { count: missing.length })
         await Promise.all(missing.map(async (h, i) => {
           if (!h.photoData) h.photoData = await toJpegBase64(await fetch(h.photoUrl).then((r) => r.blob()))
-          await uploadPhoto(uploads[i].url, h.photoData)
+          await uploadPhoto(uploads[i], h.photoData)
           h.photoKey = uploads[i].key
         }))
       }

@@ -61,6 +61,10 @@ class FakeS3:
     def generate_presigned_url(self, op, Params, ExpiresIn):
         return f"https://s3.example/{Params['Key']}?{op}"
 
+    def generate_presigned_post(self, Bucket, Key, Fields, Conditions, ExpiresIn):
+        self.post_policy = {"Fields": Fields, "Conditions": Conditions, "ExpiresIn": ExpiresIn}
+        return {"url": "https://s3.example/", "fields": {**Fields, "key": Key, "policy": "signed"}}
+
     def get_paginator(self, name):
         s3 = self
         return mock.Mock(paginate=lambda Bucket, Prefix: [{"Contents": [{"Key": k} for k in s3.objects if k.startswith(Prefix)]}])
@@ -128,6 +132,16 @@ class OrgTest(unittest.TestCase):
         self.assertEqual(self.call(self.ALICE, "save", kind="op", name="Op", data={"houses": [{"photoKey": theirs}]})[0], 403)
         _, up = self.call(self.ALICE, "photo_upload", count=2)
         self.assertTrue(all(u["key"].startswith(f"org/{o1}/") for u in up["uploads"]))
+
+    def test_photo_uploads_are_limited_to_3_mb_jpegs_by_s3(self):
+        o1 = self.make_org(self.ALICE, "NGO A")
+        _, up = self.call(self.ALICE, "photo_upload", count=1)
+        u = up["uploads"][0]
+        self.assertEqual((u["url"], u["fields"]["key"], u["fields"]["Content-Type"]), ("https://s3.example/", u["key"], "image/jpeg"))
+        policy = org._s3.post_policy
+        self.assertIn(["content-length-range", 1, 3_000_000], policy["Conditions"])
+        self.assertIn({"Content-Type": "image/jpeg"}, policy["Conditions"])
+        self.assertEqual(policy["ExpiresIn"], 600)
 
     def test_only_admins_invite_and_joining_needs_the_code(self):
         o1 = self.make_org(self.ALICE, "NGO A")
