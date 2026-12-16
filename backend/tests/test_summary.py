@@ -7,7 +7,7 @@ import unittest
 os.environ.update(MODEL_ID="test-model", ALLOWED_ORIGIN="https://example.cloudfront.net", AWS_DEFAULT_REGION="ap-southeast-5")
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "lambda"))
 import app  # noqa: E402
-from summary import crew_summary  # noqa: E402
+from summary import chat_plan, crew_summary  # noqa: E402
 
 # The plan from the Lab 1 run (docs/prompt-tests.md), cut down: the chat said "B1 is full (4 of 4)", "no transport space"
 # (the planning AI's note says "4 seats, all used") and left B4 out of the Not ready houses.
@@ -70,6 +70,20 @@ class CrewSummary(unittest.TestCase):
             self.assertEqual(crew_summary(bad, 5), "", bad)
 
 
+class ChatPlan(unittest.TestCase):
+    def test_run_details_are_dropped_and_the_plan_kept(self):
+        plan = {**PLAN, "gaps": [{"house_id": "B2", "what_is_needed": "van"}], "possible_duplicates": [["W04", "W10"]],
+                "replan": {"instruction": "W02 cannot come", "summary": "Moved W14"},
+                "model": "Claude Haiku 4.5", "fallback_reason": "gateway daily limit reached", "seconds": 21, "future_field": "x"}
+        out = json.loads(chat_plan(json.dumps(plan)))
+        self.assertEqual(sorted(out), ["crews", "gaps", "possible_duplicates", "replan", "volunteer_checks"])
+        self.assertEqual(out["crews"], PLAN["crews"])
+
+    def test_text_that_is_not_a_plan_is_left_alone(self):
+        for text in ["Crew A", "", "[1, 2]", "(empty)"]:
+            self.assertEqual(chat_plan(text), text)
+
+
 class ChatRequest(unittest.TestCase):
     def body(self, **extra):
         return {"task": "chat", "messages": [{"role": "user", "content": "Which houses are not ready?"}],
@@ -88,6 +102,13 @@ class ChatRequest(unittest.TestCase):
         text = self.system_text(self.body())
         self.assertIn("## Crew summary", text)
         self.assertIn("4 members.", text)
+
+    def test_the_model_name_never_reaches_the_chat(self):
+        plan = json.dumps({**PLAN, "model": "Claude Haiku 4.5", "fallback_reason": "gateway error 500", "seconds": 21})
+        text = self.system_text(self.body(crew_plan=plan))
+        for leak in ("Claude Haiku", "fallback_reason", "gateway error", '"seconds"'):
+            self.assertNotIn(leak, text)
+        self.assertIn('"crews"', text)
 
     def test_no_plan_no_summary(self):
         self.assertNotIn("## Crew summary", self.system_text(self.body(crew_plan="")))

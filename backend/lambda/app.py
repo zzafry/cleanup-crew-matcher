@@ -204,6 +204,9 @@ def build_request(body):
     if not language:
         raise BadRequest("'language' must be English or Malay.")
     system, fields, uses_photos, max_tokens = TASKS[task]
+    if task == "chat" and isinstance(body.get("crew_plan"), str):
+        from summary import chat_plan  # drop run details (model, timing) so the chat cannot mistake them for facts
+        body = {**body, "crew_plan": chat_plan(body["crew_plan"])}
     data = "\n\n".join(f"## {FIELDS[f]}\n{text_field(body, f)}" for f in fields)
     system = f"{system}\n\nWrite all free text in {language}. Keep enum values (High, ready, electrical, ...) exactly as listed."
     if task == "chat":
