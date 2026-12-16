@@ -238,8 +238,10 @@ def bedrock_form(system, content, name, schema, max_tokens, client=bedrock):
 
 def gateway_json(model, system, text, schema, max_tokens):
     """Program gateway (signed with this Lambda's role). It ignores toolConfig, so ask for JSON in the text and parse it."""
+    # Claude 5.x (e.g. sonnet-5.5) keeps adaptive thinking on, and thinking cannot be combined with sampling settings.
+    inference_config = {"maxTokens": max_tokens} if "5." in model else {"maxTokens": max_tokens, "temperature": 0.2}
     body = json.dumps({"modelId": model, "stream": False, "system": [{"text": system + "\n\nReply with ONLY one compact JSON object (no spaces or line breaks between tokens) that matches this JSON Schema, no other text:\n" + json.dumps(schema)}],
-                       "messages": [{"role": "user", "content": [{"text": text}]}], "inferenceConfig": {"maxTokens": max_tokens, "temperature": 0.2}}).encode()
+                       "messages": [{"role": "user", "content": [{"text": text}]}], "inferenceConfig": inference_config}).encode()
     req = AWSRequest(method="POST", url=GATEWAY_URL, data=body, headers={"Content-Type": "application/json"})
     SigV4Auth(boto3.Session().get_credentials().get_frozen_credentials(), "execute-api", os.environ.get("AWS_REGION", "ap-southeast-5")).add_auth(req)
     with urllib.request.urlopen(urllib.request.Request(GATEWAY_URL, data=body, headers=dict(req.headers), method="POST"), timeout=200) as r:
