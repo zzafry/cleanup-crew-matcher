@@ -2,6 +2,8 @@
 
 **Team Z++ (IIUM) · AWS CendekiAwan 2026 · GovTech & Social Impact**
 
+> **Contributors:** read [`docs/wa-review.md`](docs/wa-review.md) (the readiness review and open fixes) and [`CONTRIBUTING.md`](CONTRIBUTING.md) before you change code.
+
 After a flood (*banjir*), an NGO coordinator has damaged houses, a list of volunteers and their own safety rules. Cleanup Crew Matcher turns **house photos, a volunteer roster and the NGO's rules** into job cards, safety hand-offs, rule-checked volunteer teams and WhatsApp briefings. A coordinator approves every team. English and Bahasa Melayu.
 
 - **Live app:** ask the team lead for the link (it is in the submission, not in this repo)
@@ -63,7 +65,40 @@ pip install boto3 -r backend/lambda/requirements.txt && python3 -m unittest disc
 cd web && npm run build                               # type check + build
 ```
 
+## Deploy and roll back (team lead only)
+
+Only the team lead deploys: the sandbox account is personal (see [`CONTRIBUTING.md`](CONTRIBUTING.md)).
+You need the AWS CLI v2, the AWS SAM CLI and Node.js, plus `.env.local` in the repo root with `API_KEY_VALUE`.
+
+**Redeploy** (about 5 minutes):
+
+```bash
+aws sso login --profile sandbox   # temporary credentials, no access keys stored
+git checkout main && git pull
+scripts/deploy.sh                 # SAM builds and deploys the backend, then builds the web app to S3 + CloudFront
+```
+
+The script prints the live link at the end. Then try the three typical uses (assess a house, build a team plan, ask the chat).
+
+**Name the last working version.** After a deploy works, tag that commit:
+
+```bash
+git tag deploy-YYYYMMDD-HHMM      # for example deploy-20261217-1015
+git push origin deploy-YYYYMMDD-HHMM
+```
+
+**Roll back** to the last working version: check out its tag and deploy it, then go back to `main`.
+
+```bash
+git tag --list "deploy-*"         # newest last
+git checkout deploy-20261217-1015
+scripts/deploy.sh
+git checkout main
+```
+
 ## Data and privacy
+
+What each part of the app is allowed to do in AWS, and why: [`docs/permissions.md`](docs/permissions.md).
 
 All volunteer names in the demo data are made up. Use real house photos only with the residents' consent, without faces, number plates or house numbers. Never commit keys, passwords or personal data (see [`CONTRIBUTING.md`](CONTRIBUTING.md#5-rules)).
 

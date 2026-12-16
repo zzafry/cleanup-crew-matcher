@@ -76,7 +76,7 @@ const ms: typeof en = {
     awsTitle: 'Dibina di AWS', awsLead: 'Tanpa pelayan di AWS Malaysia: hampir percuma ketika tidak digunakan, berkembang semasa banjir.',
     disclaimerTitle: 'Penafian', ctaSub: '2 minit · tanpa pendaftaran', 
     ctaTitle: 'Lihat ia merancang operasi sebenar', ctaLead: 'Muatkan gambar demo dengan satu klik. Tanpa pendaftaran.',
-    disclaimer: 'Cleanup Crew Matcher mencadangkan kad kerja dan krew berdasarkan gambar, catatan dan peraturan yang anda masukkan. Ia tidak dapat menilai keselamatan daripada gambar dan tidak menggantikan pemeriksaan tapak oleh ketua pasukan atau nasihat pihak yang layak dan pihak berkuasa. Penyelaras meluluskan setiap krew. Dalam kecemasan, hubungi 999 dan ikut arahan Bilik Gerakan Bencana Daerah.',
+    disclaimer: 'Cadangan ini dibuat oleh AI dan mungkin salah: semak sebelum bertindak. Cleanup Crew Matcher mencadangkan kad kerja dan krew berdasarkan gambar, catatan dan peraturan yang anda masukkan. Ia tidak dapat menilai keselamatan daripada gambar dan tidak menggantikan pemeriksaan tapak oleh ketua pasukan atau nasihat pihak yang layak dan pihak berkuasa. Penyelaras meluluskan setiap krew. Dalam kecemasan, hubungi 999 dan ikut arahan Bilik Gerakan Bencana Daerah.',
     footer: 'Pasukan Z++, UIAM · AWS CendekiAwan 2026 · GovTech & Impak Sosial', credits: 'Kredit gambar',
     foot: {
       blurb: 'Gambar rumah, senarai sukarelawan dan peraturan keselamatan anda menjadi pasukan yang disemak serta taklimat WhatsApp. Penyelaras meluluskan setiap krew.',

@@ -111,7 +111,7 @@ class ChatRequest(unittest.TestCase):
         self.assertIn('"crews"', text)
 
     def test_no_plan_no_summary(self):
-        self.assertNotIn("## Crew summary", self.system_text(self.body(crew_plan="")))
+        self.assertNotIn("## Crew summary", self.system_text(self.body(crew_plan="not a plan")))
 
     def test_bad_settings_are_ignored(self):
         for settings in ["5", {"max_crew_size": "5"}, {"max_crew_size": -1}]:

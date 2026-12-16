@@ -2,6 +2,8 @@
 
 Welcome to the team. This page gets you from zero to your first change. Read [`README.md`](README.md) first for what the app does.
 
+> **Before you write any code, read [`docs/wa-review.md`](docs/wa-review.md).** It is our Well-Architected review for the Day 2 readiness check: what passes, what is still open, and the top fixes. If your change touches an open item, say which ID (for example S3 or O1) in your pull request. When you fix one, ask for the review to be re-run.
+
 ## 1. Set up (once)
 
 You need [Git](https://git-scm.com), [Node.js 22.18 or newer](https://nodejs.org) (the tests run TypeScript directly) and, for backend tests, Python 3 with `pip`.

@@ -22,7 +22,7 @@ const plainName = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, ' ').trim()
 // everyone outside the demo roster is the point, not a gap.
 export function crewPhoto(id: string, name: string) {
   const key = id.trim().toUpperCase()
-  const demo = DEMO_CREW[key]
+  const demo = DEMO_CREW.get(key)
   return demo && plainName(demo) === plainName(name) ? `demo/crew/${key}.svg` : ''
 }
 

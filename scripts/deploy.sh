@@ -2,13 +2,14 @@
 # Deploy backend + frontend to the sandbox. Usage: scripts/deploy.sh   (needs: aws sso login --profile sandbox)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-source .env.local  # API_KEY_VALUE (git-ignored)
+source .env.local  # API_KEY_VALUE, and ALERT_EMAIL for the error alarms (git-ignored)
 PROFILE="${PROFILE:-sandbox}" REGION=ap-southeast-5 STACK=cleanup-crew-matcher
 AWS=(aws --profile "$PROFILE" --region "$REGION")
 
 sam build --template infra/template.yaml
 sam deploy --stack-name "$STACK" --resolve-s3 --capabilities CAPABILITY_IAM \
   --region "$REGION" --profile "$PROFILE" --parameter-overrides "ApiKeyValue=$API_KEY_VALUE" "PlanModel=${PLAN_MODEL:-none}" \
+  "AlertEmail=${ALERT_EMAIL:-}" \
   --no-confirm-changeset --no-fail-on-empty-changeset
 
 out() { "${AWS[@]}" cloudformation describe-stacks --stack-name "$STACK" --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text; }
@@ -29,3 +30,11 @@ BUCKET="s3://$(out FrontendBucketName)"
 echo "Live:     $(out FrontendUrl)"
 echo "Also at:  $(out FrontendUrl)/v2/index.html (old preview links)"
 echo "API:      $(out ApiUrl)"
+
+# T3 (docs/wa-review.md): name this deploy as the last working version, so it can be rolled back (README "Roll back")
+TAG="deploy-$(date +%Y%m%d-%H%M)"
+if git diff --quiet HEAD -- backend infra web; then
+  git tag "$TAG" && git push -q origin "$TAG" && echo "Tagged:   $TAG"
+else
+  echo "Not tagged: backend/, infra/ or web/ has uncommitted changes, so this deploy is not a commit. Commit, then deploy again."
+fi
