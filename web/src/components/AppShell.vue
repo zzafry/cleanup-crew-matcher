@@ -2,6 +2,7 @@
 import { onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { clearDemo, takeDemoToSave } from '../lib/demoSave'
+import { toastError } from '../lib/toast'
 import { useOperation } from '../stores/operation'
 import { useAccount } from '../stores/account'
 import Icon from './Icon.vue'
@@ -12,7 +13,7 @@ import ThemeToggle from './ThemeToggle.vue'
 
 const account = useAccount()
 const error = ref('')
-onMounted(async () => { try { await account.load() } catch (e) { error.value = (e as Error).message } })
+onMounted(async () => { try { await account.load() } catch (e) { error.value = (e as Error).message; toastError(error.value) } })
 const router = useRouter()
 const op = useOperation()
 const savingDemo = ref(false)
@@ -25,7 +26,7 @@ watch(() => account.me?.org?.id, async (org) => {
   op.restore(demo.data)
   await op.save()
   savingDemo.value = false
-  if (op.saving.status === 'error') { demoError.value = op.saving.error; return }
+  if (op.saving.status === 'error') { demoError.value = op.saving.error; return } // op.save() has already shown the toast
   clearDemo()
   router.push({ path: '/app', query: { savedDemo: op.opId!, name: op.opName } })
 })

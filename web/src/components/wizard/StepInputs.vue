@@ -7,6 +7,7 @@ import type { DemoSet } from '../../lib/demo'
 import { IMAGE_ACCEPT } from '../../lib/image'
 import { orgApi, type SavedSummary } from '../../lib/org'
 import { readSop } from '../../lib/sop'
+import { toastError } from '../../lib/toast'
 import type { Sop } from '../../lib/types'
 import { MAX_HOUSES, useOperation } from '../../stores/operation'
 import Icon from '../Icon.vue'
@@ -48,7 +49,7 @@ const orgSopId = ref('')
 const hasOrgSop = computed(() => !!orgSopId.value)
 async function useOrgSop() {
   op.sopOff = false
-  op.sop = (await orgApi<{ data: Sop }>('get', { kind: 'sop', id: orgSopId.value })).data
+  try { op.sop = (await orgApi<{ data: Sop }>('get', { kind: 'sop', id: orgSopId.value })).data } catch (e) { toastError((e as Error).message) }
 }
 function dontUseSop() {
   op.sop = null
@@ -68,18 +69,24 @@ const loadingRoster = ref(false)
 const loadingRules = ref(false)
 async function useDemoRules() {
   loadingRules.value = true
-  try { op.rules = await (await fetch(import.meta.env.BASE_URL + 'demo/rules_sunday.txt')).text() } finally { loadingRules.value = false }
+  try { op.rules = await (await fetch(import.meta.env.BASE_URL + 'demo/rules_sunday.txt')).text() }
+  catch { toastError(t('toast.demoLoad')) }
+  finally { loadingRules.value = false }
 }
 async function useDemoRoster() {
   loadingRoster.value = true
-  try { op.roster = await (await fetch(import.meta.env.BASE_URL + 'demo/roster_B.csv')).text() } finally { loadingRoster.value = false }
+  try { op.roster = await (await fetch(import.meta.env.BASE_URL + 'demo/roster_B.csv')).text() }
+  catch { toastError(t('toast.demoLoad')) }
+  finally { loadingRoster.value = false }
 }
 // houses assessed before the SOP was added do not quote it: assess them again
 function reassess() {
   op.resetResults()
   emit('assess')
 }
-async function useSampleSop() { op.sop = await (await fetch(import.meta.env.BASE_URL + 'demo/sop_sample.json')).json() }
+async function useSampleSop() {
+  try { op.sop = await (await fetch(import.meta.env.BASE_URL + 'demo/sop_sample.json')).json() } catch { toastError(t('toast.demoLoad')) }
+}
 async function onSop(e: Event) {
   const input = e.target as HTMLInputElement
   const f = input.files?.[0]
@@ -87,13 +94,14 @@ async function onSop(e: Event) {
   if (!f) return
   sopMsg.value = ''
   sopBusy.value = 1
-  try { op.sop = await readSop(f, (s) => (sopBusy.value = s)) } catch (err) { sopMsg.value = (err as Error).message }
+  try { op.sop = await readSop(f, (s) => (sopBusy.value = s)) } catch (err) { sopMsg.value = (err as Error).message; toastError(sopMsg.value) }
   sopBusy.value = 0
 }
-onMounted(() => loadSaved().catch(() => {}))
+onMounted(() => loadSaved().catch((e) => toastError((e as Error).message)))
 async function useSaved(kind: 'roster' | 'rules', id: string) {
   if (!id) return
-  const item = await orgApi<{ data: Record<string, any> }>('get', { kind, id })
+  let item: { data: Record<string, any> }
+  try { item = await orgApi<{ data: Record<string, any> }>('get', { kind, id }) } catch (e) { toastError((e as Error).message); return }
   if (kind === 'roster') op.roster = item.data.text ?? ''
   else { op.rules = item.data.rules ?? ''; if (item.data.settings) Object.assign(op.settings, item.data.settings) }
 }
@@ -101,13 +109,15 @@ async function saveForReuse(kind: 'roster' | 'rules') {
   const name = prompt(t('saved.namePrompt', { kind: t(kind === 'roster' ? 'saved.rosterKind' : 'saved.rulesKind') }))
   if (!name) return
   const data = kind === 'roster' ? { text: op.roster } : { rules: op.rules, settings: { ...op.settings } }
-  try { await orgApi('save', { kind, name, data }); notice.value = t('saved.saved'); await loadSaved() } catch (e) { notice.value = (e as Error).message }
+  try { await orgApi('save', { kind, name, data }); notice.value = t('saved.saved'); await loadSaved() } catch (e) { notice.value = (e as Error).message; toastError(notice.value) }
 }
 
 async function demo(set: DemoSet) {
   loading.value = set
   notice.value = ''
-  try { await op.loadDemo(set, props.appMode) } finally { loading.value = null } // signed in: keep the operation's own date
+  try { await op.loadDemo(set, props.appMode) } // signed in: keep the operation's own date
+  catch { toastError(t('toast.demoLoad')) }
+  finally { loading.value = null }
 }
 
 async function onPhotos(e: Event, fromCamera = false) {
@@ -118,6 +128,7 @@ async function onPhotos(e: Event, fromCamera = false) {
     if (left) notice.value = t('inputs.leftOut', { n: left, max: MAX_HOUSES })
   } catch {
     notice.value = t('inputs.badPhoto')
+    toastError(notice.value)
   }
   input.value = ''
 }
@@ -140,8 +151,9 @@ const missing = computed(() => [!op.houses.length && t('inputs.fHouses'), !op.ro
 const today = new Date().toLocaleDateString('en-CA')
 const pastDate = computed(() => !!op.settings.date && op.settings.date < today)
 watch(() => op.settings.date, () => { if (notice.value === t('inputs.pastDate')) notice.value = '' }) // fixed date: drop the old warning
-// The checklist: one part open at a time; each shows its status and, closed, a one-line summary.
-const openPart = ref(-1)
+// The questions sit in folders along the top, left to right; one folder is open at a time.
+const openPart = ref(0)
+const tabsEl = ref<HTMLElement>()
 const partStatus = computed(() => [
   op.settings.date && !pastDate.value && op.settings.start < op.settings.end ? 'done' : 'todo',
   op.houses.length ? 'done' : 'todo',
@@ -163,8 +175,34 @@ const hardSummary = computed(() => [
   t('inputs.hs.age', { n: op.settings.min_age }),
   t('inputs.hs.needs', { roles: [...op.settings.required_roles, ...(op.settings.other_needs ?? [])].join(', ') || '–', max: op.settings.max_crew_size }),
 ])
-const readyLine = computed(() => t('inputs.ready', { h: op.houses.length, v: volunteers.value, r: ruleCount.value }))
-function toggle(i: number) { openPart.value = openPart.value === i ? -1 : i }
+// the folder tabs: short labels, in order
+const lastPart = computed(() => (features.sop ? 4 : 3))
+const tabs = computed(() => [t('inputs.tab.when'), t('inputs.tab.houses'), t('inputs.tab.people'), t('inputs.tab.rules'), t('inputs.tab.sop')].slice(0, lastPart.value + 1))
+// The folders open in order: the first unfinished one is as far as the coordinator may go.
+// Earlier, finished folders stay open for editing; later ones are locked until it is answered.
+const firstUnfinished = computed(() => {
+  const i = partStatus.value.slice(0, 4).findIndex((x) => x !== 'done')
+  return i === -1 ? lastPart.value : i
+})
+const locked = (i: number) => i > firstUnfinished.value
+function openFolder(i: number) {
+  if (locked(i)) return hold() // tapping a locked folder reopens the one that still needs an answer
+  openPart.value = i
+}
+// open the first unfinished folder and say what it still needs
+function hold() {
+  const i = firstUnfinished.value
+  partMsg.value[i] = partNeeds()[i]
+  openPart.value = i
+}
+// left and right arrows move along the folder tabs, as a tab strip should
+function onTabKey(e: KeyboardEvent, i: number) {
+  const to = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : -1
+  if (to < 0 || to > lastPart.value || locked(to)) return
+  e.preventDefault()
+  openPart.value = to
+  nextTick(() => tabsEl.value?.querySelector<HTMLElement>(`#folder-tab-${to + 1}`)?.focus())
+}
 // Continue: open the next part and bring it into view
 // Continue on an unfinished part says what is missing, right above the button, and stays put
 const partMsg = ref<string[]>([])
@@ -175,18 +213,19 @@ const partNeeds = () => [
   t('inputs.missing', { list: t('inputs.fRoster') }),
   t('inputs.missing', { list: t('inputs.fRules') }),
 ]
+// Continue: open the folder to the right, once this one is answered
 async function next(i: number) {
-  const from = i < 0 ? 4 : i - 1
-  if (from < 4 && partStatus.value[from] !== 'done') { partMsg.value[from] = partNeeds()[from]; return }
-  openPart.value = i
+  const from = i - 1
+  if (partStatus.value[from] !== 'done') { partMsg.value[from] = partNeeds()[from]; return }
+  openPart.value = Math.min(i, lastPart.value)
   await nextTick()
-  const el = i < 0 ? document.querySelector('.action-bar') : document.querySelector('[aria-expanded="true"]')
-  el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  tabsEl.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
-// a fresh start opens the first question (the date is pre-filled, but it should still be seen); a resumed one opens where it was left
+// a fresh start opens the first folder (the date is pre-filled, but it should still be seen); a resumed one opens where it was left
 function openWhereLeft() {
   const fresh = !op.houses.length && !op.roster.trim() && !op.rules.trim()
-  openPart.value = fresh ? 0 : partStatus.value.findIndex((x) => x === 'todo')
+  const todo = partStatus.value.findIndex((x) => x === 'todo')
+  openPart.value = fresh || todo < 0 ? 0 : todo
 }
 // after the page has restored the demo (its onMounted runs after ours), and again when a saved operation finishes loading
 onMounted(async () => { await nextTick(); openWhereLeft() })
@@ -212,7 +251,36 @@ function submit() {
       </div>
     </div>
 
-    <StepPart :n="1" :title="$t(appMode ? 'inputs.q.opApp' : 'inputs.q.op')" :why="$t('inputs.opHint')" :status="partStatus[0]" :summary="summaries[0]" :open="openPart === 0" @toggle="toggle(0)">
+    <!-- the questions as folders: tabs run left to right, each opening into the sheet below -->
+    <div class="folder-flow">
+    <div ref="tabsEl" class="folders" role="tablist" :aria-label="$t('inputs.guide')">
+      <button
+        v-for="(label, i) in tabs"
+        :id="`folder-tab-${i + 1}`"
+        :key="label"
+        type="button"
+        role="tab"
+        class="folder-tab"
+        :class="{ 'is-active': openPart === i, 'is-done': partStatus[i] === 'done', 'is-locked': locked(i) }"
+        :aria-selected="openPart === i"
+        :aria-controls="`folder-panel-${i + 1}`"
+        :aria-disabled="locked(i) || undefined"
+        :tabindex="openPart === i ? 0 : -1"
+        :title="locked(i) ? $t('inputs.lockedHint') : summaries[i]"
+        @click="openFolder(i)"
+        @keydown="onTabKey($event, i)"
+      >
+        <span class="folder-no">
+          <Icon v-if="partStatus[i] === 'done'" name="check" :size="13" />
+          <Icon v-else-if="locked(i)" name="lock" :size="13" />
+          <template v-else>{{ i + 1 }}</template>
+        </span>
+        <span class="truncate">{{ label }}</span>
+        <span v-if="partStatus[i] === 'optional'" class="hidden text-xs font-normal text-muted sm:inline">{{ $t('inputs.optional') }}</span>
+      </button>
+    </div>
+
+    <StepPart :n="1" :title="$t(appMode ? 'inputs.q.opApp' : 'inputs.q.op')" :why="$t('inputs.opHint')" :status="partStatus[0]" :open="openPart === 0">
       <label v-if="appMode" class="mb-3 block text-xs font-semibold text-muted">{{ $t('op.name') }}
         <input v-model="op.opName" maxlength="120" :placeholder="$t('inputs.opNamePlaceholder')" class="field mt-1 font-semibold" />
       </label>
@@ -228,7 +296,7 @@ function submit() {
         </div>
     </StepPart>
 
-    <StepPart :n="2" :title="$t('inputs.q.houses')" :why="$t('inputs.housesHint', { max: MAX_HOUSES })" :status="partStatus[1]" :summary="summaries[1]" :open="openPart === 1" @toggle="toggle(1)">
+    <StepPart :n="2" :title="$t('inputs.q.houses')" :why="$t('inputs.housesHint', { max: MAX_HOUSES })" :status="partStatus[1]" :open="openPart === 1">
         <div class="flex flex-wrap items-center gap-2">
           <!-- M8: phones open the back camera directly; on a computer this button is hidden -->
           <label class="btn-primary hidden cursor-pointer [@media(pointer:coarse)]:inline-flex" :class="{ 'pointer-events-none opacity-50': op.houses.length >= MAX_HOUSES }">
@@ -268,7 +336,7 @@ function submit() {
         </div>
     </StepPart>
 
-    <StepPart :n="3" :title="$t('inputs.q.roster')" :why="$t('inputs.rosterHint')" :status="partStatus[2]" :summary="summaries[2]" :open="openPart === 2" @toggle="toggle(2)">
+    <StepPart :n="3" :title="$t('inputs.q.roster')" :why="$t('inputs.rosterHint')" :status="partStatus[2]" :open="openPart === 2">
         <div class="flex flex-wrap gap-2">
           <button v-if="op.roster.trim()" type="button" class="btn-ghost min-h-10 px-3 text-sm text-bad" @click="clearRoster"><Icon name="trash" :size="16" />{{ $t('inputs.clearRoster') }}</button>
           <template v-if="appMode">
@@ -289,7 +357,7 @@ function submit() {
         </div>
     </StepPart>
 
-    <StepPart :n="4" :title="$t('inputs.q.rules')" :why="$t('inputs.rulesHint')" :status="partStatus[3]" :summary="summaries[3]" :open="openPart === 3" @toggle="toggle(3)">
+    <StepPart :n="4" :title="$t('inputs.q.rules')" :why="$t('inputs.rulesHint')" :status="partStatus[3]" :open="openPart === 3">
         <div class="flex flex-wrap gap-2">
           <button v-if="!appMode && !op.rules.trim()" type="button" class="btn-primary min-h-10 text-sm" :disabled="loadingRules" @click="useDemoRules">
             <Icon name="upload" :size="16" />{{ loadingRules ? $t('inputs.loading') : $t('inputs.demoRules') }}
@@ -342,13 +410,15 @@ function submit() {
           <span class="text-xs font-normal text-muted">{{ $t('inputs.textRulesHint') }}</span>
           <textarea v-model="op.rules" rows="6" class="mt-1 w-full rounded-xl border border-line bg-canvas p-3 text-sm font-normal text-ink" />
         </label>
-        <p v-if="partMsg[3]" class="mt-5 text-right text-sm font-semibold text-bad" role="alert">{{ partMsg[3] }}</p>
-        <div class="mt-5 flex justify-end" :class="{ '!mt-2': partMsg[3] }">
-          <button type="button" class="btn-primary min-h-10 px-6 text-sm" @click="next(4)">{{ $t('inputs.continue') }}<Icon name="right" :size="16" /></button>
+        <p v-if="partMsg[3] || (!features.sop && notice)" class="mt-5 text-right text-sm font-semibold text-bad" role="alert">{{ partMsg[3] || notice }}</p>
+        <div class="mt-5 flex justify-end" :class="{ '!mt-2': partMsg[3] || (!features.sop && notice) }">
+          <button v-if="features.sop" type="button" class="btn-primary min-h-10 px-6 text-sm" @click="next(4)">{{ $t('inputs.continue') }}<Icon name="right" :size="16" /></button>
+          <!-- no safety rulebook folder: the rules folder is the last one, so it carries Assess -->
+          <button v-else type="button" class="btn-primary px-7 text-base" @click="submit"><Icon name="spark" />{{ $t('inputs.assess', { n: op.houses.length }) }}</button>
         </div>
     </StepPart>
 
-    <StepPart v-if="features.sop" :n="5" :title="$t('inputs.q.sop')" :why="$t('inputs.sopHint')" :status="partStatus[4]" :summary="summaries[4]" :open="openPart === 4" @toggle="toggle(4)">
+    <StepPart v-if="features.sop" :n="5" :title="$t('inputs.q.sop')" :why="$t('inputs.sopHint')" :status="partStatus[4]" :open="openPart === 4">
         <div class="rounded-2xl p-3 text-sm shadow-sm transition-colors" :class="op.sop ? 'bg-ok-soft' : 'bg-surface-solid'" role="status" aria-live="polite">
           <div class="flex flex-wrap items-center gap-2">
             <span class="grid size-8 shrink-0 place-items-center rounded-full" :class="op.sop ? 'bg-ok text-white' : 'bg-accent-soft text-accent-strong'"><Icon :name="op.sop ? 'check' : 'shield'" :size="16" /></span>
@@ -372,17 +442,13 @@ function submit() {
           </p>
           <p v-if="sopMsg" class="mt-2 text-bad" role="alert">{{ sopMsg }}</p>
         </div>
-        <div class="mt-5 flex justify-end">
-          <button type="button" class="btn-primary min-h-10 px-6 text-sm" @click="next(-1)">{{ $t('inputs.finish') }}<Icon name="right" :size="16" /></button>
+        <p v-if="notice" class="mt-5 text-right text-sm font-semibold text-bad" role="alert">{{ notice }}</p>
+        <div class="mt-5 flex justify-end" :class="{ '!mt-2': notice }">
+          <button type="button" class="btn-primary px-7 text-base" @click="submit"><Icon name="spark" />{{ $t('inputs.assess', { n: op.houses.length }) }}</button>
         </div>
     </StepPart>
+    </div>
 
     <PhotoViewer :model-value="!!viewing" :src="viewing?.photoUrl ?? ''" :alt="viewing?.id ?? ''" :caption="viewing ? [viewing.id, viewing.credit].filter(Boolean).join(' · ') : ''" @update:model-value="viewing = null" />
-    <div class="action-bar">
-      <p v-if="notice" class="w-full px-2 text-sm font-semibold text-bad sm:order-2 sm:w-auto sm:flex-1" role="status" aria-live="polite">{{ notice }}</p>
-      <p v-if="!notice" class="hidden px-3 text-sm text-muted sm:block">{{ readyLine }}</p>
-      <button v-if="doneCount < 4" class="btn-ghost min-h-11 flex-1 px-6 text-base sm:flex-none" @click="submit">{{ $t('inputs.answerMore', { n: 4 - doneCount }) }}</button>
-      <button v-else class="btn-primary px-7 text-base" @click="submit"><Icon name="spark" />{{ $t('inputs.assess', { n: op.houses.length }) }}</button>
-    </div>
   </div>
 </template>

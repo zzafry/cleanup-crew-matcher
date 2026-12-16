@@ -8,6 +8,7 @@ import StatusIndicator from '../components/StatusIndicator.vue'
 import { OfflineError } from '../lib/api'
 import { recall } from '../lib/offline'
 import { orgApi, type SavedSummary } from '../lib/org'
+import { toastError } from '../lib/toast'
 import { useAccount } from '../stores/account'
 
 const account = useAccount()
@@ -25,6 +26,7 @@ async function load() {
   if (!account.me?.org) return
   try { ops.value = (await orgApi<{ items: SavedSummary[] }>('list', { kind: 'op' })).items } catch (e) {
     error.value = (e as Error).message
+    toastError(error.value)
     if (e instanceof OfflineError) offlineOp.value = recall().op ?? null
   }
 }
@@ -36,18 +38,18 @@ watch(() => route.query.savedDemo, load)
 async function create() {
   busy.value = true
   error.value = ''
-  try { await account.createOrg(orgName.value) } catch (e) { error.value = (e as Error).message }
+  try { await account.createOrg(orgName.value) } catch (e) { error.value = (e as Error).message; toastError(error.value) }
   busy.value = false
 }
 async function join() {
   busy.value = true
   joinError.value = ''
-  try { await account.join(code.value) } catch (e) { joinError.value = (e as Error).message }
+  try { await account.join(code.value) } catch (e) { joinError.value = (e as Error).message; toastError(joinError.value) }
   busy.value = false
 }
 async function remove(op: SavedSummary) {
   if (!confirm(t('dash.confirmDelete', { name: op.name }))) return
-  await orgApi('delete', { kind: 'op', id: op.id })
+  try { await orgApi('delete', { kind: 'op', id: op.id }) } catch (e) { toastError((e as Error).message); return }
   await load()
 }
 const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'medium', timeStyle: 'short' } as never)

@@ -47,6 +47,13 @@
   --shadow: 0 1px 2px rgb(28 22 20 / 0.05);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --logo-house: #0B3B5C;
+  /* Footer waterline: silt-brown flood water, the colour it actually is */
+  --water: #5A4126;
+  --water-deep: #3A2917;
+  --water-back: #8A6539;
+  --water-crest: #E8CDA6;
+  --on-water: #FAF4EE;
+  --on-water-2: #D9C6B2;
   --font-display: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-body: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color-scheme: light;
@@ -95,6 +102,12 @@
 
   --shadow: 0 1px 2px rgb(0 0 0 / 0.25);
   --logo-house: #E2E8F0;
+  --water: #46331D;
+  --water-deep: #2A1E11;
+  --water-back: #6B4E2C;
+  --water-crest: #C9A678;
+  --on-water: #F4EBE3;
+  --on-water-2: #C8B4A0;
   color-scheme: dark;
 }
 
@@ -291,6 +304,40 @@ h1, h2, h3, h4 { font-family: var(--font-display); }
 .fold > summary { list-style: none; } .fold > summary::-webkit-details-marker { display: none; }
 .fold[open] .fold-hint { display: none; }
 .fold-toggle { @apply rounded-md border border-line bg-surface-solid px-3 py-1 text-sm font-semibold text-ink; }
+/* Step-1 questions as folders: tabs left to right, the open one joined to the sheet below */
+.folder-flow { position: relative; }
+.folders { display: flex; align-items: flex-end; gap: 4px; overflow-x: auto; padding: 2px 2px 0; scrollbar-width: none; }
+.folders::-webkit-scrollbar { display: none; }
+.folder-tab {
+  @apply relative flex min-h-11 shrink-0 items-center gap-2 px-3.5 text-sm font-semibold text-muted;
+  font-family: var(--font-display);
+  max-width: 15rem;
+  margin-bottom: -1px;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  background: var(--surface-solid);
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.folder-tab:hover:not(.is-active):not(.is-locked) { background: var(--surface); color: var(--ink); }
+.folder-tab.is-active {
+  z-index: 1;
+  color: var(--ink);
+  background: var(--surface);
+  border-top: 3px solid var(--accent);
+}
+.folder-tab.is-locked { @apply cursor-not-allowed; opacity: 0.55; }
+.folder-no {
+  @apply grid size-5 shrink-0 place-items-center rounded-full text-[11px] font-bold;
+  background: var(--line); color: var(--ink);
+}
+.folder-tab.is-active .folder-no { background: var(--ink); color: var(--canvas); }
+.folder-tab.is-done .folder-no { background: var(--ok); color: #FFFFFF; }
+.folder-sheet {
+  @apply rounded-b-xl rounded-tr-xl border border-line bg-surface p-5 sm:p-6;
+  box-shadow: var(--shadow);
+}
+.folder-sheet:focus { outline: none; }
 .fold[open] .when-closed, .fold:not([open]) .when-open { display: none; }
 .slider { scrollbar-width: none; } .slider::-webkit-scrollbar { display: none; }
 .step-no { @apply grid size-7 shrink-0 place-items-center rounded-md bg-ink text-sm font-bold text-canvas; }

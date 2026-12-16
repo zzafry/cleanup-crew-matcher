@@ -5,7 +5,7 @@ import LangToggle from './LangToggle.vue'
 import Logo from './Logo.vue'
 import ThemeToggle from './ThemeToggle.vue'
 
-const props = defineProps<{ progress?: boolean }>()
+const props = defineProps<{ progress?: boolean, wide?: boolean }>()
 const headerEl = ref<HTMLElement>()
 const scrollPct = ref(0)
 const scrollActive = ref(false)
@@ -43,7 +43,7 @@ onBeforeUnmount(() => {
 
 <template>
   <header ref="headerEl" class="sticky top-0 z-50 border-b border-line bg-surface transition-colors">
-    <div class="mx-auto flex max-w-[1280px] flex-nowrap items-center justify-between gap-2 px-3.5 sm:gap-5 sm:px-7">
+    <div class="mx-auto flex flex-nowrap items-center justify-between gap-2 px-3.5 sm:gap-5 sm:px-7" :class="wide ? 'max-w-none' : 'max-w-[1280px]'">
       <div class="flex min-h-[58px] min-w-0 items-center">
         <Logo />
       </div>

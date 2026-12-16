@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import Chip from '../components/Chip.vue'
 import Icon from '../components/Icon.vue'
 import { orgApi, type SavedSummary } from '../lib/org'
+import { toastError } from '../lib/toast'
 
 // Every operation of the organisation, newest first, with "New operation" at the top.
 const { t, d } = useI18n()
@@ -11,13 +12,14 @@ const ops = ref<SavedSummary[]>([])
 const error = ref('')
 const loaded = ref(false)
 async function load() {
-  try { ops.value = (await orgApi<{ items: SavedSummary[] }>('list', { kind: 'op' })).items } catch (e) { error.value = (e as Error).message }
+  try { ops.value = (await orgApi<{ items: SavedSummary[] }>('list', { kind: 'op' })).items; error.value = '' } catch (e) { error.value = (e as Error).message; toastError(error.value) }
   loaded.value = true
 }
 onMounted(load)
 async function remove(op: SavedSummary) {
   if (!confirm(t('dash.confirmDelete', { name: op.name }))) return
-  await orgApi('delete', { kind: 'op', id: op.id })
+  error.value = ''
+  try { await orgApi('delete', { kind: 'op', id: op.id }) } catch (e) { error.value = (e as Error).message; toastError(error.value); return }
   await load()
 }
 const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'medium', timeStyle: 'short' } as never)
@@ -30,7 +32,7 @@ const TONE = { draft: 'plain', assessed: 'accent', planned: 'warn', approved: 'o
     <header class="rise mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
         <h1 class="text-3xl font-bold tracking-normal">{{ $t('ops.title') }}</h1>
-        <p class="mt-1 text-sm text-muted">{{ $t('ops.lead') }}</p>
+        <p class="mt-1 text-sm text-ink">{{ $t('ops.lead') }}</p>
       </div>
       <RouterLink to="/app/operations/new" class="btn-primary"><Icon name="plus" :size="18" />{{ $t('dash.newOp') }}</RouterLink>
     </header>

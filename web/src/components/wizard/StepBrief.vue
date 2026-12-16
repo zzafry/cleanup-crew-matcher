@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { toastError } from '../../lib/toast'
 import { useOperation } from '../../stores/operation'
 
 const op = useOperation()
+const { t } = useI18n()
 const copied = ref('')
 async function copy(key: string, text: string) {
-  await navigator.clipboard.writeText(text)
+  // the clipboard can be refused by the browser, and does not exist at all on an insecure origin
+  try { await navigator.clipboard.writeText(text) } catch { toastError(t('toast.copyFailed')); return }
   copied.value = key
   setTimeout(() => (copied.value = ''), 1500)
 }

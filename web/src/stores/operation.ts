@@ -8,6 +8,7 @@ import { DEMO_SETS, nextSunday, SUNDAY, type DemoSet } from '../lib/demo'
 import { toJpegBase64 } from '../lib/image'
 import { recall, remember } from '../lib/offline'
 import { orgApi, uploadPhoto, type PhotoUpload } from '../lib/org'
+import { toastError } from '../lib/toast'
 import type { Assessment, Briefing, ChatMsg, HouseInput, Lang, Plan, Settings, Sop } from '../lib/types'
 
 export const MAX_HOUSES = 10
@@ -103,6 +104,7 @@ export const useOperation = defineStore('operation', () => {
       } catch (e) {
         if (attempt < 1) { await sleep(1500); continue } // one automatic retry (rate limit or a slow answer)
         assessments[h.id] = { status: 'error', error: (e as Error).message }
+        toastError(`${h.id}: ${(e as Error).message}`) // which house failed, in case the card is off screen
         return
       }
     }
@@ -142,6 +144,7 @@ export const useOperation = defineStore('operation', () => {
       job.status = 'done'
     } catch (e) {
       Object.assign(job, { status: 'error', error: (e as Error).message })
+      toastError((e as Error).message)
     }
   }
 
@@ -229,6 +232,7 @@ export const useOperation = defineStore('operation', () => {
       keepOffline()
     } catch (e) {
       Object.assign(saving, { status: 'error', error: (e as Error).message })
+      toastError((e as Error).message)
     }
     if (saveAgain) { saveAgain = false; await save() }
   }

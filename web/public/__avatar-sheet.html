@@ -1,0 +1,40 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Demo crew avatars</title>
+<style>
+  body { font: 13px/1.4 system-ui, sans-serif; background: #ECEEF1; color: #1b1d1f; margin: 24px; }
+  h2 { font-size: 15px; margin: 24px 0 10px; }
+  .grid { display: grid; grid-template-columns: repeat(9, max-content); gap: 14px 18px; }
+  figure { margin: 0; text-align: center; width: 92px; }
+  figcaption { margin-top: 5px; font-size: 11px; color: #555; }
+  .big img { width: 84px; height: 84px; border-radius: 999px; border: 1px solid #c9ced4; object-fit: cover; display: block; margin: 0 auto; }
+  .card { background: #fff; border: 1px solid #d7dbe0; border-left: 5px solid #2e9e5b; border-radius: 10px; padding: 18px; max-width: 560px; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  li { display: flex; align-items: center; gap: 10px; }
+  li img { width: 34px; height: 34px; border-radius: 999px; border: 1px solid #d7dbe0; object-fit: cover; flex: none; }
+  .who { min-width: 0; }
+  .who b { display: block; font-size: 13px; line-height: 1.15; }
+  .who span { font-size: 11px; color: #666; }
+  .wid { font-size: 11px; color: #777; font-weight: 600; margin-right: 5px; }
+</style>
+<h2>All 18, large (84 px)</h2>
+<div class="grid big" id="big"></div>
+<h2>As they appear on a crew card (34 px)</h2>
+<div class="card">
+  <ul id="card"></ul>
+</div>
+<script>
+const CREW = [
+  ['W01','Syafiq','team leader'],['W02','Grace','first aider'],['W03','Azman','electrician'],
+  ['W04','Nadia','cleaning'],['W05','Rosnah','cleaning, cooking'],['W06','Ahmad','cleaning'],
+  ['W07','Kavitha','first aider'],['W08','Jason','team leader'],['W09','Farid','electrician'],
+  ['W10','Nadia R.','cleaning'],['W11','Hakim','heavy lifting'],['W12','Mei Xin','cleaning'],
+  ['W13','Rahman','lorry driver'],['W14','Siti Aminah','first aider'],['W15','Daniel','cleaning'],
+  ['W16','Tan','cleaning'],['W17','Priyanka','team leader'],['W18','Lutfi','befriending'],
+]
+const src = (id) => `/demo/crew/${id}.svg?v=3`
+document.getElementById('big').innerHTML = CREW.map(([id, name]) =>
+  `<figure><img src="${src(id)}" alt=""><figcaption>${id}<br>${name}</figcaption></figure>`).join('')
+document.getElementById('card').innerHTML = CREW.map(([id, name, role]) =>
+  `<li><img src="${src(id)}" alt=""><div class="who"><b><span class="wid">${id}</span>${name}</b><span>${role}</span></div></li>`).join('')
+</script>

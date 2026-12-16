@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import StatusIndicator from '../components/StatusIndicator.vue'
 import { features } from '../config/features'
+import LandingCompare from './LandingCompare.vue'
 
 const { tm, rt, locale } = useI18n()
 type Msg = Parameters<typeof rt>[0]
@@ -49,13 +50,10 @@ const fieldCases = computed(() => {
   <!-- 4 Houses Assessed Strip -->
   <section class="border-b border-line bg-canvas py-14 md:py-18" aria-labelledby="h-cases">
     <div class="mx-auto max-w-[1280px] px-4 sm:px-7">
-      <div class="reveal mb-7 flex flex-wrap items-end justify-between gap-3">
+      <div class="reveal mb-7">
         <h2 id="h-cases" class="text-[clamp(1.3rem,2.4vw,1.7rem)] font-bold leading-tight tracking-tight text-ink">
           {{ locale === 'ms' ? '4 rumah dinilai, setiap bahaya dipetik SOP' : '4 houses assessed, every hazard cited' }}
         </h2>
-        <RouterLink v-if="features.demo" to="/demo" class="inline-flex min-h-11 items-center font-bold text-accent-strong underline underline-offset-4" style="font-family: var(--font-display)">
-          {{ $t('tryDemo') }}
-        </RouterLink>
       </div>
       <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5.5">
         <RouterLink
@@ -172,7 +170,10 @@ const fieldCases = computed(() => {
     </div>
   </section>
 
-  <!-- Trust + AWS Malaysia + Mandatory Disclaimer & 999 + Footer -->
+  <!-- Comparison against the alternatives a coordinator would otherwise use -->
+  <LandingCompare />
+
+  <!-- Trust + AWS Malaysia + Mandatory Disclaimer & 999 -->
   <section class="bg-canvas py-14 md:py-18" aria-labelledby="h-trust">
     <div class="mx-auto max-w-[1280px] px-4 sm:px-7">
       <div class="grid grid-cols-1 items-start gap-8 md:grid-cols-[0.9fr_1.1fr] md:gap-14">
@@ -197,10 +198,6 @@ const fieldCases = computed(() => {
         <p>{{ $t('landing.disclaimer') }}</p>
       </aside>
 
-      <footer class="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 text-sm text-muted">
-        <span>{{ $t('landing.footer') }}</span>
-        <RouterLink v-if="features.demo" to="/demo" class="font-bold text-accent-strong underline underline-offset-4" style="font-family: var(--font-display)">{{ $t('tryDemo') }}</RouterLink>
-      </footer>
     </div>
   </section>
 </template>

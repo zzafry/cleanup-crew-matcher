@@ -11,18 +11,28 @@ import StepInputs from '../components/wizard/StepInputs.vue'
 import StepPlan from '../components/wizard/StepPlan.vue'
 import { piiHidden } from '../lib/api'
 import { DEMO_KEY } from '../lib/demoSave'
+import { toastError } from '../lib/toast'
 import SaveDemoCard from '../components/wizard/SaveDemoCard.vue'
 import { useOperation } from '../stores/operation'
 
 const op = useOperation()
-const { tm, rt } = useI18n()
+const { t, tm, rt } = useI18n()
 const stepNames = computed(() => (tm('steps') as Parameters<typeof rt>[0][]).map((s) => rt(s)))
 const stepHints = computed(() => (tm('stepHints') as Parameters<typeof rt>[0][]).map((s) => rt(s)))
 const route = useRoute()
 const router = useRouter()
 const step = computed(() => Math.min(5, Math.max(1, Number(route.query.step) || 1)))
-const reachable = (n: number) => n === 1 || (n === 2 && Object.keys(op.assessments).length > 0) || (n === 3 && (op.job.status !== 'idle' || !!op.plan)) || (n >= 4 && !!op.plan)
+// A step opens only once the one before it is finished: assessed houses, then a plan,
+// then at least one approved crew, then written briefings. The same rule as each step's own button.
+const reachable = (n: number) => n === 1
+  || (n === 2 && Object.keys(op.assessments).length > 0)
+  || (n === 3 && (op.job.status !== 'idle' || !!op.plan))
+  || (n === 4 && !!op.plan && op.approvedCrews.length > 0)
+  || (n === 5 && op.briefings.length > 0)
+const highestReachable = computed(() => { let n = 1; while (n < 5 && reachable(n + 1)) n++; return n })
 const go = (n: number) => { if (reachable(n)) router.push({ query: { step: n } }); window.scrollTo({ top: 0 }) }
+// a step typed straight into the address bar, or one left behind by a reset, falls back to the last finished step
+watch([step, highestReachable], ([s, max]) => { if (s > max) router.replace({ query: { ...route.query, step: max } }) }, { immediate: true })
 
 const appMode = computed(() => route.path.startsWith('/app'))
 const loadError = ref('')
@@ -40,7 +50,7 @@ watch(() => [op.houses, op.roster, op.rules, op.settings, op.assessments, op.pla
   clearTimeout(timer)
   timer = window.setTimeout(() => {
     try { localStorage.setItem(DEMO_KEY, JSON.stringify(op.snapshot(true))) } catch {
-      try { localStorage.setItem(DEMO_KEY, JSON.stringify(op.snapshot(false))) } catch {}
+      try { localStorage.setItem(DEMO_KEY, JSON.stringify(op.snapshot(false))) } catch { toastError(t('toast.demoNotKept')) }
     }
   }, 800)
 }, { deep: true })
@@ -60,7 +70,7 @@ onMounted(async () => {
       if (!route.query.step) router.replace({ query: { step: { draft: 1, assessed: 2, planned: 3, approved: 3, briefed: 3 }[op.status] } })
     }
     else op.startNew()
-  } catch (e) { loadError.value = (e as Error).message }
+  } catch (e) { loadError.value = (e as Error).message; toastError(loadError.value) }
 })
 
 watch(() => [op.status, op.approved.join(), op.briefings.length, op.plan, op.settings.date, op.settings.start, op.settings.end], () => {
@@ -70,20 +80,23 @@ watch(() => [op.status, op.approved.join(), op.briefings.length, op.plan, op.set
 })
 const savedAt = computed(() => (op.saving.at ? new Date(op.saving.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''))
 
+// the work starts first: it marks the step as under way, so the guard above lets the page move on to it
 async function assess() {
+  const running = op.assessAll()
   router.push({ query: { step: 2 } })
-  await op.assessAll()
+  await running
 }
 async function plan() {
+  const running = op.buildPlan()
   router.push({ query: { step: 3 } })
-  await op.buildPlan()
+  await running
 }
 </script>
 
 <template>
   <div>
-    <SiteHeader v-if="!appMode" />
-    <main class="mx-auto max-w-[1160px] pb-20 pt-6" :class="appMode ? '' : 'px-4 sm:px-7'">
+    <SiteHeader v-if="!appMode" wide />
+    <main class="w-full pb-20 pt-6" :class="appMode ? '' : 'px-4 sm:px-7'">
       <div v-if="appMode" class="mb-5 flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface p-3.5">
         <RouterLink to="/app/operations" class="btn-ghost min-h-10 px-3 text-sm"><Icon name="left" :size="16" />{{ $t('op.back') }}</RouterLink>
         <b class="min-w-0 flex-1 truncate">{{ op.opName || $t('op.untitled') }}</b>

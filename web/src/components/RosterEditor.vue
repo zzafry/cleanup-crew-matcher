@@ -5,6 +5,7 @@ import { features } from '../config/features'
 import { api } from '../lib/api'
 import { appendRows, COLUMNS, parseCsv, toCsv } from '../lib/csv'
 import { IMAGE_ACCEPT, isImageFile, readBase64, toJpegBase64 } from '../lib/image'
+import { toastError } from '../lib/toast'
 import Icon from './Icon.vue'
 
 // M5: the roster as an editable table, filled from any file or a photo of a paper list. Stored as CSV text.
@@ -51,7 +52,7 @@ async function importFile(f: File) {
     return commit()
   }
   const isImage = isImageFile(f)
-  if (!isImage && !DOCS[ext]) { msg.value = t('roster.badType'); return }
+  if (!isImage && !DOCS[ext]) { msg.value = t('roster.badType'); toastError(msg.value); return }
   busy.value = true
   try {
     const file = isImage ? { format: 'jpeg', data: await toJpegBase64(f, 2000) } : { format: DOCS[ext], data: await readBase64(f) }
@@ -64,6 +65,7 @@ async function importFile(f: File) {
     msg.value = t('roster.imported', { n: out.rows.length }) + (out.unclear_rows.length ? ' ' + t('roster.checkUnclear', { n: out.unclear_rows.length }) : '')
   } catch (e) {
     msg.value = isImage && e instanceof DOMException ? t('inputs.badPhoto') : (e as Error).message
+    toastError(msg.value)
   } finally {
     busy.value = false
   }

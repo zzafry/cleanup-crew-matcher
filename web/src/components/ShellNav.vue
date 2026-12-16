@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { isOn, type Feature } from '../config/features'
+import { toastError } from '../lib/toast'
 import { useAccount } from '../stores/account'
 import Icon from './Icon.vue'
 import LangToggle from './LangToggle.vue'
@@ -8,6 +10,7 @@ import LangToggle from './LangToggle.vue'
 defineProps<{ narrow?: boolean }>()
 const account = useAccount()
 const router = useRouter()
+const { t } = useI18n()
 const sections: { title: string; links: { to: string; key: string; icon: string; feature?: Feature }[] }[] = [
   { title: 'main', links: [{ to: '/app', key: 'dashboard', icon: 'home' }, { to: '/app/operations', key: 'operations', icon: 'list' }, { to: '/app/operations/new', key: 'newOp', icon: 'plus' }] },
   { title: 'workspace', links: [
@@ -18,7 +21,7 @@ const sections: { title: string; links: { to: string; key: string; icon: string;
   { title: 'system', links: [{ to: '/app/settings', key: 'settings', icon: 'code' }] },
 ]
 async function signOut() {
-  await account.signOut()
+  try { await account.signOut() } catch { toastError(t('toast.signOut')); return }
   router.replace('/')
 }
 </script>

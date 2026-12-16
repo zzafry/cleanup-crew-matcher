@@ -3,6 +3,7 @@ import DOMPurify from 'dompurify'
 import { marked } from 'marked'
 import { nextTick, ref } from 'vue'
 import { CHAT_SANITIZE } from '../../lib/markdown'
+import { toastError } from '../../lib/toast'
 import { useOperation } from '../../stores/operation'
 import Icon from '../Icon.vue'
 
@@ -20,7 +21,7 @@ async function send() {
   q.value = ''
   busy.value = true
   error.value = ''
-  try { await op.ask(question) } catch (e) { error.value = (e as Error).message; q.value = question }
+  try { await op.ask(question) } catch (e) { error.value = (e as Error).message; toastError(error.value); q.value = question }
   busy.value = false
   await nextTick()
   log.value?.scrollTo({ top: log.value.scrollHeight })

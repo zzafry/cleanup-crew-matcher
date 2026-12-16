@@ -3,6 +3,7 @@ import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 
 // Images may load only from the app itself, data:/blob: previews and the photo bucket (VITE_PHOTO_HOST, set by
 // scripts/deploy.sh). AI text that slips an <img> past the chat sanitiser (lib/markdown.ts) then still cannot send data
@@ -19,10 +20,17 @@ function imageCsp(photoHost = ''): Plugin {
 
 // `npm run dev` talks to the real API through this proxy, so there is no CORS problem and the key stays server-side.
 // DEV_API_URL is written to web/.env.local by scripts/deploy.sh; the key comes from the repo's git-ignored .env.local.
+// Both are also read from the repo root (../.env.local, ../.env), so a single root env file is enough to run the dev
+// server. Nothing here reaches the browser: only VITE_-prefixed vars are exposed to client code, and the key is used
+// solely as a proxy request header.
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), '')
+  // web/ wins over the repo root when a var is set in both.
+  const env = { ...loadEnv(mode, resolve(process.cwd(), '..'), ''), ...loadEnv(mode, process.cwd(), '') }
   let key = ''
-  try { key = readFileSync('../.env.local', 'utf8').match(/API_KEY_VALUE=(\S+)/)?.[1] ?? '' } catch {}
+  for (const file of ['../.env.local', '../.env']) {
+    try { key = readFileSync(file, 'utf8').match(/API_KEY_VALUE=(\S+)/)?.[1] ?? '' } catch {}
+    if (key) break
+  }
   const target = env.DEV_API_URL ? new URL(env.DEV_API_URL) : null
   return {
     base: './', // the build also works under the /v2/ preview path

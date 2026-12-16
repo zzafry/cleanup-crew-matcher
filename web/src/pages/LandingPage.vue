@@ -1,22 +1,17 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import SiteFooter from '../components/SiteFooter.vue'
 import SiteHeader from '../components/SiteHeader.vue'
 import SplashScreen from '../components/SplashScreen.vue'
 import LandingDemo from '../sections/LandingDemo.vue'
 import LandingHero from '../sections/LandingHero.vue'
 import LandingOverview from '../sections/LandingOverview.vue'
 
-const splashRef = ref<InstanceType<typeof SplashScreen>>()
 const heroEntered = ref(false)
 let observer: IntersectionObserver | null = null
 
 function onSplashDone() {
   setTimeout(() => { heroEntered.value = true }, 40)
-}
-
-function replaySplash() {
-  heroEntered.value = false
-  splashRef.value?.play()
 }
 
 function animateStat(el: HTMLElement) {
@@ -66,12 +61,13 @@ onBeforeUnmount(() => observer?.disconnect())
 
 <template>
   <div>
-    <SplashScreen ref="splashRef" @done="onSplashDone" />
+    <SplashScreen @done="onSplashDone" />
     <SiteHeader progress />
     <main id="main-content">
       <LandingHero :entered="heroEntered" />
-      <LandingDemo @replay-splash="replaySplash" />
+      <LandingDemo />
       <LandingOverview />
     </main>
+    <SiteFooter />
   </div>
 </template>

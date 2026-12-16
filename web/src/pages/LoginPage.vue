@@ -2,11 +2,13 @@
 import { Authenticator, useAuthenticator } from '@aws-amplify/ui-vue'
 import '@aws-amplify/ui-vue/styles.css'
 import { I18n } from 'aws-amplify/utils'
-import { computed, watch } from 'vue'
+import { computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import Icon from '../components/Icon.vue'
 import SiteHeader from '../components/SiteHeader.vue'
+import { authReady } from '../lib/auth'
+import { toastError } from '../lib/toast'
 
 // M4: Amplify's sign-in / sign-up / forgot-password screens (sign-up needs no emailed code: infra presignup trigger).
 const router = useRouter()
@@ -24,10 +26,13 @@ I18n.putVocabulariesForLanguage('ms', {
   'Show password': 'Tunjuk kata laluan', 'Hide password': 'Sembunyi kata laluan', 'Your passwords must match': 'Kata laluan mesti sama',
   'Incorrect username or password.': 'E-mel atau kata laluan salah.', 'User already exists': 'Akaun dengan e-mel ini sudah wujud',
 })
-const { locale, tm, rt } = useI18n()
+const { t, locale, tm, rt } = useI18n()
 watch(locale, (l) => I18n.setLanguage(l), { immediate: true })
 const perks = computed(() => (tm('account.perks') as Parameters<typeof rt>[0][]).map((x) => rt(x)))
 const ICONS = ['users', 'shield', 'cloud']
+// Without the Cognito IDs at build time (lib/auth.ts) Amplify is never configured, and its screens would fail
+// with "No AmplifyContext available" — an error for developers, not for coordinators. Say it plainly instead.
+onMounted(() => { if (!authReady) toastError(t('toast.authOff')) })
 </script>
 
 <template>
@@ -37,16 +42,21 @@ const ICONS = ['users', 'shield', 'cloud']
     <section>
       <p class="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3 py-1 text-sm font-semibold text-accent-strong"><Icon name="spark" :size="16" />{{ $t('account.eyebrow') }}</p>
       <h1 class="mt-4 max-w-[18ch] text-4xl font-extrabold leading-[1.05] tracking-normal md:text-5xl">{{ $t('account.signInTitle') }}</h1>
-      <p class="mt-4 max-w-[52ch] text-lg text-muted">{{ $t('account.signInLead') }}</p>
+      <p class="mt-4 max-w-[52ch] text-lg text-ink">{{ $t('account.signInLead') }}</p>
       <ul class="mt-6 space-y-3">
         <li v-for="(p, i) in perks" :key="p" class="flex items-start gap-3">
           <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-surface-solid text-accent-strong shadow-sm"><Icon :name="ICONS[i]" :size="18" /></span>
           <span class="pt-1.5">{{ p }}</span>
         </li>
       </ul>
-      <RouterLink to="/demo" class="mt-7 inline-flex items-center gap-1.5 font-semibold text-accent-strong hover:underline">{{ $t('account.noAccount') }}<Icon name="right" :size="16" /></RouterLink>
+      <RouterLink to="/demo" class="mt-7 inline-flex items-center gap-1.5 font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-accent-strong">{{ $t('account.noAccount') }}<Icon name="right" :size="16" /></RouterLink>
     </section>
-    <div class="auth-card glass order-first rounded-3xl md:order-none">
+    <div v-if="!authReady" class="usa-alert usa-alert--error order-first rounded-3xl md:order-none" role="alert">
+      <div class="usa-alert-title">{{ $t('account.authOffTitle') }}</div>
+      <p>{{ $t('account.authOffLead') }}</p>
+      <RouterLink to="/demo" class="btn-primary mt-4">{{ $t('tryDemo') }}<Icon name="right" :size="16" /></RouterLink>
+    </div>
+    <div v-else class="auth-card glass order-first rounded-3xl md:order-none">
       <Authenticator :key="locale" :sign-up-attributes="['email']" :login-mechanisms="['email']" />
     </div>
   </main>
