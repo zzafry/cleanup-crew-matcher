@@ -20,9 +20,17 @@ export async function orgApi<T = unknown>(action: string, body: Record<string, u
   return data.data as T
 }
 
-export async function uploadPhoto(url: string, base64: string) {
+export const MAX_PHOTO = 3_000_000 // bytes; S3 refuses bigger uploads (backend/lambda/org.py photo_upload)
+export interface PhotoUpload { key: string; url: string; fields: Record<string, string> }
+
+// Presigned POST: the signed fields go first and the file last, as S3 requires.
+export async function uploadPhoto(upload: PhotoUpload, base64: string) {
   const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
-  const res = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: bytes })
+  if (bytes.length > MAX_PHOTO) throw new ApiError('A photo is larger than 3 MB and could not be saved.')
+  const form = new FormData()
+  for (const [k, v] of Object.entries(upload.fields)) form.append(k, v)
+  form.append('file', new Blob([bytes], { type: 'image/jpeg' }))
+  const res = await fetch(upload.url, { method: 'POST', body: form })
   if (!res.ok) throw new ApiError('A photo could not be uploaded. Please try again.')
 }
 

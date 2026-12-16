@@ -59,7 +59,7 @@ Tests:
 
 ```bash
 node --test web/tests/*.test.ts                      # frontend logic
-pip install boto3 && python3 -m unittest discover backend/tests   # backend (the AI is faked)
+pip install boto3 -r backend/lambda/requirements.txt && python3 -m unittest discover backend/tests   # backend (the AI is faked)
 cd web && npm run build                               # type check + build
 ```
 

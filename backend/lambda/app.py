@@ -21,6 +21,9 @@ ALLOWED_ORIGIN = os.environ["ALLOWED_ORIGIN"]
 bedrock = boto3.client("bedrock-runtime", config=Config(connect_timeout=3, read_timeout=22, retries={"max_attempts": 1}))
 
 MAX_IMAGES = 4
+# Photo limits, so a scripted caller cannot make one request cost more than a normal one. The page sends ~200 KB JPEGs.
+MAX_PHOTO = 3_000_000  # bytes per photo
+MAX_SIDE = 8000  # pixels per side: Bedrock's own limit, refused here with a clear message instead of a vague AI error
 MAX_TEXT = 40_000
 MAX_CHAT_TURNS = 21
 # Haiku drifts into Indonesian for "Malay" (rusak, kondisi); Malaysian readers notice, so spell out the variety.
@@ -167,6 +170,46 @@ def text_field(body, key):
     return value.strip() or "(empty)"
 
 
+def image_info(data):
+    """(format, width, height) of a JPEG, PNG, GIF or WebP image, read from its own header bytes (not its file name),
+    or None if it is not one of those or its size cannot be read. These four are the formats Bedrock accepts."""
+    try:
+        if data[:8] == b"\x89PNG\r\n\x1a\n" and data[12:16] == b"IHDR":
+            return "png", int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+        if data[:6] in (b"GIF87a", b"GIF89a"):
+            return "gif", int.from_bytes(data[6:8], "little"), int.from_bytes(data[8:10], "little")
+        if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+            chunk = data[12:16]
+            if chunk == b"VP8X":  # extended: 24-bit width-1 and height-1
+                return "webp", 1 + int.from_bytes(data[24:27], "little"), 1 + int.from_bytes(data[27:30], "little")
+            if chunk == b"VP8L":  # lossless: 14-bit width-1 and height-1, packed
+                bits = int.from_bytes(data[21:25], "little")
+                return "webp", 1 + (bits & 0x3FFF), 1 + ((bits >> 14) & 0x3FFF)
+            if chunk == b"VP8 ":  # lossy: 14-bit width and height after the frame tag
+                return "webp", int.from_bytes(data[26:28], "little") & 0x3FFF, int.from_bytes(data[28:30], "little") & 0x3FFF
+            return None
+        if data[:3] == b"\xff\xd8\xff":  # JPEG: walk the segments to the frame header (SOF), which holds the size
+            i = 2
+            while i + 4 <= len(data):
+                if data[i] != 0xFF:
+                    return None
+                marker = data[i + 1]
+                if marker == 0xFF:  # padding
+                    i += 1
+                    continue
+                if marker in (0x01, *range(0xD0, 0xD9)):  # markers without a length
+                    i += 2
+                    continue
+                if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                    return "jpeg", int.from_bytes(data[i + 7:i + 9], "big"), int.from_bytes(data[i + 5:i + 7], "big")
+                if marker in (0xD9, 0xDA):  # end of image or start of scan before any frame header
+                    return None
+                i += 2 + int.from_bytes(data[i + 2:i + 4], "big")
+    except IndexError:
+        pass
+    return None
+
+
 def photo_blocks(body):
     photos = body.get("images") or []
     if not isinstance(photos, list) or not 1 <= len(photos) <= MAX_IMAGES:
@@ -177,8 +220,16 @@ def photo_blocks(body):
             name = str(photo["name"])[:100]
             data = base64.b64decode(photo["data"], validate=True)
         except (KeyError, TypeError, binascii.Error):
-            raise BadRequest("Each photo needs a name and base64 JPEG data.")
-        blocks += [{"text": f"Photo file name: {name}"}, {"image": {"format": "jpeg", "source": {"bytes": data}}}]
+            raise BadRequest("Each photo needs a name and base64 image data.")
+        if len(data) > MAX_PHOTO:
+            raise BadRequest(f"'{name}' is larger than 3 MB. Use a smaller photo.")
+        info = image_info(data)  # checked here: Bedrock would only fail later with a vague error
+        if not info or not all(info[1:]):
+            raise BadRequest(f"'{name}' is not a photo we can read. Use a JPEG, PNG, WebP or GIF image, not a PDF or other file.")
+        fmt, width, height = info
+        if max(width, height) > MAX_SIDE:
+            raise BadRequest(f"'{name}' is {width} x {height} pixels. Use a photo of at most {MAX_SIDE} pixels per side.")
+        blocks += [{"text": f"Photo file name: {name}"}, {"image": {"format": fmt, "source": {"bytes": data}}}]
     return blocks
 
 
