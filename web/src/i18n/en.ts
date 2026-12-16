@@ -35,6 +35,7 @@ export default {
       { t: 'Print or PDF', d: 'One page for each team leader.' },
       { t: 'Phone camera', d: 'Snap houses; iPhone photos work.' },
     ],
+    video: { label: 'Cleanup Crew Matcher in 27 seconds', caption: 'An animated walkthrough with the demo village: sample data and AI-generated photos, not a live AI run.' },
     howTitle: 'How it works',
     how: [
       { t: 'Add your inputs', d: 'House photos, your volunteer list and your safety rules.' },

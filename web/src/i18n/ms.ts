@@ -37,6 +37,7 @@ const ms: typeof en = {
       { t: 'Kesilapan tidak selamat', d: 'Remaja 17 tahun atau sijil tamat tempoh terlepas.' },
       { t: 'Golongan rentan menunggu', d: 'Bayi dan warga emas tercicir dalam senarai.' },
     ],
+    video: { label: 'Cleanup Crew Matcher dalam 27 saat', caption: 'Panduan animasi dengan kampung demo: data contoh dan gambar janaan AI, bukan jawapan AI sebenar.' },
     howTitle: 'Cara ia berfungsi',
     how: [
       { t: 'Masukkan maklumat anda', d: 'Gambar rumah, senarai sukarelawan dan peraturan keselamatan anda.' },
