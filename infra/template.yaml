@@ -19,6 +19,14 @@ Parameters:
     # M3c is off: the gateway caps answers at 2048 tokens including Sonnet's hidden reasoning, which a crew plan exceeds.
     Description: Crew-plan model via the CendekiAwan AI gateway (docs/v2/PLAN.md M3c), e.g. sonnet-5.5. Empty = Claude Haiku 4.5 only.
 
+  AlertEmail:
+    Type: String
+    Default: ""
+    Description: O1 (docs/wa-review.md) - email that gets error alarms. Confirm the first SNS email, or no alerts arrive.
+
+Conditions:
+  HasAlertEmail: !Not [!Equals [!Ref AlertEmail, ""]]
+
 Globals:
   Function:
     Runtime: python3.13
@@ -148,6 +156,25 @@ Resources:
             InputEnabled: true
             OutputEnabled: false
 
+  # S2 (docs/wa-review.md): blocks prompt attacks and harmful requests typed into the chat (Converse guardrailConfig, app.py).
+  # Separate from PiiGuardrail on purpose: house notes and rosters must never be blocked, only masked.
+  ChatGuardrail:
+    Type: AWS::Bedrock::Guardrail
+    Properties:
+      Name: !Sub "${AWS::StackName}-chat"
+      Description: Blocks prompt attacks and harmful content in the clean-up chat.
+      BlockedInputMessaging: "I can only help with this clean-up plan. Please ask about the houses, crews or volunteers. / Saya hanya boleh membantu dengan pelan pembersihan ini."
+      BlockedOutputsMessaging: "I can only help with this clean-up plan. Please ask about the houses, crews or volunteers. / Saya hanya boleh membantu dengan pelan pembersihan ini."
+      ContentPolicyConfig:
+        FiltersConfig:
+          - { Type: PROMPT_ATTACK, InputStrength: HIGH, OutputStrength: NONE }
+          - { Type: HATE, InputStrength: MEDIUM, OutputStrength: MEDIUM }
+          - { Type: INSULTS, InputStrength: MEDIUM, OutputStrength: MEDIUM }
+          - { Type: SEXUAL, InputStrength: MEDIUM, OutputStrength: MEDIUM }
+          - { Type: MISCONDUCT, InputStrength: MEDIUM, OutputStrength: MEDIUM }
+          # LOW: flood clean-up talk names injuries, electrocution and collapse; only clear violence is blocked
+          - { Type: VIOLENCE, InputStrength: LOW, OutputStrength: LOW }
+
   CrewFunction:
     Type: AWS::Serverless::Function
     Properties:
@@ -158,11 +185,12 @@ Resources:
           WORKER_FUNCTION: !Ref WorkerFunction
           PHOTO_BUCKET: !Ref PhotoBucket
           GUARDRAIL_ID: !GetAtt PiiGuardrail.GuardrailId
+          CHAT_GUARDRAIL_ID: !GetAtt ChatGuardrail.GuardrailId
       Policies:
         - Statement:
             - Effect: Allow
               Action: bedrock:ApplyGuardrail
-              Resource: !GetAtt PiiGuardrail.GuardrailArn
+              Resource: [!GetAtt PiiGuardrail.GuardrailArn, !GetAtt ChatGuardrail.GuardrailArn]
             - Effect: Allow
               Action: bedrock:InvokeModel
               Resource:
@@ -360,6 +388,65 @@ Resources:
       KeyId: !Ref CrewApiKey
       KeyType: API_KEY
       UsagePlanId: !Ref CrewUsagePlan
+
+  # ---------- O1 (docs/wa-review.md): email the team when errors appear ----------
+  AlertTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub "${AWS::StackName}-alerts"
+  AlertSubscription:
+    Type: AWS::SNS::Subscription
+    Condition: HasAlertEmail
+    Properties:
+      TopicArn: !Ref AlertTopic
+      Protocol: email
+      Endpoint: !Ref AlertEmail
+  ApiErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: The API returned 3 or more server errors (5xx) in 5 minutes, for example AI calls that failed.
+      Namespace: AWS/ApiGateway
+      MetricName: 5XXError
+      Dimensions:
+        - { Name: ApiName, Value: !Ref AWS::StackName }
+        - { Name: Stage, Value: Prod }
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 3
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopic]
+  CrewErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: The main Lambda function crashed in the last 5 minutes.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - { Name: FunctionName, Value: !Ref CrewFunction }
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopic]
+  WorkerErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: The crew-plan worker Lambda function crashed in the last 5 minutes.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - { Name: FunctionName, Value: !Ref WorkerFunction }
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopic]
 
 Outputs:
   FrontendUrl:

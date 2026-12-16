@@ -297,6 +297,8 @@ def assess_house(body, language):
     house_id = str(body.get("house_id") or "").strip()[:40]
     if not house_id:
         raise BadRequest("'house_id' is required.")
+    if not body.get("images"):
+        text_field(body, "notes", required=True)  # S3: a photo or notes, at least
     sop = sop_mod.read(body)
     content = photo_blocks({"images": body.get("images")}) + [{"text": f"## House {house_id} notes\n{text_field(body, 'notes')}\n\n## Crew rules\n{text_field(body, 'rules')}"}]
     if sop:  # the SOP first, then a cache point: houses 2..10 of an operation reuse it instead of paying for it again
@@ -314,7 +316,7 @@ def plan_start(body, language):
     houses = body.get("houses")
     if not isinstance(houses, list) or not 1 <= len(houses) <= MAX_HOUSES:
         raise BadRequest(f"'houses' must list 1 to {MAX_HOUSES} assessed houses.")
-    job = {"houses": houses, "roster": text_field(body, "roster"), "rules": text_field(body, "rules"),
+    job = {"houses": houses, "roster": text_field(body, "roster", required=True), "rules": text_field(body, "rules"),
            "settings": read_settings(body), "language": language}
     if "replan" in body:
         job["replan"] = read_replan(body["replan"])

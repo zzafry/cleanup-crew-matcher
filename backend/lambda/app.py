@@ -12,6 +12,7 @@ import os
 
 import boto3
 from botocore.config import Config
+from botocore.exceptions import ClientError
 
 import pii
 
@@ -25,6 +26,8 @@ MAX_IMAGES = 4
 MAX_PHOTO = 3_000_000  # bytes per photo
 MAX_SIDE = 8000  # pixels per side: Bedrock's own limit, refused here with a clear message instead of a vague AI error
 MAX_TEXT = 40_000
+GUARDRAIL_SETUP_ERRORS = ("ValidationException", "AccessDeniedException", "ResourceNotFoundException")
+CHAT_GUARDRAIL_ID = os.environ.get("CHAT_GUARDRAIL_ID", "")  # S2: prompt-attack and content filters on chat
 MAX_CHAT_TURNS = 21
 # Haiku drifts into Indonesian for "Malay" (rusak, kondisi); Malaysian readers notice, so spell out the variety.
 LANGUAGES = {"English": "English", "Malay": ("Malaysian Malay (Bahasa Melayu as used in Malaysia, with Malaysian spelling and words: "
@@ -163,10 +166,22 @@ class BadRequest(ValueError):
     pass
 
 
-def text_field(body, key):
+# S3 (docs/wa-review.md): input the AI cannot work without is refused before the model call, with a clear message
+EMPTY = {
+    "notes": "The house notes are empty. Add a photo or notes for each house.",
+    "roster": "The volunteer roster is empty. Add or upload the volunteers first.",
+    "job_cards": "There are no job cards yet. Assess the houses first.",
+    "crew_plan": "There is no crew plan yet. Build the crew plan first.",
+}
+REQUIRED = {"crew_plan": ("job_cards", "roster"), "briefings": ("crew_plan",), "chat": ("crew_plan",)}
+
+
+def text_field(body, key, required=False):
     value = body.get(key) or ""
     if not isinstance(value, str) or len(value) > MAX_TEXT:
         raise BadRequest(f"'{key}' must be text of at most {MAX_TEXT} characters.")
+    if required and not value.strip():
+        raise BadRequest(EMPTY.get(key, f"'{key}' is empty."))
     return value.strip() or "(empty)"
 
 
@@ -258,7 +273,9 @@ def build_request(body):
     if task == "chat" and isinstance(body.get("crew_plan"), str):
         from summary import chat_plan  # drop run details (model, timing) so the chat cannot mistake them for facts
         body = {**body, "crew_plan": chat_plan(body["crew_plan"])}
-    data = "\n\n".join(f"## {FIELDS[f]}\n{text_field(body, f)}" for f in fields)
+    if uses_photos and not body.get("images"):
+        text_field(body, "notes", required=True)  # a photo or notes, at least
+    data = "\n\n".join(f"## {FIELDS[f]}\n{text_field(body, f, f in REQUIRED.get(task, ()))}" for f in fields)
     system = f"{system}\n\nWrite all free text in {language}. Keep enum values (High, ready, electrical, ...) exactly as listed."
     if task == "chat":
         import sop as sop_mod  # M6: cite the organisation's SOP; it goes before a cache point, the changing data after
@@ -270,6 +287,9 @@ def build_request(body):
         head = f"{system}\n\n{sop_mod.CHAT_CITE}\n\n{sop_mod.as_text(sop)}" if sop else system
         system_blocks = [{"text": head}, {"cachePoint": {"type": "default"}}, {"text": data}] if sop else [{"text": f"{system}\n\n{data}"}]
         messages = chat_messages(body)
+        if CHAT_GUARDRAIL_ID:  # S2: only the coordinator's latest question is checked, not our own prompt or data
+            question = messages[-1]["content"][0]["text"]
+            messages[-1]["content"] = [{"guardContent": {"text": {"text": question}}}]
     else:
         content = (photo_blocks(body) if uses_photos else []) + [{"text": data}]
         messages = [{"role": "user", "content": content}]
@@ -279,6 +299,8 @@ def build_request(body):
         "messages": messages,
         "inferenceConfig": {"maxTokens": max_tokens, "temperature": 0.2},
     }
+    if task == "chat" and CHAT_GUARDRAIL_ID:
+        req["guardrailConfig"] = {"guardrailIdentifier": CHAT_GUARDRAIL_ID, "guardrailVersion": "DRAFT"}
     if task in SCHEMAS:
         name = TOOL_NAMES[task]
         req["toolConfig"] = {
@@ -323,6 +345,21 @@ def worker(event, context):
     return v2.worker(event, context)
 
 
+def converse(req):
+    """Call the model. If the chat guardrail itself fails (not a block: an error), answer without it rather than not at all;
+    the CHAT prompt still keeps the chat on the clean-up plan."""
+    try:
+        return bedrock.converse(**req)
+    except ClientError as e:  # a set-up error only (not a slow call: a retry would pass the 25 s limit)
+        if "guardrailConfig" not in req or e.response.get("Error", {}).get("Code") not in GUARDRAIL_SETUP_ERRORS:
+            raise
+        print(f"Chat guardrail failed, answering without it: {e!r}")
+        req = {k: v for k, v in req.items() if k != "guardrailConfig"}
+        req["messages"] = [{**m, "content": [{"text": c["guardContent"]["text"]["text"]} if "guardContent" in c else c for c in m["content"]]}
+                           for m in req["messages"]]
+        return bedrock.converse(**req)
+
+
 def handler(event, context):
     try:
         body = json.loads(event.get("body") or "{}")
@@ -336,7 +373,7 @@ def handler(event, context):
             import v2  # imported lazily: v2 builds on this module
             return reply(200, {"data": v2.run(body), **hidden})
         req = build_request(body)
-        resp = bedrock.converse(**req)
+        resp = converse(req)
     except (BadRequest, json.JSONDecodeError) as e:
         return reply(400, {"error": str(e)})
     except bedrock.exceptions.ThrottlingException:
@@ -345,6 +382,8 @@ def handler(event, context):
         print(f"Bedrock error: {e!r}")
         return reply(502, {"error": "The AI request failed or took too long. Try again with fewer or smaller photos."})
     blocks = resp["output"]["message"]["content"]
+    if resp.get("stopReason") == "guardrail_intervened":
+        print("Chat guardrail blocked a message")  # the reply is the guardrail's own refusal text; nothing personal is logged
     if resp.get("stopReason") == "max_tokens":
         if "toolConfig" in req:  # a cut-off form is unusable
             return reply(502, {"error": "The answer was too long and got cut off. Try fewer houses at once."})
