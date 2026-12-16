@@ -208,6 +208,10 @@ def build_request(body):
     system = f"{system}\n\nWrite all free text in {language}. Keep enum values (High, ready, electrical, ...) exactly as listed."
     if task == "chat":
         import sop as sop_mod  # M6: cite the organisation's SOP; it goes before a cache point, the changing data after
+        from summary import crew_summary  # counts and lists by code, so the model does not recount the plan JSON
+        settings = body.get("settings") if isinstance(body.get("settings"), dict) else {}
+        if counted := crew_summary(body.get("crew_plan"), settings.get("max_crew_size")):
+            data = f"## Crew summary\n{counted}\n\n{data}"
         sop = sop_mod.read(body)
         head = f"{system}\n\n{sop_mod.CHAT_CITE}\n\n{sop_mod.as_text(sop)}" if sop else system
         system_blocks = [{"text": head}, {"cachePoint": {"type": "default"}}, {"text": data}] if sop else [{"text": f"{system}\n\n{data}"}]
