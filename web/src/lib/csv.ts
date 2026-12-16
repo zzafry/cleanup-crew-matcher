@@ -2,6 +2,9 @@
 export const COLUMNS = ['id', 'name', 'age', 'role_or_skills', 'certificate_or_licence', 'transport', 'free_seats', 'available', 'lives_in']
 
 export function parseCsv(text: string): string[][] {
+  // Excel/Sheets often save UTF-8 CSV with a BOM. Left in place it becomes part of the first header
+  // cell, so "id" no longer matches and imported row ids are mistaken for missing.
+  if (text.charCodeAt(0) === 0xfeff) text = text.slice(1)
   const rows: string[][] = []
   let row: string[] = [], cell = '', quoted = false
   for (let i = 0; i < text.length; i++) {

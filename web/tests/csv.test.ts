@@ -9,6 +9,12 @@ test('quotes, commas and new lines survive a round trip', () => {
   assert.deepEqual(parseCsv('a,b\r\n1,2\r\n\r\n'), [['a', 'b'], ['1', '2']])
 })
 
+test('a leading UTF-8 BOM does not become part of the first header', () => {
+  assert.deepEqual(parseCsv('\uFEFFid,name,age\r\nW01,A,20\r\n'), [['id', 'name', 'age'], ['W01', 'A', '20']])
+  // Only the leading BOM is a byte-order marker; the same character inside a cell is data.
+  assert.deepEqual(parseCsv('name\n\uFEFFA'), [['name'], ['\uFEFFA']])
+})
+
 test('imported rows get the next free W-number', () => {
   const cur = [['id', 'name', 'age'], ['W01', 'A', '20'], ['W07', 'B', '30']]
   const out = appendRows(cur, [['', 'C', '40'], ['W01', 'D', '50'], ['X9', 'E', '60'], ['3', 'F', '70']])
