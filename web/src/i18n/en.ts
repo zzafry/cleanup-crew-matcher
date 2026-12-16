@@ -52,7 +52,7 @@ export default {
     awsTitle: 'Built on AWS', awsLead: 'Serverless in AWS Malaysia: almost free when idle, scales up in a flood.',
     disclaimerTitle: 'Disclaimer', ctaSub: '2 minutes · no sign-up', 
     ctaTitle: 'See it plan a real operation', ctaLead: 'Load the demo photos with one click. No sign-up.',
-    disclaimer: 'Cleanup Crew Matcher suggests job cards and crews from the photos, notes and rules you enter. It cannot judge safety from a photo and does not replace a site check by a team leader or advice from qualified people and the authorities. A coordinator approves every crew. In an emergency call 999 and follow the district disaster operations control centre.',
+    disclaimer: 'The suggestions are made by AI and may be wrong: check them before you act. Cleanup Crew Matcher suggests job cards and crews from the photos, notes and rules you enter. It cannot judge safety from a photo and does not replace a site check by a team leader or advice from qualified people and the authorities. A coordinator approves every crew. In an emergency call 999 and follow the district disaster operations control centre.',
     footer: 'Team Z++, IIUM · AWS CendekiAwan 2026 · GovTech & Social Impact', credits: 'Photo credits',
   },
   stepsLabel: 'Steps', stepOf: 'Step {n} of {total}',

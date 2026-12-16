@@ -209,6 +209,9 @@ Resources:
             - Effect: Allow
               Action: s3:ListBucket
               Resource: !GetAtt PhotoBucket.Arn
+              Condition: # S5: list only organisation photo folders (org.py delete_org)
+                StringLike:
+                  s3:prefix: ["org/*"]
             - Effect: Allow
               Action: lambda:InvokeFunction
               Resource: !GetAtt WorkerFunction.Arn
@@ -275,13 +278,13 @@ Resources:
     Type: AWS::Logs::LogGroup
     Properties:
       LogGroupName: !Sub "/aws/lambda/${PreSignUpFunction}"
-      RetentionInDays: 14
+      RetentionInDays: 7 # C5 (docs/wa-review.md): logs kept 7 days at most
 
   WorkerFunctionLogs:
     Type: AWS::Logs::LogGroup
     Properties:
       LogGroupName: !Sub "/aws/lambda/${WorkerFunction}"
-      RetentionInDays: 14
+      RetentionInDays: 7 # C5 (docs/wa-review.md): logs kept 7 days at most
 
   # ---------- M4: organisation accounts ----------
   UserPool:
@@ -356,7 +359,7 @@ Resources:
     Type: AWS::Logs::LogGroup
     Properties:
       LogGroupName: !Sub "/aws/lambda/${CrewFunction}"
-      RetentionInDays: 14
+      RetentionInDays: 7 # C5 (docs/wa-review.md): logs kept 7 days at most
 
   # ---------- API key + usage plan (quota, not auth) ----------
   CrewApiKey:

@@ -67,6 +67,8 @@ cd web && npm run build                               # type check + build
 
 ## Data and privacy
 
+What each part of the app is allowed to do in AWS, and why: [`docs/permissions.md`](docs/permissions.md).
+
 All volunteer names in the demo data are made up. Use real house photos only with the residents' consent, without faces, number plates or house numbers. Never commit keys, passwords or personal data (see [`CONTRIBUTING.md`](CONTRIBUTING.md#5-rules)).
 
 Real flood photos in the demo are from Wikimedia Commons (CC BY-SA); credits are in [`web/public/demo/real/CREDITS.md`](web/public/demo/real/CREDITS.md) and under each photo in the app.

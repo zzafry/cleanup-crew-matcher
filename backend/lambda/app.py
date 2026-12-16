@@ -391,7 +391,8 @@ def handler(event, context):
     if "toolConfig" in req:
         data = next((b["toolUse"]["input"] for b in blocks if "toolUse" in b), None)
         if not isinstance(data, dict):
-            print(f"No tool output: {blocks!r}")
+            # C5: block types only; the AI's text can repeat volunteers' names from the roster
+            print(f"No tool output: stop={resp.get('stopReason')} blocks={[next(iter(b), '?') for b in blocks]}")
             return reply(502, {"error": "The AI did not return the expected form. Please try again."})
         return reply(200, {"data": guard_crew_plan(data) if body["task"] == "crew_plan" else data, **hidden})
     return reply(200, {"text": "".join(b.get("text", "") for b in blocks), **hidden})
