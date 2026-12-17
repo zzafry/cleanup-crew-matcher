@@ -15,7 +15,6 @@ sam deploy --stack-name "$STACK" --resolve-s3 --capabilities CAPABILITY_IAM \
 out() { "${AWS[@]}" cloudformation describe-stacks --stack-name "$STACK" --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text; }
 
 # v2 (Vue, docs/v2/PLAN.md) is the live site. The key is baked into the built JS (the usage plan caps its daily use).
-# v1 (frontend/index.html) is no longer deployed; it stays in git.
 API_URL="$(out ApiUrl)"
 # For `npm run dev` (proxy + sign-in). Cognito IDs are not secrets; the file is git-ignored anyway.
 printf 'DEV_API_URL=%s\nVITE_USER_POOL_ID=%s\nVITE_USER_POOL_CLIENT_ID=%s\n' "$API_URL" "$(out UserPoolId)" "$(out UserPoolClientId)" > web/.env.local

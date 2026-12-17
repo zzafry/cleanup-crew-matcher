@@ -1,6 +1,6 @@
 """Cleanup Crew Matcher backend: one Lambda that routes on body["task"] and calls Amazon Bedrock (Converse API).
 
-System prompts are the PartyRock widget prompts (docs/partyrock-prompts.md), with @Widget references
+System prompts began as the Stage 1 PartyRock widget prompts, with @Widget references
 replaced by labelled sections in the user message. Every task except chat answers by filling a forced
 tool (Converse toolConfig), so the page gets JSON it can render as cards, badges and tick-boxes.
 """
