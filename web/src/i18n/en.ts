@@ -213,6 +213,16 @@ export default {
     deleteTitle: 'Delete all organisation data', deleteLead: 'Removes every roster, rule set, operation, photo, member and log entry for this organisation. This cannot be undone.',
     deleteType: 'Type DELETE to confirm', deleteBtn: 'Delete everything', adminOnly: 'Only an admin can change these settings.',
   },
+  mission: {
+    title: 'Mission Day', back: 'Back to the plan', start: 'Start Mission Day', starting: 'Creating team links…',
+    lead: 'Each approved team gets a private link for its team leader. Their taps and hazard reports appear here.',
+    notStarted: 'Mission Day has not started. Approve teams on the Approve & brief step, then start it here.',
+    summary: '{done} of {total} houses done · {inside} people inside', live: 'Live · refreshes every few seconds', paused: 'Paused while this tab is hidden',
+    stillIn: '{n} people still inside at {house} after the end time ({end}).', silent: 'No update for 45 min',
+    inside: '{n} inside', lastUpdate: 'Last update {time}', hazards: '{n} hazard reports', latest: 'Latest hazard',
+    copyLink: 'Copy team leader link', shareWa: 'Send on WhatsApp', waText: '{team}: your Mission Day link. Tap Arrived, mark your team in and out, and report hazards here: {url}',
+    stopWork: 'Stop work', expires: 'Links work until {time}.',
+  },
   field: {
     title: 'Team leader', gone: 'This link has expired. Ask your coordinator for a new one.', loading: 'Loading your team…',
     status: { not_started: 'Not started', on_site: 'On site', done: 'Done', need_help: 'Needs help' },

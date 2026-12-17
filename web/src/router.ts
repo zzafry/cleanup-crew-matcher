@@ -21,6 +21,7 @@ const routes: RouteRecordRaw[] = [
       { path: 'operations', component: () => import('./pages/OperationsPage.vue'), meta: { module: 'M4' } },
       { path: 'operations/new', component: () => import('./pages/WizardPage.vue'), meta: { module: 'M2' } },
       { path: 'operations/:id', component: () => import('./pages/WizardPage.vue'), meta: { module: 'M2' } },
+      { path: 'operations/:id/mission', component: () => import('./pages/MissionPage.vue'), meta: { module: 'Mission Day' } },
       { path: 'rosters', component: () => import('./pages/SavedPage.vue'), props: { kind: 'roster' }, meta: { module: 'M4' } },
       { path: 'rules', component: () => import('./pages/SavedPage.vue'), props: { kind: 'rules' }, meta: { module: 'M4' } },
       { path: 'sop', component: () => import('./pages/SopPage.vue'), meta: { feature: 'sop', module: 'M6' } },

@@ -215,6 +215,16 @@ const ms: typeof en = {
     deleteTitle: 'Padam semua data organisasi', deleteLead: 'Memadam setiap senarai, set peraturan, operasi, gambar, ahli dan entri log organisasi ini. Tindakan ini tidak boleh dibatalkan.',
     deleteType: 'Taip DELETE untuk mengesahkan', deleteBtn: 'Padam semuanya', adminOnly: 'Hanya pentadbir boleh mengubah tetapan ini.',
   },
+  mission: {
+    title: 'Hari Misi', back: 'Kembali ke pelan', start: 'Mulakan Hari Misi', starting: 'Mencipta pautan pasukan…',
+    lead: 'Setiap pasukan yang diluluskan mendapat pautan peribadi untuk ketua pasukannya. Tindakan dan laporan bahaya mereka dipaparkan di sini.',
+    notStarted: 'Hari Misi belum bermula. Luluskan pasukan di langkah Lulus & taklimat, kemudian mulakan di sini.',
+    summary: '{done} daripada {total} rumah selesai · {inside} orang di dalam', live: 'Langsung · dikemas kini setiap beberapa saat', paused: 'Dijeda semasa tab ini tersembunyi',
+    stillIn: '{n} orang masih di dalam {house} selepas waktu tamat ({end}).', silent: 'Tiada kemas kini selama 45 min',
+    inside: '{n} di dalam', lastUpdate: 'Kemas kini terakhir {time}', hazards: '{n} laporan bahaya', latest: 'Bahaya terkini',
+    copyLink: 'Salin pautan ketua pasukan', shareWa: 'Hantar melalui WhatsApp', waText: '{team}: pautan Hari Misi anda. Tekan Sudah tiba, tandakan pasukan masuk dan keluar, dan laporkan bahaya di sini: {url}',
+    stopWork: 'Hentikan kerja', expires: 'Pautan sah sehingga {time}.',
+  },
   field: {
     title: 'Ketua pasukan', gone: 'Pautan ini telah tamat. Minta pautan baharu daripada penyelaras anda.', loading: 'Memuatkan pasukan anda…',
     status: { not_started: 'Belum mula', on_site: 'Di lokasi', done: 'Selesai', need_help: 'Perlukan bantuan' },
