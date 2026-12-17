@@ -107,11 +107,11 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="mx-auto max-w-5xl">
+  <div>
     <RouterLink :to="`/app/operations/${id}?step=4`" class="mb-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink">
       <Icon name="left" :size="16" />{{ $t('mission.back') }}
     </RouterLink>
-    <h1 class="text-3xl font-bold tracking-tight">{{ $t('mission.title') }}</h1>
+    <h1 class="page-title">{{ $t('mission.title') }}</h1>
     <p v-if="name" class="text-lg text-muted">{{ name }}</p>
 
     <p v-if="!loaded" class="mt-6 flex items-center gap-2 font-semibold" role="status"><span class="loading-bar w-16" /></p>
@@ -141,7 +141,7 @@ onBeforeUnmount(() => {
         <li v-for="c in sorted" :key="c.crew_id" class="glass rounded-2xl p-4" :class="urgent(c) ? 'border-l-[6px] !border-l-[var(--bad)]' : ''">
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">
-              <h2 class="text-lg font-bold leading-tight">{{ title(c) }}</h2>
+              <h2 class="section-title">{{ title(c) }}</h2>
               <p v-if="c.snapshot.area" class="truncate text-sm text-muted">{{ c.snapshot.area }}</p>
             </div>
             <StatusIndicator :kind="kind(c.status)" :label="$t(`field.status.${c.status}`)" />

@@ -73,7 +73,7 @@ const menu = ref(false)
     </aside>
 
     <div class="kampung-skyline pointer-events-none fixed inset-x-0 bottom-0 z-0" aria-hidden="true" />
-    <main class="relative z-10 min-w-0 p-4 md:px-10 md:py-5">
+    <main class="relative z-10 min-w-0 p-4 md:px-10 md:py-5"><div class="mx-auto w-full max-w-[1200px]"><!-- one centred column for every signed-in page -->
       <div class="mb-6 hidden items-center justify-between gap-4 border-b border-line pb-4 md:flex">
         <nav :aria-label="$t('shell.breadcrumb')" class="min-w-0">
           <ol class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-muted" style="font-family: var(--font-display)">
@@ -92,6 +92,6 @@ const menu = ref(false)
       <RouterView v-else-if="account.me" v-slot="{ Component, route }">
         <Transition name="page" mode="out-in"><component :is="Component" :key="route.path.startsWith('/app/operations') ? 'op' : route.path" /></Transition>
       </RouterView>
-    </main>
+    </div></main>
   </div>
 </template>

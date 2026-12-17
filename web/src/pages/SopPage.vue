@@ -100,10 +100,10 @@ const jump = (id: string) => document.getElementById(`sop-${id}`)?.scrollIntoVie
 </script>
 
 <template>
-  <section class="mx-auto max-w-6xl space-y-5">
+  <section class="space-y-5">
     <header>
       <RouterLink v-if="back" :to="back" class="btn-ghost mb-3 min-h-10"><Icon name="left" :size="16" />{{ $t('sop.backToOp') }}</RouterLink>
-      <h1 class="page-title !text-[clamp(1.9rem,3vw,2.4rem)]">{{ $t('sop.title') }}</h1>
+      <h1 class="page-title">{{ $t('sop.title') }}</h1>
       <p class="mt-2 max-w-[62ch] text-[var(--ink-2)]">{{ $t('sop.lead') }}</p>
     </header>
 
@@ -172,12 +172,12 @@ const jump = (id: string) => document.getElementById(`sop-${id}`)?.scrollIntoVie
           </ol>
         </nav>
         <article class="glass rounded-[20px] p-5 sm:p-7">
-          <h2 class="text-xl font-semibold text-ink">{{ shown()!.title }}</h2>
+          <h2 class="section-title">{{ shown()!.title }}</h2>
           <section v-for="x in matches" :id="`sop-${x.id}`" :key="x.id + x.title" class="scroll-mt-4"
                    :class="isChapter(x.id) ? 'mt-8 border-b-2 border-ink pb-2' : 'mt-4 border-b border-line pb-4'">
             <div class="flex flex-wrap items-start justify-between gap-3">
-              <h3 v-if="isChapter(x.id)" class="flex items-center gap-3 text-xl font-semibold text-ink"><span class="rounded-md bg-accent px-2 py-0.5 text-sm font-bold text-on-accent">{{ sectionLabel(x.id) }}</span>{{ x.title }}</h3>
-              <h3 v-else class="flex gap-4 font-semibold text-ink"><span class="w-9 shrink-0 text-sm font-bold text-accent-strong">{{ sectionLabel(x.id) }}</span>{{ x.title }}</h3>
+              <h3 v-if="isChapter(x.id)" class="section-title flex items-center gap-3"><span class="rounded-md bg-accent px-2 py-0.5 text-sm font-bold text-on-accent">{{ sectionLabel(x.id) }}</span>{{ x.title }}</h3>
+              <h3 v-else class="section-title flex gap-4"><span class="w-9 shrink-0 text-sm font-bold text-accent-strong">{{ sectionLabel(x.id) }}</span>{{ x.title }}</h3>
               <button type="button" class="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-xs font-semibold text-accent-strong hover:border-line-strong" @click="copyClause(x)">
                 <Icon name="copy" :size="13" />{{ copiedId === x.id ? $t('copied') : $t('sop.copyClause', { id: sectionLabel(x.id) }) }}
               </button>

@@ -45,10 +45,10 @@ watch(featured, async (o) => {
 </script>
 
 <template>
-  <section class="mx-auto max-w-6xl">
+  <section>
     <header class="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 class="page-title !text-[clamp(1.9rem,3vw,2.4rem)]">{{ $t('ops.title') }}</h1>
+        <h1 class="page-title">{{ $t('ops.title') }}</h1>
         <p class="mt-2 text-sm text-[var(--ink-2)]">{{ $t('ops.lead') }}</p>
       </div>
       <RouterLink to="/app/operations/new" class="btn-primary"><Icon name="plus" :size="16" />{{ $t('dash.newOp') }}</RouterLink>
@@ -76,7 +76,7 @@ watch(featured, async (o) => {
           <span class="rounded-full border border-[color-mix(in_srgb,var(--accent)_35%,transparent)] bg-surface px-3 py-1 text-xs font-bold uppercase tracking-wide text-accent-strong">{{ $t(`dash.status.${status(featured)}`) }}</span>
           <span v-if="featured.summary?.date" class="rounded-lg border border-line bg-surface px-2.5 py-1 text-xs font-semibold text-ink">{{ day(featured.summary.date) }}</span>
         </div>
-        <h2 class="page-title mt-3"><RouterLink :to="`/app/operations/${featured.id}`" class="hover:underline">{{ featured.name }}</RouterLink></h2>
+        <h2 class="feature-title mt-3"><RouterLink :to="`/app/operations/${featured.id}`" class="hover:underline">{{ featured.name }}</RouterLink></h2>
         <p class="mt-2 text-sm text-[var(--ink-2)]">{{ $t('ops.houses', { n: featured.summary?.houses ?? 0 }) }} · {{ $t('dash.updated', { when: when(featured.updated), who: featured.updated_by }) }}</p>
         <ol class="mt-5 flex max-w-md items-center gap-2" :aria-label="$t('stepsLabel')">
           <template v-for="n in 5" :key="n">
@@ -116,7 +116,7 @@ watch(featured, async (o) => {
           <span class="rounded-full border border-line px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-ink">{{ $t(`dash.status.${status(op)}`) }}</span>
           <button class="grid size-9 place-items-center rounded-md text-bad hover:bg-bad-soft" :aria-label="`${$t('dash.delete')} ${op.name}`" @click="remove(op)"><Icon name="trash" :size="15" /></button>
         </div>
-        <RouterLink :to="`/app/operations/${op.id}`" class="mt-3 text-lg font-medium text-ink hover:underline" style="font-family: var(--font-display)">{{ op.name }}</RouterLink>
+        <RouterLink :to="`/app/operations/${op.id}`" class="section-title mt-3 hover:underline">{{ op.name }}</RouterLink>
         <p class="mt-1 text-sm text-muted">{{ op.summary?.date ? day(op.summary.date) + ' · ' : '' }}{{ $t('ops.houses', { n: op.summary?.houses ?? 0 }) }}</p>
         <div class="mt-auto flex items-center gap-3 border-t border-line pt-4 text-xs text-muted">
           <span class="grid size-10 shrink-0 place-items-center rounded-full" :style="ring(op.summary?.ready, op.summary?.crews)">

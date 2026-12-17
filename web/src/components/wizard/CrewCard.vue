@@ -29,7 +29,7 @@ function photo(m: { id: string; name: string }) {
       <button type="button" class="flex w-full min-w-0 items-center gap-3 text-left sm:flex-1" @click="$emit('select')">
         <span class="grid size-10 shrink-0 place-items-center rounded-xl" :class="crew.status === 'ready' ? 'bg-accent text-on-accent' : 'bg-accent-soft text-accent-strong'"><Icon name="home" :size="18" /></span>
         <span class="min-w-0">
-          <span class="block text-lg font-medium text-ink" style="font-family: var(--font-display)">{{ op.crewTitle(crew) }}</span>
+          <span class="section-title block">{{ op.crewTitle(crew) }}</span>
           <span class="block text-sm text-muted">{{ [crew.day, $t('plan.nPeople', { n: crew.members.length })].filter(Boolean).join(' · ') }}</span>
         </span>
       </button>

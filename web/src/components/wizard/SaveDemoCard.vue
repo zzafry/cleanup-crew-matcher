@@ -25,7 +25,7 @@ function save() {
     <div class="relative grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-center">
       <div>
         <p class="inline-flex items-center gap-1.5 rounded-full bg-black/20 px-3 py-1 text-xs font-bold uppercase tracking-wide"><Icon name="spark" :size="14" />{{ $t('saveDemo.badge') }}</p>
-        <h2 id="h-save-demo" class="mt-4 text-2xl font-extrabold leading-tight tracking-normal md:text-3xl">{{ $t('saveDemo.title') }}</h2>
+        <h2 id="h-save-demo" class="section-title mt-4 tracking-normal md:text-3xl">{{ $t('saveDemo.title') }}</h2>
         <ul class="mt-5 space-y-2.5">
           <li v-for="(x, i) in ($tm('saveDemo.perks') as string[])" :key="i" class="flex items-start gap-2.5">
             <span class="grid size-6 shrink-0 place-items-center rounded-full bg-white text-[#9A2F24]"><Icon name="check" :size="14" /></span>{{ $rt(x) }}

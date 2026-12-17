@@ -30,7 +30,7 @@ async function send() {
 
 <template>
   <section class="glass rounded-3xl p-5">
-    <h2 class="flex items-center gap-2 text-lg font-bold"><Icon name="chat" />{{ $t('chat.title') }}</h2>
+    <h2 class="section-title flex items-center gap-2"><Icon name="chat" />{{ $t('chat.title') }}</h2>
     <p class="text-sm text-muted">{{ op.plan ? $t('chat.hint') : $t('chat.needPlan') }}</p>
     <div ref="log" class="mt-4 flex max-h-[28rem] flex-col gap-3 overflow-y-auto" aria-live="polite">
       <template v-for="(m, i) in op.chat" :key="i">

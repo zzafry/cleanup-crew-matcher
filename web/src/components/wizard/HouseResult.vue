@@ -38,7 +38,7 @@ const ICON = { health: 'alert', electrical: 'alert', structural: 'home', gas: 'a
     </figure>
 
     <div class="p-5 sm:p-6">
-      <h3 class="page-title !text-[1.6rem]">{{ $t('wa.house') }} {{ house.id }} · {{ $t('assess.jobCard') }}</h3>
+      <h3 class="feature-title">{{ $t('wa.house') }} {{ house.id }} · {{ $t('assess.jobCard') }}</h3>
 
       <div v-if="status === 'running' || !status" class="mt-4 space-y-2" aria-busy="true">
         <p class="text-sm text-muted">{{ $t('assess.waiting') }}</p>

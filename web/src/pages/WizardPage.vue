@@ -99,7 +99,7 @@ async function plan() {
 <template>
   <div>
     <SiteHeader v-if="!appMode" wide />
-    <main class="w-full pb-20 pt-6" :class="appMode ? '' : 'px-4 sm:px-7'">
+    <main class="mx-auto w-full max-w-[1200px] pb-20 pt-6" :class="appMode ? '' : 'px-4 sm:px-7'">
       <h1 v-if="!appMode" class="sr-only">{{ $t('wizardTitle') }}</h1>
       <div v-if="appMode" class="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2">
         <RouterLink to="/app/operations" class="eyebrow inline-flex min-h-10 items-center hover:text-ink">{{ $t('nav.operations') }}</RouterLink>

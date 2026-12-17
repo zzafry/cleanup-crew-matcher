@@ -117,7 +117,7 @@ function approveAndBrief() { approveAllReady(); toBrief() }
         <div class="grid gap-5">
           <section class="glass rounded-[20px] p-5" aria-labelledby="h-replan">
             <div class="flex items-center justify-between gap-2">
-              <h3 id="h-replan" class="flex items-center gap-2 text-lg font-medium text-ink" style="font-family: var(--font-display)"><Icon name="spark" :size="17" class="text-accent-strong" />{{ $t('plan.replanOpen') }}</h3>
+              <h3 id="h-replan" class="section-title flex items-center gap-2"><Icon name="spark" :size="17" class="text-accent-strong" />{{ $t('plan.replanOpen') }}</h3>
             </div>
             <p class="mt-1 text-sm text-muted">{{ $t('plan.replan.hint') }}</p>
             <form class="mt-3 space-y-3" @submit.prevent="replan">
@@ -137,7 +137,7 @@ function approveAndBrief() { approveAllReady(); toBrief() }
 
           <section v-if="pickedCrew" class="glass rounded-[20px] p-5" aria-labelledby="h-checks">
             <div class="flex items-center justify-between gap-2">
-              <h3 id="h-checks" class="flex items-center gap-2 text-lg font-medium text-ink" style="font-family: var(--font-display)"><Icon name="shield" :size="17" class="text-accent-strong" />{{ $t('plan.checks') }}</h3>
+              <h3 id="h-checks" class="section-title flex items-center gap-2"><Icon name="shield" :size="17" class="text-accent-strong" />{{ $t('plan.checks') }}</h3>
               <span class="rounded-full border border-line px-2.5 py-0.5 text-xs font-bold text-accent-strong">{{ pickedCrew.house_id }}</span>
             </div>
             <div class="mt-3 flex items-center gap-4">
@@ -156,7 +156,7 @@ function approveAndBrief() { approveAllReady(); toBrief() }
           </section>
 
           <section v-if="gapCount" class="glass rounded-[20px] p-5" aria-labelledby="h-gaps">
-            <h3 id="h-gaps" class="flex items-center gap-2 text-lg font-medium text-ink" style="font-family: var(--font-display)"><Icon name="alert" :size="17" class="text-accent-strong" />{{ $t('plan.gaps') }}</h3>
+            <h3 id="h-gaps" class="section-title flex items-center gap-2"><Icon name="alert" :size="17" class="text-accent-strong" />{{ $t('plan.gaps') }}</h3>
             <ul class="mt-3 grid gap-2 text-sm">
               <template v-for="r in houseRows" :key="r.anchor">
                 <li v-for="(g, j) in r.items" :key="j"><a :href="`#${r.anchor}`" class="font-semibold text-accent-strong underline underline-offset-3" @click.prevent="picked = houseRows.indexOf(r)">{{ r.title }}</a> · <span class="text-[var(--ink-2)]">{{ g }}</span></li>

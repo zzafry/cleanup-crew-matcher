@@ -51,12 +51,12 @@ const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'short', timeStyl
 </script>
 
 <template>
-  <section class="mx-auto max-w-5xl space-y-5">
-    <h1 class="text-3xl font-bold tracking-normal">{{ $t('settings.title') }}</h1>
+  <section class="space-y-5">
+    <h1 class="page-title">{{ $t('settings.title') }}</h1>
     <p v-if="msg" class="rounded-2xl bg-bad-soft p-3 text-sm font-semibold text-bad" role="alert">{{ msg }}</p>
 
     <div class="glass rounded-3xl p-5">
-      <h2 class="text-lg font-bold">{{ $t('settings.members') }}</h2>
+      <h2 class="section-title">{{ $t('settings.members') }}</h2>
       <ul class="mt-3 divide-y divide-[var(--line)]">
         <li v-for="m in team.members" :key="m.sub" class="flex flex-wrap items-center justify-between gap-2 py-2.5">
           <span>{{ m.email }} <span v-if="m.email === account.me?.email" class="text-muted">({{ $t('settings.you') }})</span></span>
@@ -83,7 +83,7 @@ const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'short', timeStyl
     </div>
 
     <div id="audit" class="glass scroll-mt-6 rounded-3xl p-5">
-      <h2 class="text-lg font-bold">{{ $t('settings.audit') }}</h2>
+      <h2 class="section-title">{{ $t('settings.audit') }}</h2>
       <p class="text-sm text-muted">{{ $t('settings.auditLead') }}</p>
       <div class="mt-3 max-h-96 overflow-auto">
         <table class="w-full min-w-[560px] text-left text-sm">
@@ -99,7 +99,7 @@ const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'short', timeStyl
     </div>
 
     <div v-if="isAdmin()" class="rounded-3xl border-2 border-[var(--bad)] bg-bad-soft p-5">
-      <h2 class="text-lg font-bold text-bad">{{ $t('settings.deleteTitle') }}</h2>
+      <h2 class="section-title !text-bad">{{ $t('settings.deleteTitle') }}</h2>
       <p class="mt-1 text-sm">{{ $t('settings.deleteLead') }}</p>
       <form class="mt-3 flex flex-wrap items-end gap-2" @submit.prevent="deleteAll">
         <label class="text-sm font-semibold">{{ $t('settings.deleteType') }}

@@ -27,7 +27,7 @@ const PRIO = { High: 'bg-[var(--bad-soft)] text-bad', Medium: 'bg-[var(--warn-so
       <!-- Houses -->
       <section class="glass rounded-[20px] p-4" aria-labelledby="h-houses">
         <div class="mb-3 flex items-center justify-between gap-2">
-          <h3 id="h-houses" class="flex items-center gap-2 font-semibold text-ink"><Icon name="home" :size="16" class="text-accent-strong" />{{ $t('assess.houses') }}</h3>
+          <h3 id="h-houses" class="section-title flex items-center gap-2"><Icon name="home" :size="16" class="text-accent-strong" />{{ $t('assess.houses') }}</h3>
           <span class="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-accent-strong">{{ $t('assess.total', { n: op.houses.length }) }}</span>
         </div>
         <ul class="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
@@ -62,7 +62,7 @@ const PRIO = { High: 'bg-[var(--bad-soft)] text-bad', Medium: 'bg-[var(--warn-so
       <!-- At a glance, what the AI read, next -->
       <div class="grid gap-5">
         <section v-if="data && house" class="glass rounded-[20px] p-5" aria-labelledby="h-glance">
-          <h3 id="h-glance" class="mb-3 flex items-center gap-2 font-semibold text-ink"><Icon name="shield" :size="16" class="text-accent-strong" />{{ $t('assess.glance', { id: house.id }) }}</h3>
+          <h3 id="h-glance" class="section-title mb-3 flex items-center gap-2"><Icon name="shield" :size="16" class="text-accent-strong" />{{ $t('assess.glance', { id: house.id }) }}</h3>
           <ul class="grid gap-2 text-sm text-[var(--ink-2)]">
             <li class="flex items-center gap-2"><Icon name="check" :size="15" class="text-accent-strong" />{{ $t('assess.nHazards', { n: data.hazards.length }) }}</li>
             <li class="flex items-center gap-2"><Icon name="check" :size="15" class="text-accent-strong" />{{ $t('assess.nCited', { n: data.hazards.filter((z) => z.sop_section).length }) }}</li>
@@ -71,7 +71,7 @@ const PRIO = { High: 'bg-[var(--bad-soft)] text-bad', Medium: 'bg-[var(--warn-so
           </ul>
         </section>
         <section v-if="data" class="glass rounded-[20px] p-5" aria-labelledby="h-read">
-          <h3 id="h-read" class="mb-3 flex items-center gap-2 font-semibold text-ink"><Icon name="file" :size="16" class="text-accent-strong" />{{ $t('assess.read') }}</h3>
+          <h3 id="h-read" class="section-title mb-3 flex items-center gap-2"><Icon name="file" :size="16" class="text-accent-strong" />{{ $t('assess.read') }}</h3>
           <div class="grid gap-4 text-sm">
             <blockquote v-if="data.from_notes" class="border-l-2 border-line pl-3">
               <p class="text-[var(--ink-2)]">“{{ data.from_notes }}”</p>

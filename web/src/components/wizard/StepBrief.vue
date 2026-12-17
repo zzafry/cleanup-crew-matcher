@@ -50,7 +50,7 @@ async function startMission() {
         <button v-for="(b, i) in op.briefings" :key="b.crew + b.house_id" type="button" class="rounded-[18px] border p-4 text-left transition-colors"
                 :class="i === picked ? 'border-accent bg-accent-soft' : 'glass hover:border-line-strong'" :aria-pressed="i === picked" @click="picked = i">
           <span class="eyebrow !text-accent-strong">{{ $t('brief.approvedTeam') }}</span>
-          <span class="mt-1 block text-lg font-medium text-ink" style="font-family: var(--font-display)">{{ op.crewTitle(b) }}</span>
+          <span class="section-title mt-1 block">{{ op.crewTitle(b) }}</span>
           <span class="block text-sm text-muted">{{ day }} · {{ op.settings.start }}–{{ op.settings.end }}</span>
           <span v-if="crewOf(b)" class="mt-3 flex items-center justify-between gap-2">
             <span class="flex -space-x-1.5">
@@ -63,14 +63,14 @@ async function startMission() {
         <p class="glass flex items-start gap-2 rounded-[18px] p-4 text-sm text-[var(--ink-2)]"><Icon name="chat" :size="16" class="mt-0.5 shrink-0" />{{ $t('brief.waHint') }}</p>
 
         <section class="glass grid gap-2.5 rounded-[18px] p-4" aria-labelledby="h-send">
-          <h3 id="h-send" class="flex items-center gap-2 font-semibold text-ink"><Icon name="send" :size="16" class="text-accent-strong" />{{ $t('brief.sendTitle') }}</h3>
+          <h3 id="h-send" class="section-title flex items-center gap-2"><Icon name="send" :size="16" class="text-accent-strong" />{{ $t('brief.sendTitle') }}</h3>
           <a class="btn-primary" :href="`https://wa.me/?text=${encodeURIComponent(brief.message)}`" target="_blank" rel="noopener"><Icon name="send" :size="16" />{{ $t('brief.wa') }}</a>
           <button class="btn-ghost" @click="copy(brief.crew + brief.house_id, brief.message)"><Icon name="copy" :size="16" />{{ copied === brief.crew + brief.house_id ? $t('copied') : $t('copy') }}</button>
           <RouterLink :to="{ query: { step: 5 } }" class="btn inline-flex bg-accent-soft text-accent-strong hover:brightness-95"><Icon name="spark" :size="16" />{{ $t('brief.toAsk') }}</RouterLink>
         </section>
 
         <section class="glass rounded-[18px] p-4" aria-labelledby="h-mission">
-          <h3 id="h-mission" class="font-semibold text-ink">{{ $t('mission.title') }}</h3>
+          <h3 id="h-mission" class="section-title">{{ $t('mission.title') }}</h3>
           <template v-if="op.opId">
             <p class="mt-1 text-sm text-[var(--ink-2)]">{{ op.missionStarted ? $t('brief.missionDone') : $t('mission.lead') }}</p>
             <button v-if="!op.missionStarted" class="btn-primary mt-3 w-full" :disabled="starting" @click="startMission">{{ starting ? $t('mission.starting') : $t('mission.start') }}</button>
@@ -99,7 +99,7 @@ async function startMission() {
       <!-- Checks and summary, counted from the briefing and the plan -->
       <div class="grid gap-4">
         <section class="glass rounded-[18px] p-4" aria-labelledby="h-mchecks">
-          <h3 id="h-mchecks" class="mb-2 flex items-center gap-2 font-semibold text-ink"><Icon name="shield" :size="16" class="text-accent-strong" />{{ $t('brief.checks') }}</h3>
+          <h3 id="h-mchecks" class="section-title mb-2 flex items-center gap-2"><Icon name="shield" :size="16" class="text-accent-strong" />{{ $t('brief.checks') }}</h3>
           <ul class="divide-y divide-line text-sm">
             <li class="flex items-center gap-2 py-2"><Icon name="check" :size="14" class="text-accent-strong" /><span class="flex-1">{{ $t('brief.chkMembers') }}</span><b class="text-accent-strong">{{ crew?.members.length ?? 0 }}</b></li>
             <li class="flex items-center gap-2 py-2"><Icon name="check" :size="14" class="text-accent-strong" /><span class="flex-1">{{ $t('brief.chkTasks') }}</span><b class="text-accent-strong">{{ Math.min(5, card?.tasks.length ?? 0) }}</b></li>
@@ -108,7 +108,7 @@ async function startMission() {
           </ul>
         </section>
         <section class="glass rounded-[18px] p-4" aria-labelledby="h-glance-b">
-          <h3 id="h-glance-b" class="mb-2 flex items-center gap-2 font-semibold text-ink"><Icon name="file" :size="16" class="text-accent-strong" />{{ $t('brief.glance') }}</h3>
+          <h3 id="h-glance-b" class="section-title mb-2 flex items-center gap-2"><Icon name="file" :size="16" class="text-accent-strong" />{{ $t('brief.glance') }}</h3>
           <dl class="grid gap-2 text-sm">
             <div class="flex justify-between gap-3"><dt class="text-muted">{{ $t('wa.house') }}</dt><dd class="font-semibold text-ink">{{ brief.house_id }}<span v-if="card"> · {{ $t(`assess.priority.${card.priority}`) }}</span></dd></div>
             <div class="flex justify-between gap-3"><dt class="text-muted">{{ $t('wa.crew') }}</dt><dd class="font-semibold text-ink">{{ $t('plan.nPeople', { n: crew?.members.length ?? 0 }) }}</dd></div>

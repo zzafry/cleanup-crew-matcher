@@ -50,10 +50,10 @@ const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'medium' } as nev
 </script>
 
 <template>
-  <section class="mx-auto grid max-w-6xl gap-5 lg:grid-cols-[320px_1fr] [&>*]:min-w-0"><!-- min-w-0: the wide roster table scrolls inside its box, not the page -->
+  <section class="grid gap-5 lg:grid-cols-[320px_1fr] [&>*]:min-w-0"><!-- min-w-0: the wide roster table scrolls inside its box, not the page -->
     <div>
       <header class="mb-4 flex items-center justify-between">
-        <h1 class="text-2xl font-bold">{{ kind === 'roster' ? $t('saved.rosters') : $t('saved.rules') }}</h1>
+        <h1 class="page-title">{{ kind === 'roster' ? $t('saved.rosters') : $t('saved.rules') }}</h1>
         <button class="btn-primary min-h-9 px-3 text-sm" @click="create"><Icon name="plus" :size="16" />{{ $t('saved.new') }}</button>
       </header>
       <p v-if="error" class="mb-3 font-semibold text-bad" role="alert">{{ error }}</p>
