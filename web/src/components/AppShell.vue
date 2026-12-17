@@ -61,7 +61,7 @@ const menu = ref(false)
 
     <!-- desktop flat sidebar -->
     <aside class="hidden flex-col border-r border-line bg-[var(--surface)] p-4 md:sticky md:top-0 md:flex md:h-dvh">
-      <div class="mb-4 flex items-center justify-between gap-2 border-b border-line pb-3">
+      <div class="mb-4 flex gap-2 border-b border-line pb-3" :class="narrow ? 'flex-col items-center' : 'items-center justify-between'">
         <Logo :compact="narrow" wrap />
         <button class="grid size-8 shrink-0 place-items-center rounded-md text-muted hover:bg-surface-solid hover:text-ink" :aria-label="$t(narrow ? 'shell.expand' : 'shell.collapse')"
                 :aria-expanded="!narrow" @click="narrow = !narrow"><Icon :name="narrow ? 'right' : 'left'" :size="14" /></button>
