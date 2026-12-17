@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { isSignedIn } from '../lib/auth'
-defineProps<{ compact?: boolean }>()
+defineProps<{ compact?: boolean; shrink?: boolean }>() // shrink: icon only on narrow phones, to make room in the header
 const to = ref('/')
 onMounted(async () => { if (await isSignedIn()) to.value = '/app' })
 </script>
@@ -16,7 +16,7 @@ onMounted(async () => { if (await isSignedIn()) to.value = '/app' })
       <path d="M88 114 L98 124 L114 106" fill="none" stroke="#F97316" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
       <path d="M42 150 Q56 138 70 150 T98 150 T126 150 T158 150" fill="none" stroke="#38BDF8" stroke-width="7" stroke-linecap="round" />
     </svg>
-    <span v-if="!compact">{{ $t('brand') }}</span>
+    <span v-if="!compact" :class="shrink ? 'max-[430px]:sr-only' : ''">{{ $t('brand') }}</span>
     <span v-else class="sr-only">{{ $t('brand') }}</span>
   </RouterLink>
 </template>

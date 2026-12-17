@@ -103,7 +103,7 @@ async function plan() {
       <h1 v-if="!appMode" class="sr-only">{{ $t('wizardTitle') }}</h1>
       <div v-if="appMode" class="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2">
         <RouterLink to="/app/operations" class="eyebrow inline-flex min-h-10 items-center hover:text-ink">{{ $t('nav.operations') }}</RouterLink>
-        <h1 class="min-w-0 flex-1 truncate text-2xl font-medium tracking-tight text-ink" style="font-family: var(--font-display)">{{ op.opName || $t('op.untitled') }}</h1>
+        <h1 class="order-first min-w-0 basis-full text-2xl font-medium leading-tight tracking-tight text-ink sm:order-none sm:flex-1 sm:basis-auto sm:truncate" style="font-family: var(--font-display)">{{ op.opName || $t('op.untitled') }}</h1>
         <span v-if="op.saving.status !== 'idle' || savedAt" class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1 text-xs font-semibold"
               :class="op.saving.status === 'error' ? 'text-bad' : 'text-ink'" role="status">
           <Icon v-if="op.saving.status !== 'error' && op.saving.status !== 'running'" name="check" :size="13" />

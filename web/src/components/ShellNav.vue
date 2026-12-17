@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Sidebar of the signed-in app (Figma "Coordinator redesign"): organisation card, grouped links, account at the foot.
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { isOn, type Feature } from '../config/features'
 import { toastError } from '../lib/toast'
 import { useAccount } from '../stores/account'
@@ -10,6 +10,7 @@ import Icon from './Icon.vue'
 defineProps<{ narrow?: boolean }>()
 const account = useAccount()
 const router = useRouter()
+const current = useRoute()
 const { t } = useI18n()
 const sections: { title: string; links: { to: string; key: string; icon: string; feature?: Feature; exact?: boolean }[] }[] = [
   { title: 'main', links: [{ to: '/app', key: 'dashboard', icon: 'grid', exact: true }, { to: '/app/operations', key: 'operations', icon: 'layers' }, { to: '/app/operations/new', key: 'newOp', icon: 'plus', exact: true }] },
@@ -22,7 +23,7 @@ const sections: { title: string; links: { to: string; key: string; icon: string;
 ]
 // "Operations" stays lit inside an operation, but not on "New operation"
 const isActive = (to: string, exact: boolean | undefined, path: string, full: string) =>
-  exact ? full === to || path === to : path === to || (path.startsWith(`${to}/`) && path !== '/app/operations/new')
+  exact ? full === to || path === to : (path === to && !full.includes('section=')) || (path.startsWith(`${to}/`) && path !== '/app/operations/new')
 async function signOut() {
   try { await account.signOut() } catch { toastError(t('toast.signOut')); return }
   router.replace('/')
@@ -43,15 +44,15 @@ async function signOut() {
         <p v-if="!narrow" class="px-3 pb-2 pt-5 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-muted/70" style="font-family: var(--font-display)">{{ $t(`shell.${sec.title}`) }}</p>
         <hr v-else class="mx-2 my-2 border-line" />
         <template v-for="l in sec.links" :key="l.to">
-          <RouterLink v-if="isOn(l.feature)" v-slot="{ href, navigate, route }" :to="l.to" custom>
+          <RouterLink v-if="isOn(l.feature)" v-slot="{ href, navigate }" :to="l.to" custom>
             <a
               :href="href"
               :title="narrow ? $t('nav.' + l.key) : undefined"
               class="mb-1 flex min-h-10 items-center gap-2.5 rounded-lg border-r-[3px] px-3 text-sm font-medium transition-colors"
-              :class="[narrow ? 'justify-center px-0' : '', isActive(l.to, l.exact, route.path, route.fullPath)
+              :class="[narrow ? 'justify-center px-0' : '', isActive(l.to, l.exact, current.path, current.fullPath)
                 ? 'border-r-[var(--accent)] bg-accent-soft font-semibold text-accent-strong'
                 : 'border-r-transparent text-ink/80 hover:bg-surface-solid hover:text-ink']"
-              :aria-current="isActive(l.to, l.exact, route.path, route.fullPath) ? 'page' : undefined"
+              :aria-current="isActive(l.to, l.exact, current.path, current.fullPath) ? 'page' : undefined"
               @click="navigate"
             >
               <Icon :name="l.icon" :size="16" /><span v-if="!narrow" class="flex-1">{{ $t('nav.' + l.key) }}</span>

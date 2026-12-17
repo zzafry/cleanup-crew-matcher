@@ -25,8 +25,8 @@ function photo(m: { id: string; name: string }) {
 <template>
   <article :id="anchor" class="glass scroll-mt-4 overflow-hidden rounded-[20px]"
            :class="[selected ? 'ring-2 ring-[var(--accent)]' : '', crew.changed ? 'glow-once' : '']">
-    <header class="flex flex-wrap items-center gap-3 border-b border-line p-4 sm:p-5" :class="crew.status === 'ready' ? 'bg-accent-soft/60' : ''">
-      <button type="button" class="flex min-w-0 flex-1 items-center gap-3 text-left" @click="$emit('select')">
+    <header class="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center sm:p-5" :class="crew.status === 'ready' ? 'bg-accent-soft/60' : ''">
+      <button type="button" class="flex w-full min-w-0 items-center gap-3 text-left sm:flex-1" @click="$emit('select')">
         <span class="grid size-10 shrink-0 place-items-center rounded-xl" :class="crew.status === 'ready' ? 'bg-accent text-on-accent' : 'bg-accent-soft text-accent-strong'"><Icon name="home" :size="18" /></span>
         <span class="min-w-0">
           <span class="block text-lg font-medium text-ink" style="font-family: var(--font-display)">{{ op.crewTitle(crew) }}</span>

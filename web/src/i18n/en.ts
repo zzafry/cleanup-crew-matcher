@@ -2,7 +2,7 @@ export default {
   brand: 'Cleanup Crew Matcher',
   tryDemo: 'Try the demo', signIn: 'Sign in', planned: 'Planned in {module}', back: 'Back', next: 'Next', retry: 'Retry', copy: 'Copy', copied: 'Copied',
   shell: { public: { home: 'Home', demo: 'Try the demo', signIn: 'Sign in' }, menu: 'Menu', open: 'Open menu', close: 'Close menu', breadcrumb: 'You are here', main: 'Main', workspace: 'Workspace', system: 'System', collapse: 'Collapse menu', expand: 'Expand menu' },
-  nav: { audit: 'Audit log', workspace: 'Workspace', operations: 'Operations', dashboard: 'Dashboard', newOp: 'New operation', rosters: 'Rosters', rules: 'Rules', sop: 'Safety SOP', settings: 'Settings' },
+  nav: { audit: 'Audit log', workspace: 'Workspace', operations: 'Programs', dashboard: 'Dashboard', newOp: 'New program', rosters: 'Rosters', rules: 'Rules', sop: 'Safety SOP', settings: 'Settings' },
   landing: {
     eyebrow: 'Flood relief · AI on Amazon Bedrock',
     title: ['Assign the right volunteers to every', 'flood-damaged', 'house.'], // the middle words are highlighted (bold, coral)
@@ -14,7 +14,7 @@ export default {
     stats: [
       { v: '97%', l: 'safety checks passed (73 of 75)' },
       { v: '< 1 min', l: 'from photos to a team plan' },
-      { v: '10', l: 'houses per operation' },
+      { v: '10', l: 'houses per program' },
       { v: '0', l: 'teams sent without approval' },
     ],
     problemTitle: 'The day after a banjir', problemLead: 'One coordinator, many volunteers, damaged houses. Today it is WhatsApp, spreadsheets and memory.',
@@ -62,7 +62,7 @@ export default {
       'It never says a house is safe; risky work goes to qualified people.', 'Phone and IC numbers are removed before the AI reads anything.', 'Demo data stays in your browser. Photos only with consent.'],
     awsTitle: 'Built on AWS', awsLead: 'Serverless in AWS Malaysia: almost free when idle, scales up in a flood.',
     disclaimerTitle: 'Disclaimer', ctaSub: '2 minutes · no sign-up', 
-    ctaTitle: 'See it plan a real operation', ctaLead: 'Load the demo photos with one click. No sign-up.',
+    ctaTitle: 'See it plan a real program', ctaLead: 'Load the demo photos with one click. No sign-up.',
     disclaimer: 'The suggestions are made by AI and may be wrong: check them before you act. Cleanup Crew Matcher suggests job cards and crews from the photos, notes and rules you enter. It cannot judge safety from a photo and does not replace a site check by a team leader or advice from qualified people and the authorities. A coordinator approves every crew. In an emergency call 999 and follow the district disaster operations control centre.',
     footer: 'Team Z++, IIUM · AWS CendekiAwan 2026 · GovTech & Social Impact', credits: 'Photo credits',
     foot: {
@@ -93,7 +93,7 @@ export default {
     sum: { houses: '{n} house(s) added', rules: '{n} rules · minimum age {age}', noSop: 'Not used: hand-offs follow your team rules' },
     hs: { age: 'Volunteers must be {n} or older', needs: 'Every team needs: {roles} (max {max} people)' },
     changeRules: 'Change these rules', hideRuleSettings: 'Hide rule settings',
-    pastDate: 'Choose today or a future date for the clean-up.', otherNeed: 'Other, e.g. someone who speaks Tamil', addNeed: 'Add', removeNeed: 'Remove {x}', otherNeedHint: 'Followed by the AI (code checks only the roles above).', demoTry: 'No photos yet? Try:', clearRoster: 'Clear roster', clearRules: 'Clear rules', confirmClear: 'Clear the {what}? This cannot be undone.', opTitle: 'Operation', opHint: 'When the clean-up happens. Availability and certificates are checked against this day.', rulesHint: 'Who can be in a team, and when a team may go. Age and team needs are checked by code; other rules are followed by the AI.', whoJoin: 'Who can join', safetyGroup: 'Safety hand-offs', textRulesHint: 'Anything else, in plain words, e.g. transport, breaks, priorities.', demoRules: 'Use demo rules', sopTitle: 'Safety SOP', sopHint: 'Your organisation’s safety rulebook. Every hazard quotes the rule that applies.', optional: '(optional)', hide: 'Hide', show: 'Show', demoRoster: 'Upload demo roster (18 volunteers)', edit: 'Edit', ruleCount: '{n} rules', demoTitle: 'Demo mode', demoLead: 'Load demo house photos, or add your own below. Your work stays only in this browser.',
+    pastDate: 'Choose today or a future date for the clean-up.', otherNeed: 'Other, e.g. someone who speaks Tamil', addNeed: 'Add', removeNeed: 'Remove {x}', otherNeedHint: 'Followed by the AI (code checks only the roles above).', demoTry: 'No photos yet? Try:', clearRoster: 'Clear roster', clearRules: 'Clear rules', confirmClear: 'Clear the {what}? This cannot be undone.', opTitle: 'Program', opHint: 'When the clean-up happens. Availability and certificates are checked against this day.', rulesHint: 'Who can be in a team, and when a team may go. Age and team needs are checked by code; other rules are followed by the AI.', whoJoin: 'Who can join', safetyGroup: 'Safety hand-offs', textRulesHint: 'Anything else, in plain words, e.g. transport, breaks, priorities.', demoRules: 'Use demo rules', sopTitle: 'Safety SOP', sopHint: 'Your organisation’s safety rulebook. Every hazard quotes the rule that applies.', optional: '(optional)', hide: 'Hide', show: 'Show', demoRoster: 'Upload demo roster (18 volunteers)', edit: 'Edit', ruleCount: '{n} rules', demoTitle: 'Demo mode', demoLead: 'Load demo house photos, or add your own below. Your work stays only in this browser.',
     demoKampung: 'Demo Photos 1 (4 houses)', demoReal: 'Demo Photos (3 houses)', loading: 'Loading…',
     housesTitle: 'Houses', housesHint: 'Upload one photo per damaged house, give a House ID, and a short description. (Up to {max} houses)', fixTime: 'End time must be after the start time.',
     addPhotos: 'Add house photos', houseId: 'House ID', notes: 'Notes', notesHint: 'ID ; area, distance ; house type ; residents ; work needed', remove: 'Remove {id}',
@@ -140,7 +140,7 @@ export default {
       has_first_aider: 'First aider', has_electrician: 'Electrician', structural: 'Structure', electrician: 'Electrician', bulky_vehicle: 'Van/lorry' },
   },
   photo: { view: 'View photo of {id}', close: 'Close photo' },
-  ops: { title: 'Operations', lead: 'Every clean-up your organisation has planned, newest first.', empty: 'No operations yet.', houses: '{n} house(s)', ready: '{ready}/{total} teams ready', all: 'All operations ({n})', filter: 'Show operations', f: { all: 'All', open: 'In progress', draft: 'Draft', briefed: 'Briefings written' } },
+  ops: { title: 'Programs', lead: 'Every clean-up your organisation has planned, newest first.', empty: 'No programs yet.', houses: '{n} house(s)', ready: '{ready}/{total} teams ready', all: 'All programs ({n})', filter: 'Show programs', f: { all: 'All', open: 'In progress', draft: 'Draft', briefed: 'Briefings written' } },
   theme: { toDark: 'Switch to dark mode', toLight: 'Switch to light mode' },
   wa: {
     team: 'Team House', house: 'House', crew: 'Team', tasks: 'Tasks', bring: 'Bring', dont: 'Do not', leader: 'the team leader',
@@ -155,7 +155,7 @@ export default {
     sendTitle: 'Send this briefing', preview: 'Briefing preview', checks: 'Message checks', glance: 'Briefing at a glance',
     chkMembers: 'Team members listed', chkTasks: 'Tasks from the job card', chkSop: 'Hazards quoted from your SOP',
     missionDone: 'Each briefing now ends with its team leader\'s Mission Day link. Send the briefings again so leaders get it.', missionOpen: 'Open the Mission Day board',
-    missionDemo: 'Sign in and save this operation to use Mission Day: live team-leader links and hazard reports.',
+    missionDemo: 'Sign in and save this program to use Mission Day: live team-leader links and hazard reports.',
     toAsk: 'Next: ask a what-if question', lead: 'Briefings are written only for teams you approved in step 3.', none: 'Approve at least one ready team in step 3 first.',
     write: 'Write briefings for {n} team(s)', wa: 'Send via WhatsApp', waHint: 'WhatsApp asks which group or contact to send to.',
   },
@@ -163,8 +163,8 @@ export default {
     signOut: 'Sign out', createTitle: 'Create your organisation', createLead: 'Your NGO, district office or volunteer group. You become its admin and can invite coordinators.',
     orgName: 'Organisation name', orgPlaceholder: 'e.g. Pasukan Sukarelawan Kg Contoh', suggest: 'Suggestions:', suggestions: ['Pasukan Sukarelawan Banjir', 'Flood Relief Volunteers', 'Skuad Bantuan Komuniti'], create: 'Create organisation', joinTitle: 'Invited by your organisation?', joinLead: 'Enter the invite code your admin gave you. It only works for the email address they invited.', code: 'Invite code', join: 'Join organisation',
     consent: 'We will enter only volunteer details and house photos that people agreed to share, and delete them when they are no longer needed. Data is stored in AWS Asia Pacific (Malaysia); house photos are deleted automatically after 30 days.',
-    eyebrow: 'For coordinators', signInTitle: 'Keep every operation in one place.',
-    signInLead: 'Sign in to save rosters, rules and operations for your organisation. Creating an account takes seconds, with no email code.',
+    eyebrow: 'For coordinators', signInTitle: 'Keep every program in one place.',
+    signInLead: 'Sign in to save rosters, rules and programs for your organisation. Creating an account takes seconds, with no email code.',
     perks: ['Your team shares saved rosters and rule sets, with admin and coordinator roles.', 'Every team approval is recorded in an audit log.', 'Data stays in AWS Malaysia; house photos are deleted after 30 days.'],
     noAccount: 'Just looking? Try the demo without an account',
     authOffTitle: 'Sign-in is not available right now',
@@ -172,10 +172,10 @@ export default {
   },
   dash: {
     openDraft: '{open} in progress · {draft} draft', acrossN: 'across {n} clean-ups', gap: 'Gap', noGaps: 'No gaps in the latest plan.', reviewPlan: 'Review the team plan', activity: 'Recent activity', noActivity: 'Nothing yet.', viewAll: 'View all', nHouses: '{n} house(s)',
-    continueTitle: 'Continue where you left off', lastEdited: 'Last edited {when} by {who}', you: 'you', continue: 'Continue · {step}', next: { draft: 'Next: finish the inputs and assess the houses', assessed: 'Next: build the team plan', planned: 'Next: check and approve the teams', approved: 'Next: write the WhatsApp briefings', briefed: 'All done: briefings written' }, morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening', lead: '{n} operation(s) in your organisation', audit: 'Audit log',
-    latest: 'Latest operation', stage: 'step', firstTitle: 'Plan your first', firstEm: 'clean-up', upcoming: 'Upcoming clean-ups', noUpcoming: 'No clean-up dates coming up.',
-    tiles: { ops: 'operations', houses: 'houses planned', approved: 'teams approved' },
-    title: 'Operations', newOp: 'New operation', empty: 'No operations yet. Start one, or try the demo first.', updated: 'Updated {when} by {who}', open: 'Open', delete: 'Delete',
+    continueTitle: 'Continue where you left off', lastEdited: 'Last edited {when} by {who}', you: 'you', continue: 'Continue · {step}', next: { draft: 'Next: finish the inputs and assess the houses', assessed: 'Next: build the team plan', planned: 'Next: check and approve the teams', approved: 'Next: write the WhatsApp briefings', briefed: 'All done: briefings written' }, morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening', lead: '{n} program(s) in your organisation', audit: 'Audit log',
+    latest: 'Latest program', stage: 'step', firstTitle: 'Plan your first', firstEm: 'clean-up', upcoming: 'Upcoming clean-ups', noUpcoming: 'No clean-up dates coming up.',
+    tiles: { ops: 'programs', houses: 'houses planned', approved: 'teams approved' },
+    title: 'Programs', newOp: 'New program', empty: 'No programs yet. Start one, or try the demo first.', updated: 'Updated {when} by {who}', open: 'Open', delete: 'Delete',
     confirmDelete: 'Delete “{name}”? This cannot be undone.',
     status: { draft: 'Draft', assessed: 'Assessed', planned: 'Team plan ready', approved: 'Teams approved', briefed: 'Briefings written' },
   },
@@ -189,7 +189,7 @@ export default {
   },
   sop: {
     read: 'Read', original: 'Original file', download: 'Download', find: 'Find a clause…', copyClause: 'Copy §{id}', noMatch: 'No clause matches “{q}”.', clauses: '{n} clauses', fileSaving: 'Saving the original file…', noOriginal: 'The original file was not kept for this SOP. Replace it to keep a copy.',
-    addTitle: 'Add your organisation’s SOP', how1d: 'Upload it once (PDF, Word or a photo).', how2d: 'The AI quotes the matching rule, checked word for word.', how3d: 'Team leaders see it in their WhatsApp message.', stateNone: 'No SOP yet', stateCheck: 'Check this copy', stateActive: 'In use for every operation', contents: 'Contents', howTitle: 'How the SOP is used', how1: 'Your safety rulebook', how2: 'Each hazard quotes its rule', how3: 'Shown in WhatsApp briefings', viewSections: 'See the sections', useSaved: 'Use our saved SOP', backToOp: 'Back to your operation', loaded: 'Safety SOP added · {n} sections', what: 'Every hazard the AI finds will quote the SOP rule that applies, checked word for word.', reassess: 'Your houses were assessed before the SOP was added.', reassessGo: 'Assess again with the SOP', title: 'Safety SOP', lead: 'Upload your safety SOP once. Every hazard and chat answer then quotes the rule that applies, checked word for word.',
+    addTitle: 'Add your organisation’s SOP', how1d: 'Upload it once (PDF, Word or a photo).', how2d: 'The AI quotes the matching rule, checked word for word.', how3d: 'Team leaders see it in their WhatsApp message.', stateNone: 'No SOP yet', stateCheck: 'Check this copy', stateActive: 'In use for every program', contents: 'Contents', howTitle: 'How the SOP is used', how1: 'Your safety rulebook', how2: 'Each hazard quotes its rule', how3: 'Shown in WhatsApp briefings', viewSections: 'See the sections', useSaved: 'Use our saved SOP', backToOp: 'Back to your program', loaded: 'Safety SOP added · {n} sections', what: 'Every hazard the AI finds will quote the SOP rule that applies, checked word for word.', reassess: 'Your houses were assessed before the SOP was added.', reassessGo: 'Assess again with the SOP', title: 'Safety SOP', lead: 'Upload your safety SOP once. Every hazard and chat answer then quotes the rule that applies, checked word for word.',
     using: 'Safety SOP:', sections: '{n} section(s)', none: 'No safety SOP: hand-offs follow the team rules only.', sample: 'Use sample SOP', upload: 'Upload SOP',
     replace: 'Replace SOP', manage: 'Manage', dontUse: 'Don’t use', reading: 'Reading the SOP… {s} s', checked: '(quote checked against your SOP)',
     preview: 'Check the copy before saving', previewLead: 'Compare a few sections with your document. Saving replaces the current SOP.', save: 'Save SOP', cancel: 'Cancel',
@@ -197,7 +197,7 @@ export default {
   },
   saveDemo: {
     badge: 'Free · takes about a minute', perks: ['Keep these houses, teams and WhatsApp briefings', 'Save your roster and rules to reuse every time', 'Plan your next real clean-up in minutes'], note: 'Free. No payment details needed.', title: 'Sign in / Sign up to save this plan and plan your real clean-ups.', lead: 'Your houses, teams and briefings are saved to your account. Nothing to redo.',
-    name: 'Name this operation', needName: 'Please name this operation first.', save: 'Sign in / Sign up to save', saveSignedIn: 'Save to my account',
+    name: 'Name this program', needName: 'Please name this program first.', save: 'Sign in / Sign up to save', saveSignedIn: 'Save to my account',
     saving: 'Saving your demo plan to your account…', done: 'Your demo plan was saved as “{name}”.', open: 'Open it', failed: 'Your demo could not be saved. Open the demo and try again.',
   },
   saved: {
@@ -206,7 +206,7 @@ export default {
   },
   offline: {
     banner: 'You are offline. Saved plans and the demo still open; assessing, planning and chat need a connection.',
-    copy: 'Offline copy from {time}. Changes are not saved until you are back online.', lastOp: 'No connection. Your last opened operation is on this device:',
+    copy: 'Offline copy from {time}. Changes are not saved until you are back online.', lastOp: 'No connection. Your last opened program is on this device:',
   },
   toast: {
     region: 'Error messages', errorTitle: 'Something went wrong', dismiss: 'Dismiss this message',
@@ -216,12 +216,12 @@ export default {
     signOut: 'Sign out did not finish. Please try again.',
     authOff: 'Sign-in is not available right now. You can still use the demo without an account.',
   },
-  op: { untitled: 'New operation', piiHidden: 'Phone, IC and email numbers in your text were hidden before the AI saw it.', name: 'Operation name', save: 'Save', saving: 'Saving…', savedAt: 'Saved {time}', demoNote: 'Demo mode: kept only in this browser.', restored: 'Your last demo session was restored (kept only in this browser).', startOver: 'Start over', signInToSave: 'Sign in to save', back: 'All operations' },
+  op: { untitled: 'New program', piiHidden: 'Phone, IC and email numbers in your text were hidden before the AI saw it.', name: 'Program name', save: 'Save', saving: 'Saving…', savedAt: 'Saved {time}', demoNote: 'Demo mode: kept only in this browser.', restored: 'Your last demo session was restored (kept only in this browser).', startOver: 'Start over', signInToSave: 'Sign in to save', back: 'All programs' },
   settings: {
     title: 'Organisation settings', members: 'Members', invite: 'Invite a coordinator', inviteHint: 'You get a code to send them. They sign up with this email address and enter the code to join.', codeFor: 'Invite code for {email}:', codeExpires: 'Valid for 14 days. Send it by WhatsApp or in person.', email: 'Email',
     send: 'Invite', role: { admin: 'Admin', coordinator: 'Coordinator' }, remove: 'Remove', pending: 'Invited, not joined yet', you: 'you',
     audit: 'Audit log', auditLead: 'Who did what, including every team approval.', when: 'When', who: 'Who', what: 'What',
-    deleteTitle: 'Delete all organisation data', deleteLead: 'Removes every roster, rule set, operation, photo, member and log entry for this organisation. This cannot be undone.',
+    deleteTitle: 'Delete all organisation data', deleteLead: 'Removes every roster, rule set, program, photo, member and log entry for this organisation. This cannot be undone.',
     deleteType: 'Type DELETE to confirm', deleteBtn: 'Delete everything', adminOnly: 'Only an admin can change these settings.',
   },
   mission: {
