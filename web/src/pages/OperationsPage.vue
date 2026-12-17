@@ -51,7 +51,6 @@ watch(featured, async (o) => {
         <h1 class="page-title">{{ $t('ops.title') }}</h1>
         <p class="mt-2 text-sm text-[var(--ink-2)]">{{ $t('ops.lead') }}</p>
       </div>
-      <RouterLink to="/app/operations/new" class="btn-primary"><Icon name="plus" :size="16" />{{ $t('dash.newOp') }}</RouterLink>
     </header>
     <p v-if="error" class="mb-4 font-semibold text-bad" role="alert">{{ error }}</p>
 
