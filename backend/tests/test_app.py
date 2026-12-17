@@ -115,6 +115,32 @@ class HandlerTest(unittest.TestCase):
         self.assertEqual(res["statusCode"], 502)
         self.assertEqual(res["headers"]["Access-Control-Allow-Origin"], "https://example.cloudfront.net")
 
+    def test_json_responses_include_security_headers(self):
+        expected = {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": "https://example.cloudfront.net",
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "no-store",
+        }
+        cases = [
+            ("invoke_200", lambda: app.handler({"body": json.dumps({"task": "chat", "crew_plan": "Crew A", "messages": [{"role": "user", "content": "hi"}]})}, None), 200),
+            ("invoke_400", lambda: app.handler({"body": json.dumps({"task": "nope"})}, None), 400),
+            ("org_401", lambda: app.handler({"resource": "/org", "body": json.dumps({"action": "me"})}, None), 401),
+        ]
+        for label, invoke, want_status in cases:
+            with self.subTest(case=label):
+                res = invoke()
+                self.assertEqual(res["statusCode"], want_status)
+                for header, value in expected.items():
+                    self.assertEqual(res["headers"][header], value)
+
+        with self.subTest(case="invoke_502"):
+            self.converse.side_effect = RuntimeError("boom")
+            res = app.handler({"body": json.dumps(CREW_PLAN)}, None)
+            self.assertEqual(res["statusCode"], 502)
+            for header, value in expected.items():
+                self.assertEqual(res["headers"][header], value)
+
     def test_crew_with_unassignable_volunteer_is_never_ready(self):
         plan = {"volunteer_checks": [{"id": "W06", "can_be_assigned": False}, {"id": "W01", "can_be_assigned": True}],
                 "crews": [{"crew": "A", "status": "ready", "members": [{"id": "W01"}, {"id": "W06"}], "missing": ""},
