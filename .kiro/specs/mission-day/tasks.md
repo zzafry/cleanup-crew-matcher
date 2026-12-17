@@ -11,7 +11,7 @@ Owner: **Lead** = team lead (with Claude Code), **Friend** = teammate.
 - [x] 4. Lead · `FieldPage.vue` (`/f/:token`): buttons, In/Out list, hazard sheet, expired-link message. (R1.3, R2, R3)
 - [x] 5. Lead · `MissionPage.vue`: board, red-first sort, head-count banner, 45-min silence, polling. (R4)
 - [x] 6. Lead · "Start Mission Day" in step 4; link added to each briefing; DUN / Parlimen fields on the operation. (R1, R5.3)
-- [ ] 7. Lead · Export hours CSV + `node --test` for the CSV builder and hours rounding. (R5)
+- [x] 7. Lead · Export hours CSV + `node --test` for the CSV builder and hours rounding. (R5)
 - [ ] 8. Friend · Bahasa Melayu text for every new string in `ms.ts`; check both languages on a 360 px phone.
 - [ ] 9. Lead · Merge, deploy (`scripts/deploy.sh`), tag. Then Friend re-runs `/wa-review`: still 12/12 Must.
 - [ ] 10. Friend · Rehearse the 5 demo steps on two phones; T4: record three typical uses with the time (16:15-16:30).

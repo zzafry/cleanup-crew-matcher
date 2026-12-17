@@ -227,6 +227,7 @@ const ms: typeof en = {
     inside: '{n} di dalam', lastUpdate: 'Kemas kini terakhir {time}', hazards: '{n} laporan bahaya', latest: 'Bahaya terkini',
     copyLink: 'Salin pautan ketua pasukan', shareWa: 'Hantar melalui WhatsApp', waText: '{team}: pautan Hari Misi anda. Tekan Sudah tiba, tandakan pasukan masuk dan keluar, dan laporkan bahaya di sini: {url}',
     stopWork: 'Hentikan kerja', expires: 'Pautan sah sehingga {time}.',
+    export: 'Eksport jam (CSV)', exportHint: 'Peranan, rumah, masa masuk dan keluar, jam, tarikh, DUN dan Parlimen setiap sukarelawan. Tiada nombor telefon atau IC.',
   },
   field: {
     title: 'Ketua pasukan', gone: 'Pautan ini telah tamat. Minta pautan baharu daripada penyelaras anda.', loading: 'Memuatkan pasukan anda…',

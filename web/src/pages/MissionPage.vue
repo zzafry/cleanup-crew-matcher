@@ -7,6 +7,7 @@ import { useRoute } from 'vue-router'
 import Icon from '../components/Icon.vue'
 import StatusIndicator from '../components/StatusIndicator.vue'
 import { crewTitle, fieldUrl } from '../lib/crew'
+import { hoursCsv } from '../lib/mission'
 import { orgApi } from '../lib/org'
 import { toastError } from '../lib/toast'
 import type { LiveCrew, LiveStatus, Settings } from '../lib/types'
@@ -74,6 +75,13 @@ async function copyLink(c: LiveCrew) {
   setTimeout(() => { if (copied.value === c.crew_id) copied.value = '' }, 2000)
 }
 const waUrl = (c: LiveCrew) => `https://wa.me/?text=${encodeURIComponent(t('mission.waText', { team: title(c), url: link(c) }))}`
+
+function exportHours() {
+  const blob = new Blob(['\ufeff' + hoursCsv(crews.value, settings.value)], { type: 'text/csv;charset=utf-8' }) // BOM: Excel reads UTF-8 names
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `hours-${settings.value.date || 'mission'}.csv` })
+  a.click()
+  URL.revokeObjectURL(a.href)
+}
 
 function onVisibility() {
   visible.value = document.visibilityState === 'visible'
@@ -161,6 +169,10 @@ onBeforeUnmount(() => {
           </div>
         </li>
       </ul>
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        <button class="btn-ghost" @click="exportHours"><Icon name="upload" :size="18" class="rotate-180" />{{ $t('mission.export') }}</button>
+        <p class="text-sm text-muted">{{ $t('mission.exportHint') }}</p>
+      </div>
       <p class="mt-4 text-sm text-muted">{{ $t('mission.expires', { time: new Date(crews[0].expires * 1000).toLocaleString(locale === 'ms' ? 'ms-MY' : 'en-MY') }) }}</p>
     </template>
   </div>

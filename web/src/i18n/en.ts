@@ -225,6 +225,7 @@ export default {
     inside: '{n} inside', lastUpdate: 'Last update {time}', hazards: '{n} hazard reports', latest: 'Latest hazard',
     copyLink: 'Copy team leader link', shareWa: 'Send on WhatsApp', waText: '{team}: your Mission Day link. Tap Arrived, mark your team in and out, and report hazards here: {url}',
     stopWork: 'Stop work', expires: 'Links work until {time}.',
+    export: 'Export hours (CSV)', exportHint: 'Each volunteer\'s role, house, time in and out, hours, date, DUN and Parlimen. No phone or IC numbers.',
   },
   field: {
     title: 'Team leader', gone: 'This link has expired. Ask your coordinator for a new one.', loading: 'Loading your team…',
