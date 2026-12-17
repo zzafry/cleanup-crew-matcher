@@ -229,6 +229,7 @@ export default {
   },
   field: {
     title: 'Team leader', gone: 'This link has expired. Ask your coordinator for a new one.', loading: 'Loading your team…',
+    loadFailed: 'Your team could not be loaded. Try again in a moment.', offline: 'No signal. Move to a spot with signal, then try again.', retry: 'Try again',
     status: { not_started: 'Not started', on_site: 'On site', done: 'Done', need_help: 'Needs help' },
     arrived: 'We have arrived', needHelp: 'We need help', done: 'House done', doneHint: 'Mark everyone out first.',
     people: 'Who is inside', in: 'Mark in', out: 'Mark out', isIn: 'Inside', isOut: 'Outside', markIn: 'Mark {name} in', markOut: 'Mark {name} out', insideCount: '{n} inside',

@@ -231,6 +231,7 @@ const ms: typeof en = {
   },
   field: {
     title: 'Ketua pasukan', gone: 'Pautan ini telah tamat. Minta pautan baharu daripada penyelaras anda.', loading: 'Memuatkan pasukan anda…',
+    loadFailed: 'Pasukan anda tidak dapat dimuatkan. Cuba lagi sebentar lagi.', offline: 'Tiada isyarat. Pergi ke tempat yang ada isyarat, kemudian cuba lagi.', retry: 'Cuba lagi',
     status: { not_started: 'Belum mula', on_site: 'Di lokasi', done: 'Selesai', need_help: 'Perlukan bantuan' },
     arrived: 'Kami sudah tiba', needHelp: 'Kami perlukan bantuan', done: 'Rumah selesai', doneHint: 'Tandakan semua orang keluar dahulu.',
     people: 'Siapa di dalam', in: 'Tandakan masuk', out: 'Tandakan keluar', isIn: 'Di dalam', isOut: 'Di luar', markIn: 'Tandakan {name} masuk', markOut: 'Tandakan {name} keluar', insideCount: '{n} di dalam',
