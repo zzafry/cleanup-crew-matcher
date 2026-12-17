@@ -59,14 +59,27 @@ class PromptsInOnePlaceTest(unittest.TestCase):
         self.assertIs(sop.CITE, prompts.SOP_CITE)
         self.assertIs(sop.CHAT_CITE, prompts.SOP_CHAT_CITE)
 
+    def test_filled_in_prompts_unchanged(self):
+        """Templates in prompts.py that a module fills in: check the final text the AI gets."""
+        self.assertEqual(sha(v2.IMPORT_PROMPT), "9971e67435d5bd198ead5b971294389cbbe9b839bc32b0d5d00ec99a2052f5b1", "IMPORT_PROMPT text changed")
+        self.assertIn("Each row has these fields: id, name, age,", v2.IMPORT_PROMPT)  # {columns} filled from v2.COLUMNS
+
     def test_no_prompt_text_outside_prompts_file(self):
-        """A long text constant in another module is probably a prompt that belongs in prompts.py."""
+        """A long text constant or f-string in another module is probably a prompt that belongs in prompts.py."""
         for path in sorted(LAMBDA.glob("*.py")):
             if path.name == "prompts.py":
                 continue
             for node in ast.parse(path.read_text()).body:
-                if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant) \
-                        and isinstance(node.value.value, str) and len(node.value.value) > 200:
+                if not isinstance(node, ast.Assign):
+                    continue
+                value = node.value
+                if isinstance(value, ast.JoinedStr):  # an f-string: count its fixed text (IMPORT_PROMPT was missed this way)
+                    text = "".join(v.value for v in value.values if isinstance(v, ast.Constant) and isinstance(v.value, str))
+                elif isinstance(value, ast.Constant) and isinstance(value.value, str):
+                    text = value.value
+                else:
+                    continue
+                if len(text) > 200:
                     self.fail(f"{path.name}:{node.lineno} has a long text constant: move it to prompts.py")
 
 

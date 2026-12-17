@@ -153,3 +153,16 @@ ACTION:
 FORMAT: call the hazard_check tool. action at most 25 words, call at most 8 words.
 TONE: calm, direct, plain words a tired volunteer understands.
 RULES: Never say that a house, room, area or item is safe or safe to use. Never invent SOP text. When in doubt, choose stop_work."""
+
+# Copy any roster file or a photo of a paper list into our roster columns (v2 roster import). {columns} is filled in by
+# v2.py from v2.COLUMNS, so the column list and the form always match.
+IMPORT_PROMPT = """Copy every volunteer in this roster (a file, a table, or a photo of a printed or handwritten list) into rows.
+Each row has these fields: {columns}.
+- Copy what is written. Do not translate, judge, correct or guess. Use "" for a field the roster does not give.
+- id: the roster's own volunteer id if it has one (e.g. W01, V-12); a plain row number (Bil, No.) is not an id, use "".
+- Malay headers: nama=name, umur=age, kemahiran/peranan/tugas=role_or_skills, sijil/lesen=certificate_or_licence,
+  kenderaan/pengangkutan=transport, tempat duduk/seat=free_seats, masa/hari/kekosongan=available, kampung/taman/tinggal=lives_in.
+- Put other useful details about the person (e.g. "coming with his mother") in brackets in role_or_skills.
+- Never copy phone numbers, IC numbers or full addresses; for lives_in keep only the area name.
+- unclear_rows: the 1-based numbers of rows where the writing was hard to read.
+Answer by calling the roster_rows tool."""

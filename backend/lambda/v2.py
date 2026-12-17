@@ -22,6 +22,7 @@ from botocore.config import Config
 
 import engine
 import sop as sop_mod
+import prompts
 from prompts import ASSESS_PROMPT, PLAN_PROMPT, REPLAN_PROMPT, ROSTER_PROMPT  # O3: every AI prompt is in prompts.py
 from app import LANGUAGES, MODEL_ID, BadRequest, arr, bedrock, enum, obj, photo_blocks, S, B, text_field
 
@@ -99,16 +100,7 @@ ROSTER = obj(["volunteers"], volunteers=arr(obj(
 COLUMNS = ["id", "name", "age", "role_or_skills", "certificate_or_licence", "transport", "free_seats", "available", "lives_in"]
 # named fields, not a list of cells: a skipped empty cell would shift every later value into the wrong column
 IMPORT = obj(["rows", "unclear_rows"], rows=arr(obj(COLUMNS, **{c: S for c in COLUMNS})), unclear_rows=arr({"type": "integer"}))
-IMPORT_PROMPT = f"""Copy every volunteer in this roster (a file, a table, or a photo of a printed or handwritten list) into rows.
-Each row has these fields: {", ".join(COLUMNS)}.
-- Copy what is written. Do not translate, judge, correct or guess. Use "" for a field the roster does not give.
-- id: the roster's own volunteer id if it has one (e.g. W01, V-12); a plain row number (Bil, No.) is not an id, use "".
-- Malay headers: nama=name, umur=age, kemahiran/peranan/tugas=role_or_skills, sijil/lesen=certificate_or_licence,
-  kenderaan/pengangkutan=transport, tempat duduk/seat=free_seats, masa/hari/kekosongan=available, kampung/taman/tinggal=lives_in.
-- Put other useful details about the person (e.g. "coming with his mother") in brackets in role_or_skills.
-- Never copy phone numbers, IC numbers or full addresses; for lives_in keep only the area name.
-- unclear_rows: the 1-based numbers of rows where the writing was hard to read.
-Answer by calling the roster_rows tool."""
+IMPORT_PROMPT = prompts.IMPORT_PROMPT.format(columns=", ".join(COLUMNS))  # O3: wording in prompts.py
 DOC_FORMATS = {"pdf", "csv", "xlsx", "xls", "docx", "doc", "txt", "html", "md"}
 IMAGE_FORMATS = {"jpeg", "png", "webp"}
 MAX_FILE = 3_500_000  # Bedrock takes up to 4.5 MB per document; the request must stay under Lambda's 6 MB
