@@ -6,7 +6,7 @@ import type { Crew } from '../../lib/types'
 import { useOperation } from '../../stores/operation'
 import Icon from '../Icon.vue'
 
-const props = defineProps<{ crew: Crew; approved: boolean; blocked: Set<string>; anchor: string; selected?: boolean }>()
+const props = defineProps<{ crew: Crew; n: number; approved: boolean; blocked: Set<string>; anchor: string; selected?: boolean }>()
 defineEmits<{ approve: [on: boolean]; select: [] }>()
 const op = useOperation()
 const passed = computed(() => props.crew.code_checks.filter((x) => x.pass))
@@ -25,9 +25,12 @@ function photo(m: { id: string; name: string }) {
 <template>
   <article :id="anchor" class="glass scroll-mt-4 overflow-hidden rounded-lg"
            :class="[selected ? 'ring-2 ring-[var(--accent)]' : '', crew.changed ? 'glow-once' : '']">
-    <header class="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center sm:p-5" :class="crew.status === 'ready' ? 'bg-accent-soft/60' : ''">
+    <header class="flex flex-col gap-3 border-b border-l-[6px] p-4 sm:flex-row sm:items-center sm:p-5"
+            :class="crew.status === 'ready' ? 'border-b-[color-mix(in_srgb,var(--accent)_25%,transparent)] border-l-[var(--accent)] bg-accent-soft' : 'border-b-line border-l-[var(--line-strong)] bg-[var(--surface-solid)]'">
       <button type="button" class="flex w-full min-w-0 items-center gap-3 text-left sm:flex-1" @click="$emit('select')">
-        <span class="grid size-10 shrink-0 place-items-center rounded-md" :class="crew.status === 'ready' ? 'bg-accent text-on-accent' : 'bg-accent-soft text-accent-strong'"><Icon name="home" :size="18" /></span>
+        <span class="grid size-12 shrink-0 place-items-center rounded-md text-center leading-none" :class="crew.status === 'ready' ? 'bg-accent text-on-accent' : 'bg-surface text-ink'">
+          <span><span class="block text-[0.55rem] font-bold uppercase tracking-wider opacity-80">{{ $t('plan.team') }}</span><span class="block text-xl font-bold tabular-nums" style="font-family: var(--font-display)">{{ n }}</span></span>
+        </span>
         <span class="min-w-0">
           <span class="section-title block">{{ op.crewTitle(crew) }}</span>
           <span class="block text-sm text-muted">{{ [crew.day, $t('plan.nPeople', { n: crew.members.length })].filter(Boolean).join(' · ') }}</span>

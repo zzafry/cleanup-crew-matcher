@@ -117,7 +117,7 @@ export default {
     aiNoticeTitle: 'AI assessment may be inaccurate',
     aiNotice: 'These findings are written by AI from the photos and notes you entered. They can be wrong, incomplete or miss a hazard. Check every house against what a team leader sees on arrival before you build the team plan.',
   },
-  plan: {
+  plan: { team: 'Team', 
     nPeople: '{n} volunteers',
     replanning: 'Re-planning:', replanHint: 'This takes a few seconds.', approveFirst: 'Tick “Approve this team” on at least one ready team first.', passed: '{n} passed', replanOpen: 'Change the plan', stages: { replan: 'Changing the teams', queued: 'Starting…', roster: 'Reading the roster', plan: 'Proposing teams', checks: 'Re-checking every team by code', done: 'Done' },
     stageHint: 'This takes about 30–60 seconds.',
