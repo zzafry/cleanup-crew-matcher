@@ -10,6 +10,7 @@ declare module 'vue-router' {
 const routes: RouteRecordRaw[] = [
   { path: '/', component: () => import('./pages/LandingPage.vue') },
   { path: '/demo', component: () => import('./pages/WizardPage.vue'), meta: { feature: 'demo', module: 'M1 + M2' } },
+  { path: '/f/:token', component: () => import('./pages/FieldPage.vue'), meta: { module: 'Mission Day' } }, // team-leader link, no sign-in
   { path: '/login', component: () => import('./pages/LoginPage.vue'), meta: { feature: 'accounts', module: 'M4' } },
   {
     path: '/app',

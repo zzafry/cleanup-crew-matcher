@@ -8,7 +8,7 @@ Owner: **Lead** = team lead (with Claude Code), **Friend** = teammate.
 - [x] 2. Lead · Public field tasks on `/invoke`: `field_get`, `field_update` with Done-while-In refused. Tests. (R1, R2)
 - [x] 3. Lead · AI hazard check: `HAZARD_TRIAGE` in `prompts.py`, `field_hazard` with PII mask, `maxTokens`, timeout,
       code floor, `sop.verify`. Tests with Bedrock faked; one live call only, by the lead (still to do after deploy). (R3)
-- [ ] 4. Lead · `FieldPage.vue` (`/f/:token`): buttons, In/Out list, hazard sheet, expired-link message. (R1.3, R2, R3)
+- [x] 4. Lead · `FieldPage.vue` (`/f/:token`): buttons, In/Out list, hazard sheet, expired-link message. (R1.3, R2, R3)
 - [ ] 5. Lead · `MissionPage.vue`: board, red-first sort, head-count banner, 45-min silence, polling. (R4)
 - [ ] 6. Lead · "Start Mission Day" in step 4; link added to each briefing; DUN / Parlimen fields on the operation. (R1, R5.3)
 - [ ] 7. Lead · Export hours CSV + `node --test` for the CSV builder and hours rounding. (R5)

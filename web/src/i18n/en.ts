@@ -213,5 +213,18 @@ export default {
     deleteTitle: 'Delete all organisation data', deleteLead: 'Removes every roster, rule set, operation, photo, member and log entry for this organisation. This cannot be undone.',
     deleteType: 'Type DELETE to confirm', deleteBtn: 'Delete everything', adminOnly: 'Only an admin can change these settings.',
   },
+  field: {
+    title: 'Team leader', gone: 'This link has expired. Ask your coordinator for a new one.', loading: 'Loading your team…',
+    status: { not_started: 'Not started', on_site: 'On site', done: 'Done', need_help: 'Needs help' },
+    arrived: 'We have arrived', needHelp: 'We need help', done: 'House done', doneHint: 'Mark everyone Out first.',
+    people: 'Who is inside', in: 'Mark in', out: 'Mark out', isIn: 'Inside', isOut: 'Not inside', markIn: 'Mark {name} in', markOut: 'Mark {name} out', insideCount: '{n} inside',
+    hazard: 'Report a hazard', hazardLead: 'Seen something unsafe? Stop, step back, then report it here.',
+    note: 'What did you find?', notePlaceholder: 'e.g. Water dripping into the kitchen switchboard', photo: 'Add a photo', photoChange: 'Change photo',
+    send: 'Send report', checking: 'Checking with your safety SOP…',
+    stop_work: 'Stop work', caution: 'Take care', call: 'Call', sop: 'SOP {section}', aiOff: 'Checked by the safety rules only (AI not used).',
+    floor: 'Marked Stop work by the safety rules: the note mentions {what}.',
+    house: 'Your house', tasks: 'Tasks', tools: 'Bring', knownHazards: 'Known hazards: do not touch',
+    reports: 'Hazards reported', updated: 'Updated {time}', notice: 'AI suggestions may be wrong. You and your coordinator decide. In an emergency call 999.',
+  },
   chat: { title: 'Coordinator assistant', hint: 'Ask “what if” questions, e.g. “W02 Grace can’t come. What changes?”', placeholder: 'Ask a what-if question…', send: 'Ask', thinking: 'Thinking…', needPlan: 'Build the team plan first.' },
 }

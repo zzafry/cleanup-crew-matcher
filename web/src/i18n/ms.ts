@@ -215,6 +215,19 @@ const ms: typeof en = {
     deleteTitle: 'Padam semua data organisasi', deleteLead: 'Memadam setiap senarai, set peraturan, operasi, gambar, ahli dan entri log organisasi ini. Tindakan ini tidak boleh dibatalkan.',
     deleteType: 'Taip DELETE untuk mengesahkan', deleteBtn: 'Padam semuanya', adminOnly: 'Hanya pentadbir boleh mengubah tetapan ini.',
   },
+  field: {
+    title: 'Ketua pasukan', gone: 'Pautan ini telah tamat. Minta pautan baharu daripada penyelaras anda.', loading: 'Memuatkan pasukan anda…',
+    status: { not_started: 'Belum mula', on_site: 'Di lokasi', done: 'Selesai', need_help: 'Perlukan bantuan' },
+    arrived: 'Kami sudah tiba', needHelp: 'Kami perlukan bantuan', done: 'Rumah selesai', doneHint: 'Tandakan semua Keluar dahulu.',
+    people: 'Siapa di dalam', in: 'Tanda masuk', out: 'Tanda keluar', isIn: 'Di dalam', isOut: 'Tiada di dalam', markIn: 'Tandakan {name} masuk', markOut: 'Tandakan {name} keluar', insideCount: '{n} di dalam',
+    hazard: 'Laporkan bahaya', hazardLead: 'Nampak sesuatu yang tidak selamat? Berhenti, berundur, kemudian laporkan di sini.',
+    note: 'Apa yang anda jumpa?', notePlaceholder: 'cth. Air menitis ke dalam papan suis dapur', photo: 'Tambah gambar', photoChange: 'Tukar gambar',
+    send: 'Hantar laporan', checking: 'Menyemak dengan SOP keselamatan anda…',
+    stop_work: 'Hentikan kerja', caution: 'Berhati-hati', call: 'Hubungi', sop: 'SOP {section}', aiOff: 'Disemak oleh peraturan keselamatan sahaja (AI tidak digunakan).',
+    floor: 'Ditandakan Hentikan kerja oleh peraturan keselamatan: nota menyebut {what}.',
+    house: 'Rumah anda', tasks: 'Tugasan', tools: 'Bawa', knownHazards: 'Bahaya diketahui: jangan sentuh',
+    reports: 'Bahaya dilaporkan', updated: 'Dikemas kini {time}', notice: 'Cadangan AI mungkin salah. Anda dan penyelaras yang membuat keputusan. Dalam kecemasan, hubungi 999.',
+  },
   chat: { title: 'Pembantu penyelaras', hint: 'Tanya soalan “bagaimana jika”, cth. “W02 Grace tidak dapat datang. Apa yang berubah?”', placeholder: 'Tanya soalan…', send: 'Tanya', thinking: 'Sedang berfikir…', needPlan: 'Bina pelan pasukan dahulu.' },
 }
 export default ms
