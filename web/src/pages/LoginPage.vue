@@ -38,7 +38,7 @@ onMounted(() => { if (!authReady) toastError(t('toast.authOff')) })
 
 <template>
   <div><!-- one root element, so page transitions can animate it -->
-  <SiteHeader />
+  <SiteHeader wide />
   <div class="kampung-skyline pointer-events-none fixed inset-x-0 bottom-0 z-0" aria-hidden="true" />
   <main class="relative z-10 mx-auto grid max-w-[1280px] items-center gap-10 px-3.5 pb-16 pt-4 sm:px-7 md:grid-cols-[1fr_minmax(0,440px)] md:pt-12">
     <section>
