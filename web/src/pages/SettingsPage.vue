@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import Chip from '../components/Chip.vue'
 import { orgApi } from '../lib/org'
 import { toastError } from '../lib/toast'
@@ -25,6 +25,9 @@ async function load() {
   log.value = (await orgApi<{ entries: typeof log.value }>('audit')).entries
 }
 onMounted(() => load().catch((e) => toastError((msg.value = (e as Error).message))))
+// "Audit log" in the sidebar and on the dashboard opens this page at the audit section
+const route = useRoute()
+watch(() => route.query.section, async (s) => { if (s === 'audit') { await nextTick(); document.getElementById('audit')?.scrollIntoView({ block: 'start' }) } }, { immediate: true })
 
 async function act(fn: () => Promise<unknown>) {
   msg.value = ''
@@ -79,7 +82,7 @@ const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'short', timeStyl
       </form>
     </div>
 
-    <div class="glass rounded-3xl p-5">
+    <div id="audit" class="glass scroll-mt-6 rounded-3xl p-5">
       <h2 class="text-lg font-bold">{{ $t('settings.audit') }}</h2>
       <p class="text-sm text-muted">{{ $t('settings.auditLead') }}</p>
       <div class="mt-3 max-h-96 overflow-auto">

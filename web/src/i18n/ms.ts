@@ -173,6 +173,7 @@ const ms: typeof en = {
     authOffLead: 'Salinan aplikasi ini tiada sambungan ke perkhidmatan log masuk, jadi akaun tidak boleh dibuka dari pelayar ini. Demo boleh digunakan tanpa akaun.',
   },
   dash: {
+    openDraft: '{open} sedang berjalan · {draft} draf', acrossN: 'dalam {n} pembersihan', gap: 'Jurang', noGaps: 'Tiada jurang dalam pelan terkini.', reviewPlan: 'Semak pelan pasukan', activity: 'Aktiviti terkini', noActivity: 'Belum ada.', viewAll: 'Lihat semua', nHouses: '{n} rumah',
     continueTitle: 'Sambung dari tempat anda berhenti', lastEdited: 'Kali terakhir diubah {when} oleh {who}', you: 'anda', continue: 'Sambung · {step}', next: { draft: 'Seterusnya: lengkapkan input dan nilai rumah', assessed: 'Seterusnya: bina pelan pasukan', planned: 'Seterusnya: semak dan luluskan pasukan', approved: 'Seterusnya: tulis taklimat WhatsApp', briefed: 'Selesai: taklimat sudah ditulis' }, morning: 'Selamat pagi', afternoon: 'Selamat petang', evening: 'Selamat petang', lead: '{n} operasi dalam organisasi anda', audit: 'Log audit',
     latest: 'Operasi terkini', stage: 'langkah', firstTitle: 'Rancang', firstEm: 'pembersihan pertama', upcoming: 'Pembersihan akan datang', noUpcoming: 'Tiada tarikh pembersihan akan datang.',
     tiles: { ops: 'operasi', houses: 'rumah dirancang', approved: 'pasukan diluluskan' },

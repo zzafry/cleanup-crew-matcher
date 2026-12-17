@@ -171,6 +171,7 @@ export default {
     authOffLead: 'This copy of the app has no connection to the sign-in service, so accounts cannot be opened from this browser. The demo works without an account.',
   },
   dash: {
+    openDraft: '{open} in progress · {draft} draft', acrossN: 'across {n} clean-ups', gap: 'Gap', noGaps: 'No gaps in the latest plan.', reviewPlan: 'Review the team plan', activity: 'Recent activity', noActivity: 'Nothing yet.', viewAll: 'View all', nHouses: '{n} house(s)',
     continueTitle: 'Continue where you left off', lastEdited: 'Last edited {when} by {who}', you: 'you', continue: 'Continue · {step}', next: { draft: 'Next: finish the inputs and assess the houses', assessed: 'Next: build the team plan', planned: 'Next: check and approve the teams', approved: 'Next: write the WhatsApp briefings', briefed: 'All done: briefings written' }, morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening', lead: '{n} operation(s) in your organisation', audit: 'Audit log',
     latest: 'Latest operation', stage: 'step', firstTitle: 'Plan your first', firstEm: 'clean-up', upcoming: 'Upcoming clean-ups', noUpcoming: 'No clean-up dates coming up.',
     tiles: { ops: 'operations', houses: 'houses planned', approved: 'teams approved' },
