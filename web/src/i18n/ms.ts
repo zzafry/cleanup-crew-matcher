@@ -32,7 +32,7 @@ const ms: typeof en = {
       beforeAlt: 'Rumah teres dilanda banjir: lumpur di porch, perabot rosak bertimbun di pagar dan kereta dipenuhi lumpur.',
       afterAlt: 'Rumah teres yang sama selepas pembersihan: lantai dibasuh, sampah dibersihkan dan kereta bersih.',
     },
-    video: { label: 'Cleanup Crew Matcher dalam 27 saat', caption: 'Panduan animasi dengan kampung demo: data contoh dan gambar janaan AI, bukan jawapan AI sebenar.' },
+    video: { label: 'Video demo Cleanup Crew Matcher', caption: 'Panduan animasi dengan kampung demo: data contoh dan gambar janaan AI, bukan jawapan AI sebenar.' },
     compare: {
       title: 'Perbandingan kami',
       lead: 'Alat lain menyimpan senarai sukarelawan atau menjejak kes. Kami membentuk pasukan, dan tiada pasukan yang “sedia” sebelum kod menyemak setiap peraturan keselamatan.',

@@ -50,7 +50,7 @@ function onTimeUpdate() {
     </div>
   </div>
 
-  <!-- Dedicated 27-Second Demo Section -->
+  <!-- Demo video section -->
   <section
     id="walkthrough-section"
     class="relative scroll-mt-16 border-b border-line bg-surface py-14 md:py-18"
@@ -60,7 +60,7 @@ function onTimeUpdate() {
       <div class="reveal mx-auto mb-6 flex max-w-[880px] flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div>
           <h2 id="h-demo" class="text-[clamp(1.3rem,2.4vw,1.7rem)] font-bold leading-tight tracking-tight text-ink">
-            {{ locale === 'ms' ? 'Lihat demo 27 saat' : 'See the 27-second demo' }}
+            {{ locale === 'ms' ? 'Lihat demo' : 'See the demo' }}
           </h2>
           <p class="mt-2 max-w-[56ch] text-base text-[var(--ink-2)]">
             {{ locale === 'ms'
@@ -96,7 +96,7 @@ function onTimeUpdate() {
               <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2.5 14 8 3 13.5V2.5Z" /></svg>
               <span>{{ locale === 'ms' ? 'Mainkan panduan' : 'Play walkthrough' }}</span>
             </span>
-            <span class="rounded bg-[#140F0D]/75 px-2 py-1 text-xs font-semibold tabular-nums text-[#E2D9D4]">{{ currentTime }} / 0:27</span>
+            <span class="rounded bg-[#140F0D]/75 px-2 py-1 text-xs font-semibold tabular-nums text-[#E2D9D4]">{{ currentTime }}</span>
           </button>
         </div>
         <div class="mt-2.5 text-xs text-muted">

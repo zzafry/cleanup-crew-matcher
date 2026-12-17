@@ -30,7 +30,7 @@ export default {
       beforeAlt: 'A flooded terrace house: mud over the porch, ruined furniture piled at the gate and a mud-covered car.',
       afterAlt: 'The same terrace house after the clean-up: washed tiles, the rubbish cleared and a clean car.',
     },
-    video: { label: 'Cleanup Crew Matcher in 27 seconds', caption: 'An animated walkthrough with the demo village: sample data and AI-generated photos, not a live AI run.' },
+    video: { label: 'Cleanup Crew Matcher demo video', caption: 'An animated walkthrough with the demo village: sample data and AI-generated photos, not a live AI run.' },
     compare: {
       title: 'How we compare',
       lead: 'Other tools store volunteers or track cases. We build the team, and no team is “ready” until code has checked every safety rule.',
