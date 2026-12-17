@@ -173,7 +173,7 @@ export default {
   dash: {
     openDraft: '{open} in progress · {draft} draft', acrossN: 'across {n} clean-ups', gap: 'Gap', noGaps: 'No gaps in the latest plan.', reviewPlan: 'Review the team plan', activity: 'Recent activity', noActivity: 'Nothing yet.', viewAll: 'View all', nHouses: '{n} house(s)',
     continueTitle: 'Continue where you left off', lastEdited: 'Last edited {when} by {who}', you: 'you', continue: 'Continue · {step}', next: { draft: 'Next: finish the inputs and assess the houses', assessed: 'Next: build the team plan', planned: 'Next: check and approve the teams', approved: 'Next: write the WhatsApp briefings', briefed: 'All done: briefings written' }, morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening', lead: '{n} program(s) in your organisation', audit: 'Audit log',
-    latest: 'Latest program', stage: 'step', firstTitle: 'Plan your first', firstEm: 'clean-up', upcoming: 'Upcoming clean-ups', noUpcoming: 'No clean-up dates coming up.',
+    latest: 'Latest program', stage: 'step', firstTitle: 'Plan your first', firstEm: 'clean-up', cal: { prev: 'Previous month', next: 'Next month', count: 'No programs | 1 program | {n} programs', none: 'No programs planned on this day.' }, upcoming: 'Upcoming clean-ups', noUpcoming: 'No clean-up dates coming up.',
     tiles: { ops: 'programs', houses: 'houses planned', approved: 'teams approved' },
     title: 'Programs', newOp: 'New program', empty: 'No programs yet. Start one, or try the demo first.', updated: 'Updated {when} by {who}', open: 'Open', delete: 'Delete',
     confirmDelete: 'Delete “{name}”? This cannot be undone.',

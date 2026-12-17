@@ -56,31 +56,29 @@ const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'medium', timeSty
 const STATUS_KIND = { draft: 'muted', assessed: 'handoff', planned: 'warn', approved: 'ok', briefed: 'ok' } as const
 
 const latest = computed(() => ops.value[0])
-const STEP_OF = { draft: 1, assessed: 2, planned: 3, approved: 4, briefed: 4 } as const
-// Figma dashboard extras, all from existing data: the latest plan's houses and gaps, and the audit log
-const latestPlan = ref<{ crews: { crew: string; house_id: string; status: string; members: unknown[]; missing: string }[]; gaps: { house_id: string; what_is_needed: string }[] } | null>(null)
-const activity = ref<{ at: number; email: string; action: string; detail: string }[]>([])
-watch(latest, async (o) => {
-  latestPlan.value = null
-  if (!o) return
-  try { latestPlan.value = (await orgApi<{ data: { plan?: typeof latestPlan.value } }>('get', { kind: 'op', id: o.id })).data.plan ?? null } catch { /* the card still shows the summary */ }
-})
-onMounted(async () => { try { activity.value = (await orgApi<{ entries: typeof activity.value }>('audit')).entries.slice(0, 4) } catch { /* optional panel */ } })
 const openCount = computed(() => ops.value.filter((o) => o.status && o.status !== 'draft').length)
-const time = (s: number) => d(new Date(s * 1000), { hour: 'numeric', minute: '2-digit' } as never)
 const ring = (ready = 0, total = 0) => ({ background: `conic-gradient(var(--accent) ${total ? (360 * ready) / total : 0}deg, var(--accent-soft) 0)` })
-const latestStep = computed(() => STEP_OF[(latest.value?.status || 'draft') as keyof typeof STEP_OF] ?? 1)
 const byWho = (email: string) => (email === account.me?.email ? t('dash.you') : email)
 const sum = (k: 'houses' | 'approved' | 'ready') => ops.value.reduce((n, o) => n + (o.summary?.[k] ?? 0), 0)
 const greeting = computed(() => { const h = new Date().getHours(); return t(h < 12 ? 'dash.morning' : h < 19 ? 'dash.afternoon' : 'dash.evening') })
 const localIso = (x: Date) => x.toLocaleDateString('en-CA')
 const today = localIso(new Date())
-const week = computed(() => Array.from({ length: 7 }, (_, i) => {
-  const day = new Date(Date.now() + i * 86400000)
-  const iso = localIso(day)
-  return { iso, n: day.getDate(), w: d(day, { weekday: 'narrow' } as never), busy: ops.value.some((o) => o.summary?.date === iso) }
-}))
-const upcoming = computed(() => ops.value.filter((o) => (o.summary?.date ?? '') >= today).sort((a, b) => a.summary!.date.localeCompare(b.summary!.date)).slice(0, 4))
+// Month grid, Monday first; a day's count comes from each program's planned date (summary.date)
+const month = ref(new Date(new Date().getFullYear(), new Date().getMonth(), 1))
+const picked = ref(today)
+const shift = (n: number) => { month.value = new Date(month.value.getFullYear(), month.value.getMonth() + n, 1) }
+const monthLabel = computed(() => d(month.value, { month: 'long', year: 'numeric' } as never))
+const weekdays = computed(() => Array.from({ length: 7 }, (_, i) => String(d(new Date(2024, 0, 1 + i), { weekday: 'short' } as never))))
+const lead = computed(() => (month.value.getDay() + 6) % 7)
+const cells = computed(() => {
+  const y = month.value.getFullYear(), m = month.value.getMonth()
+  return Array.from({ length: new Date(y, m + 1, 0).getDate() }, (_, i) => {
+    const iso = localIso(new Date(y, m, i + 1))
+    return { iso, day: i + 1, n: ops.value.filter((o) => o.summary?.date === iso).length }
+  })
+})
+const onDay = computed(() => ops.value.filter((o) => o.summary?.date === picked.value))
+const dayLong = (iso: string) => d(new Date(`${iso}T00:00:00`), { weekday: 'long', day: 'numeric', month: 'long' } as never)
 const dayLabel = (iso: string) => d(new Date(`${iso}T00:00:00`), { day: 'numeric', month: 'short' } as never)
 </script>
 
@@ -165,103 +163,51 @@ const dayLabel = (iso: string) => d(new Date(`${iso}T00:00:00`), { day: 'numeric
       </div>
     </dl>
 
-    <!-- Latest operation -->
-    <section class="mb-5 rounded-lg border border-[color-mix(in_srgb,var(--accent)_25%,transparent)] bg-gradient-to-br from-[var(--accent-soft)] to-[var(--surface)] p-6 md:p-7" aria-labelledby="h-latest">
-      <template v-if="latest">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="inline-flex items-center gap-1 rounded-full border border-[color-mix(in_srgb,var(--accent)_35%,transparent)] bg-surface px-3 py-1 text-xs font-bold uppercase tracking-wide text-accent-strong"><Icon name="check" :size="12" />{{ $t(`dash.status.${latest.status || 'draft'}`) }}</span>
-          <span v-if="latest.summary?.date" class="rounded-lg border border-line bg-surface px-2.5 py-1 text-xs font-semibold text-ink">{{ dayLabel(latest.summary.date) }}</span>
+    <!-- Clean-up calendar: a month grid; pick a day to see every program planned on it -->
+    <section class="glass mb-5 grid overflow-hidden rounded-lg lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]" aria-labelledby="h-upcoming">
+      <div class="p-5 sm:p-6">
+        <div class="flex items-center justify-between gap-3">
+          <h2 id="h-upcoming" class="section-title flex items-center gap-2"><Icon name="list" :size="16" class="text-accent-strong" />{{ $t('dash.upcoming') }}</h2>
+          <div class="flex items-center gap-1">
+            <span class="mr-2 font-semibold text-ink" aria-live="polite">{{ monthLabel }}</span>
+            <button class="grid size-10 place-items-center rounded-md border border-line hover:bg-surface-solid" :aria-label="$t('dash.cal.prev')" @click="shift(-1)"><Icon name="left" :size="16" /></button>
+            <button class="grid size-10 place-items-center rounded-md border border-line hover:bg-surface-solid" :aria-label="$t('dash.cal.next')" @click="shift(1)"><Icon name="right" :size="16" /></button>
+          </div>
         </div>
-        <h2 id="h-latest" class="feature-title mt-3">{{ latest.name }}</h2>
-        <p class="mt-2 text-sm text-[var(--ink-2)]">{{ $t('dash.lastEdited', { when: when(latest.updated), who: byWho(latest.updated_by) }) }} · {{ $t(`dash.next.${latest.status || 'draft'}`) }}</p>
-        <div class="mt-5 flex flex-wrap gap-3">
-          <RouterLink :to="`/app/operations/${latest.id}?step=${latestStep}`" class="btn-primary">{{ $t('dash.continue', { step: $t(`steps.${latestStep - 1}`) }) }}<Icon name="right" :size="16" /></RouterLink>
-          <RouterLink v-if="latest.status === 'briefed' || latest.status === 'approved'" :to="`/app/operations/${latest.id}?step=4`" class="btn-ghost">{{ $t('steps.3') }}</RouterLink>
+        <div class="mt-5 grid grid-cols-7 gap-1 text-center text-xs font-bold uppercase text-muted" aria-hidden="true">
+          <span v-for="w in weekdays" :key="w" class="py-1">{{ w }}</span>
         </div>
-        <ol class="mt-6 flex items-center gap-2 border-t border-[color-mix(in_srgb,var(--accent)_20%,transparent)] pt-5" :aria-label="$t('stepsLabel')">
-          <template v-for="n in 5" :key="n">
-            <li class="flex shrink-0 flex-col items-center gap-1 text-xs">
-              <span class="grid size-8 place-items-center rounded-full border text-xs font-bold"
-                    :class="n === latestStep ? 'border-accent bg-accent text-on-accent' : n < latestStep ? 'border-[color-mix(in_srgb,var(--accent)_45%,transparent)] bg-surface text-accent-strong' : 'border-line bg-surface text-muted'">
-                <Icon v-if="n < latestStep" name="check" :size="13" /><template v-else>{{ n }}</template>
-              </span>
-              <span class="hidden sm:block" :class="n === latestStep ? 'font-bold text-accent-strong' : 'text-[var(--ink-2)]'">{{ $t(`steps.${n - 1}`) }}</span>
-            </li>
-            <li v-if="n < 5" class="mb-0 h-px flex-1 bg-[color-mix(in_srgb,var(--accent)_25%,transparent)] sm:mb-5" aria-hidden="true" />
-          </template>
-        </ol>
-        <ul v-if="latestPlan?.crews.length" class="mt-5 grid gap-3 sm:grid-cols-3">
-          <li v-for="c in latestPlan.crews" :key="c.crew + c.house_id" class="flex items-center gap-3 rounded-md border border-line bg-surface p-3">
-            <span class="grid size-9 shrink-0 place-items-center rounded-lg border border-line text-accent-strong"><Icon name="home" :size="16" /></span>
-            <span class="min-w-0 flex-1">
-              <span class="block font-semibold text-ink">{{ $t('wa.house') }} {{ c.house_id }}</span>
-              <span class="block truncate text-xs text-muted">{{ c.status === 'ready' ? $t('plan.nPeople', { n: c.members.length }) : c.missing }}</span>
-            </span>
-            <span class="shrink-0 rounded-full px-2.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-wide" :class="c.status === 'ready' ? 'bg-accent text-on-accent' : 'bg-accent-soft text-accent-strong'">{{ c.status === 'ready' ? $t('plan.ready') : $t('dash.gap') }}</span>
+        <div class="mt-1 grid grid-cols-7 gap-1">
+          <span v-for="i in lead" :key="'x' + i" aria-hidden="true" />
+          <button v-for="c in cells" :key="c.iso" type="button"
+                  class="flex aspect-square min-h-11 flex-col items-center justify-center gap-1 rounded-md border text-sm font-semibold tabular-nums transition-colors sm:aspect-[4/3]"
+                  :class="c.iso === picked ? 'border-accent bg-accent text-on-accent' : c.iso === today ? 'border-accent bg-surface text-accent-strong' : c.n ? 'border-line bg-accent-soft text-ink hover:border-accent' : 'border-transparent text-ink hover:bg-surface-solid'"
+                  :aria-pressed="c.iso === picked" :aria-label="`${dayLong(c.iso)}: ${$t('dash.cal.count', { n: c.n })}`" @click="picked = c.iso">
+            {{ c.day }}
+            <span class="flex h-1.5 gap-0.5" aria-hidden="true"><span v-for="k in Math.min(c.n, 3)" :key="k" class="size-1.5 rounded-full" :class="c.iso === picked ? 'bg-on-accent' : 'bg-accent'" /></span>
+          </button>
+        </div>
+      </div>
+      <div class="border-t border-line bg-[var(--surface-solid)]/40 p-5 sm:p-6 lg:border-l lg:border-t-0">
+        <p class="eyebrow !text-accent-strong">{{ dayLong(picked) }}</p>
+        <p class="mt-1 font-semibold text-ink">{{ $t('dash.cal.count', { n: onDay.length }) }}</p>
+        <ul class="mt-4 grid gap-2">
+          <li v-for="o in onDay" :key="o.id">
+            <RouterLink :to="`/app/operations/${o.id}`" class="flex items-center gap-3 rounded-md border border-line bg-surface p-3 hover:border-accent">
+              <span class="min-w-0 flex-1"><span class="block truncate font-semibold text-ink">{{ o.name }}</span><span class="block text-xs text-muted">{{ $t('dash.nHouses', { n: o.summary?.houses ?? 0 }) }}</span></span>
+              <StatusIndicator :kind="STATUS_KIND[(o.status || 'draft') as keyof typeof STATUS_KIND]" :label="$t(`dash.status.${o.status || 'draft'}`)" />
+              <Icon name="right" :size="15" class="shrink-0 text-muted" />
+            </RouterLink>
           </li>
         </ul>
-      </template>
-      <div v-else>
-        <h2 id="h-latest" class="feature-title">{{ $t('dash.firstTitle') }} {{ $t('dash.firstEm') }}</h2>
-        <p class="mt-2 text-[var(--ink-2)]">{{ $t('dash.empty') }}</p>
-        <div class="mt-6 flex flex-wrap gap-3">
-          <RouterLink to="/app/operations/new" class="btn-primary">{{ $t('dash.newOp') }}</RouterLink>
-          <RouterLink to="/demo" class="btn-ghost">{{ $t('tryDemo') }}</RouterLink>
-        </div>
+        <p v-if="!onDay.length" class="mt-3 text-sm text-muted">{{ $t('dash.cal.none') }}</p>
+        <RouterLink to="/app/operations/new" class="btn-ghost mt-4"><Icon name="plus" :size="15" />{{ $t('dash.newOp') }}</RouterLink>
       </div>
     </section>
 
-    <!-- Upcoming, gaps, activity -->
-    <div class="mb-5 grid gap-5 lg:grid-cols-3">
-      <section class="glass rounded-lg p-5" aria-labelledby="h-upcoming">
-        <h2 id="h-upcoming" class="section-title flex items-center gap-2"><Icon name="list" :size="16" class="text-accent-strong" />{{ $t('dash.upcoming') }}</h2>
-        <ol class="mt-4 grid grid-cols-7 gap-1 text-center">
-          <li v-for="(w, i) in week" :key="w.iso" class="rounded-lg border py-1.5 text-[0.65rem] uppercase" :class="i === 0 ? 'border-accent bg-accent-soft text-accent-strong' : 'border-line text-muted'">
-            <span class="block">{{ w.w }}</span>
-            <span class="block text-sm font-bold tabular-nums text-ink">{{ w.n }}</span>
-            <span class="mx-auto mt-0.5 block size-1.5 rounded-full" :class="w.busy ? 'bg-accent' : 'bg-transparent'" />
-          </li>
-        </ol>
-        <ul class="mt-4 divide-y divide-line">
-          <li v-for="o in upcoming" :key="o.id" class="py-2.5">
-            <RouterLink :to="`/app/operations/${o.id}`" class="flex items-center justify-between gap-3 text-sm">
-              <span class="min-w-0"><span class="block text-xs text-muted">{{ dayLabel(o.summary!.date) }}</span><span class="block truncate font-semibold text-accent-strong underline underline-offset-3">{{ o.name }}</span></span>
-              <StatusIndicator :kind="STATUS_KIND[(o.status || 'draft') as keyof typeof STATUS_KIND]" :label="$t(`dash.status.${o.status || 'draft'}`)" />
-            </RouterLink>
-          </li>
-          <li v-if="!upcoming.length" class="py-3 text-sm text-muted">{{ $t('dash.noUpcoming') }}</li>
-        </ul>
-      </section>
-
-      <section class="glass rounded-lg p-5" aria-labelledby="h-gaps">
-        <h2 id="h-gaps" class="section-title flex items-center gap-2"><Icon name="alert" :size="16" class="text-accent-strong" />{{ $t('plan.gaps') }}
-          <span v-if="latestPlan?.gaps.length" class="rounded-full border border-line px-2 py-0.5 text-xs font-bold text-ink">{{ latestPlan.gaps.length }}</span></h2>
-        <ul class="mt-3 divide-y divide-line">
-          <li v-for="g in latestPlan?.gaps ?? []" :key="g.house_id + g.what_is_needed" class="flex items-start gap-3 py-3 text-sm">
-            <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-strong"><Icon name="alert" :size="14" /></span>
-            <span class="min-w-0 flex-1"><span class="block font-semibold text-ink">{{ $t('wa.house') }} {{ g.house_id }}</span><span class="block text-[var(--ink-2)]">{{ g.what_is_needed }}</span></span>
-          </li>
-          <li v-if="!latestPlan?.gaps.length" class="py-3 text-sm text-muted">{{ $t('dash.noGaps') }}</li>
-        </ul>
-        <RouterLink v-if="latest && latestPlan?.gaps.length" :to="`/app/operations/${latest.id}?step=3`" class="btn-ghost mt-3">{{ $t('dash.reviewPlan') }}<Icon name="right" :size="14" /></RouterLink>
-      </section>
-
-      <section class="glass rounded-lg p-5" aria-labelledby="h-activity">
-        <h2 id="h-activity" class="section-title flex items-center gap-2"><Icon name="refresh" :size="16" class="text-accent-strong" />{{ $t('dash.activity') }}</h2>
-        <ol class="mt-3 grid gap-3">
-          <li v-for="(a, i) in activity" :key="a.at + a.action + i" class="flex gap-3 text-sm">
-            <span class="mt-1.5 size-2.5 shrink-0 rounded-full border-2 border-accent" :class="i === 0 ? 'bg-accent' : 'bg-surface'" aria-hidden="true" />
-            <span class="min-w-0"><span class="block font-semibold text-ink first-letter:uppercase">{{ a.action }}<span v-if="a.detail" class="font-normal text-[var(--ink-2)]">: {{ a.detail }}</span></span>
-              <span class="block text-xs text-muted">{{ time(a.at) }} · {{ byWho(a.email) }}</span></span>
-          </li>
-          <li v-if="!activity.length" class="text-sm text-muted">{{ $t('dash.noActivity') }}</li>
-        </ol>
-      </section>
-    </div>
-
     <!-- All operations -->
     <section class="glass overflow-hidden rounded-lg" aria-labelledby="h-all-ops">
-      <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+      <div class="flex items-center justify-between gap-3 border-b border-line bg-[var(--surface-solid)] px-5 py-4">
         <h2 id="h-all-ops" class="section-title flex items-center gap-2"><Icon name="layers" :size="16" class="text-accent-strong" />{{ $t('dash.title') }}</h2>
         <RouterLink to="/app/operations" class="text-sm font-semibold text-accent-strong underline underline-offset-3">{{ $t('dash.viewAll') }}</RouterLink>
       </div>

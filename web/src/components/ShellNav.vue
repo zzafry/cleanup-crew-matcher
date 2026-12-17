@@ -32,8 +32,8 @@ async function signOut() {
 
 <template>
   <div>
-    <div v-if="account.me?.org && !narrow" class="mb-2 flex items-center gap-2.5 rounded-md border border-[color-mix(in_srgb,var(--accent)_25%,transparent)] bg-accent-soft p-3">
-      <span class="grid size-[30px] shrink-0 place-items-center rounded-lg bg-surface text-sm font-bold text-accent-strong" aria-hidden="true">{{ account.me.org.name[0]?.toUpperCase() }}</span>
+    <div v-if="account.me?.org && !narrow" class="mb-2 flex items-center gap-2.5 rounded-md border border-line bg-[var(--surface-solid)] p-3">
+      <span class="grid size-[30px] shrink-0 place-items-center rounded-lg bg-surface text-sm font-bold text-[var(--ink-2)]" aria-hidden="true">{{ account.me.org.name[0]?.toUpperCase() }}</span>
       <span class="min-w-0">
         <span class="block truncate text-sm font-bold text-ink" style="font-family: var(--font-display)">{{ account.me.org.name }}</span>
         <span class="block text-xs text-muted">{{ $t(`settings.role.${account.me.role}`) }}</span>
@@ -48,10 +48,10 @@ async function signOut() {
             <a
               :href="href"
               :title="narrow ? $t('nav.' + l.key) : undefined"
-              class="mb-1 flex min-h-10 items-center gap-2.5 rounded-lg border-r-[3px] px-3 text-sm font-medium transition-colors"
+              class="mb-1 flex min-h-10 items-center gap-2.5 rounded-r-lg border-l-[3px] px-3 text-sm font-medium transition-colors"
               :class="[narrow ? 'justify-center px-0' : '', isActive(l.to, l.exact, current.path, current.fullPath)
-                ? 'border-r-[var(--accent)] bg-accent-soft font-bold text-ink'
-                : 'border-r-transparent text-ink/80 hover:bg-surface-solid hover:text-ink']"
+                ? 'border-l-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_6%,var(--surface))] font-bold text-ink'
+                : 'border-l-transparent text-ink/80 hover:bg-surface-solid hover:text-ink']"
               :aria-current="isActive(l.to, l.exact, current.path, current.fullPath) ? 'page' : undefined"
               @click="navigate"
             >
