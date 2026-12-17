@@ -38,7 +38,7 @@ function scrollToDemo() {
       <template #default>
         <div class="hero-inner">
           <div class="mx-auto max-w-[720px]">
-            <h1 class="hero-title hero-anim" style="--d: 0ms;">
+            <h1 class="hero-title hero-rise">
               {{ title[0] }} <span class="text-[#FF9580]">{{ title[1] }}</span>{{ title[2] === '.' ? '' : ' ' }}{{ title[2] }}
             </h1>
             <p class="hero-lead hero-anim" style="--d: 110ms;">
