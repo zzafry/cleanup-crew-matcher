@@ -106,6 +106,8 @@ export default {
     assess: 'Assess {n} house(s)', missing: 'Please add: {list}', fHouses: 'at least one house', fRoster: 'the roster', fRules: 'the team rules',
   },
   assess: {
+    houses: 'Houses', total: '{n} total', jobCard: 'job card', all: 'All hazards', glance: '{id} at a glance', read: 'What the AI read',
+    nHazards: '{n} hazards found', nCited: '{n} quoted from your SOP', nTasks: '{n} tasks listed', nHandOffs: '{n} hand-offs set', prioShort: { High: 'High', Medium: 'Medium', Low: 'Low' },
     details: 'Show details', progress: '{done} of {total} houses assessed', seen: 'Seen in photo', fromNotes: 'From notes', tasks: 'Tasks', tools: 'Tools',
     crewSize: 'Team size & hours (estimate)', bulky: 'Bulky waste', why: 'Why this priority', hazards: 'Hazards: volunteers must not handle',
     handOff: 'Hand off to', noHazard: 'No hazard seen in the photo. This does not mean the house is safe. A team leader checks on arrival.',

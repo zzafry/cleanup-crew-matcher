@@ -1,106 +1,114 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+// One house's job card (Figma "Operation 2 Assess", centre column): photo banner, hazards with SOP quotes, tasks.
+import { computed, ref } from 'vue'
 import { sectionLabel } from '../../lib/briefing'
 import type { Assessment, HouseInput } from '../../lib/types'
 import { useOperation } from '../../stores/operation'
 import Icon from '../Icon.vue'
 import PhotoViewer from '../PhotoViewer.vue'
-import StatusIndicator from '../StatusIndicator.vue'
 
-defineProps<{ house: HouseInput; status?: string; data?: Assessment; error?: string }>()
+const props = defineProps<{ house: HouseInput; status?: string; data?: Assessment; error?: string }>()
 defineEmits<{ retry: [] }>()
 const op = useOperation()
 const big = ref(false)
+const filter = ref('all')
 const sectionTitle = (id: string) => op.sop?.sections.find((s) => s.id === id)?.title ?? ''
-const PRIO_KIND = { High: 'bad', Medium: 'warn', Low: 'ok' } as const
+const CATS = ['health', 'electrical', 'structural', 'gas'] as const
+const counts = computed(() => Object.fromEntries(CATS.map((c) => [c, props.data?.hazards.filter((z) => z.category === c).length ?? 0])))
+const shown = computed(() => (props.data?.hazards ?? []).filter((z) => filter.value === 'all' || z.category === filter.value))
+const ICON = { health: 'alert', electrical: 'alert', structural: 'home', gas: 'alert' } as const
 </script>
 
 <template>
-  <article class="grid grid-cols-1 overflow-hidden rounded-lg border border-line bg-surface lg:grid-cols-[0.88fr_1.12fr]">
-    <figure class="flex flex-col border-b border-line bg-surface-solid lg:border-b-0 lg:border-r">
-      <button type="button" class="block flex-1 overflow-hidden" :aria-label="$t('photo.view', { id: house.id })" @click="big = true">
-        <img :src="house.photoUrl" :alt="house.id" class="aspect-[16/10] size-full object-cover transition-transform duration-300 hover:scale-[1.02]" />
+  <article class="glass overflow-hidden rounded-[20px]">
+    <figure class="relative">
+      <button type="button" class="block w-full overflow-hidden" :aria-label="$t('photo.view', { id: house.id })" @click="big = true">
+        <img :src="house.photoUrl" :alt="house.id" class="aspect-[16/7] w-full object-cover transition-transform duration-300 hover:scale-[1.02]" />
       </button>
+      <div class="pointer-events-none absolute inset-x-4 top-4 flex flex-wrap gap-2">
+        <span class="rounded-full bg-surface px-3 py-1 text-xs font-bold uppercase tracking-wide text-ink shadow-sm">{{ $t('wa.house') }} {{ house.id }}</span>
+        <span v-if="data" class="rounded-full bg-surface px-3 py-1 text-xs font-bold uppercase tracking-wide text-ink shadow-sm">{{ $t(`assess.priority.${data.priority}`) }}</span>
+      </div>
+      <figcaption v-if="data?.area || house.credit" class="pointer-events-none absolute inset-x-4 bottom-4">
+        <span class="inline-flex max-w-full items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-xs font-semibold text-ink shadow-sm">
+          <Icon name="pin" :size="13" class="text-accent-strong" /><span class="truncate">{{ data?.area || house.credit }}</span>
+        </span>
+      </figcaption>
       <PhotoViewer v-model="big" :src="house.photoUrl" :alt="house.id" :caption="[house.id, house.credit].filter(Boolean).join(' · ')" />
-      <figcaption v-if="house.credit" class="border-t border-line px-3.5 py-2.5 text-xs text-muted">{{ house.credit }}</figcaption>
     </figure>
 
-    <div class="flex min-w-0 flex-col gap-4 p-5 sm:p-6">
-      <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 class="text-lg font-bold text-ink">
-          <span class="mr-2 tabular-nums text-accent-strong">{{ house.id }}</span>
-          <span>{{ data?.area || house.notes }}</span>
-        </h2>
-        <StatusIndicator v-if="data" :kind="PRIO_KIND[data.priority]" :label="$t(`assess.priority.${data.priority}`)" />
-      </div>
+    <div class="p-5 sm:p-6">
+      <h3 class="page-title !text-[1.6rem]">{{ $t('wa.house') }} {{ house.id }} · {{ $t('assess.jobCard') }}</h3>
 
-      <div v-if="status === 'running' || !status" class="space-y-2" aria-busy="true">
+      <div v-if="status === 'running' || !status" class="mt-4 space-y-2" aria-busy="true">
         <p class="text-sm text-muted">{{ $t('assess.waiting') }}</p>
         <div class="shimmer h-3 w-3/4 rounded" /><div class="shimmer h-3 w-1/2 rounded" /><div class="shimmer h-3 w-2/3 rounded" />
       </div>
-      <div v-else-if="status === 'error'" class="space-y-3">
+      <div v-else-if="status === 'error'" class="mt-4 space-y-3">
         <p class="text-sm font-semibold text-bad">{{ $t('assess.failed') }}: {{ error }}</p>
         <button class="btn-ghost" @click="$emit('retry')"><Icon name="refresh" />{{ $t('retry') }}</button>
       </div>
 
       <template v-else-if="data">
-        <!-- GOV.UK Warning Text + Verbatim SOP Citation -->
-        <div v-for="(z, i) in data.hazards" :key="i" class="space-y-2">
-          <div class="gov-warning" :class="{ 'gov-warning--critical': z.category === 'structural' }">
-            <span class="gov-warning-icon" aria-hidden="true">!</span>
-            <div>
-              <div class="gov-warning-text">
-                {{ $t(`assess.category.${z.category}`) }} ({{ $t(`assess.certainty.${z.certainty}`) }}): {{ z.seen_or_reported }}
-              </div>
-              <div class="gov-warning-sub">
-                <strong>{{ $t('assess.handOff') }}:</strong> {{ z.hand_off_to }}
-              </div>
-            </div>
-          </div>
-          <blockquote v-if="z.sop_section" class="sop-citation">
-            <div class="mb-1 flex flex-wrap gap-2 text-xs text-muted">
-              <span class="font-bold text-ink tabular-nums">SOP {{ sectionLabel(z.sop_section) }}</span>
-              <span>{{ sectionTitle(z.sop_section) }}</span>
-              <span>· {{ $t('sop.checked') }}</span>
-            </div>
-            <p>“{{ z.sop_quote }}”</p>
-          </blockquote>
+        <p class="mt-1 text-sm text-muted">{{ $t('assess.nHazards', { n: data.hazards.length }) }} · {{ $t('assess.nTasks', { n: data.tasks.length }) }}</p>
+
+        <div v-if="data.hazards.length" class="mt-4 flex flex-wrap gap-2" role="group" :aria-label="$t('assess.hazards')">
+          <button type="button" class="min-h-9 rounded-full border px-3.5 text-sm font-semibold"
+                  :class="filter === 'all' ? 'border-accent bg-accent text-on-accent' : 'border-line bg-surface text-ink hover:border-line-strong'"
+                  :aria-pressed="filter === 'all'" @click="filter = 'all'">{{ $t('assess.all') }} <span class="ml-1 tabular-nums">{{ data.hazards.length }}</span></button>
+          <template v-for="c in CATS" :key="c">
+            <button v-if="counts[c]" type="button" class="min-h-9 rounded-full border px-3.5 text-sm font-semibold"
+                    :class="filter === c ? 'border-accent bg-accent text-on-accent' : 'border-line bg-surface text-ink hover:border-line-strong'"
+                    :aria-pressed="filter === c" @click="filter = c">{{ $t(`assess.category.${c}`) }} <span class="ml-1 tabular-nums">{{ counts[c] }}</span></button>
+          </template>
         </div>
 
-        <p v-if="!data.hazards.length" class="text-sm text-muted">{{ $t('assess.noHazard') }}</p>
+        <h4 class="eyebrow mt-6 border-b border-line pb-2">{{ $t('assess.hazards') }}</h4>
+        <p v-if="!data.hazards.length" class="mt-3 text-sm text-muted">{{ $t('assess.noHazard') }}</p>
+        <ul class="mt-3 grid gap-3">
+          <li v-for="(z, i) in shown" :key="i" class="flex gap-3 rounded-[16px] border border-line bg-[var(--surface-solid)] p-4">
+            <span class="grid size-9 shrink-0 place-items-center rounded-full border border-line bg-surface"
+                  :class="z.category === 'structural' || z.category === 'electrical' ? 'text-bad' : 'text-accent-strong'"><Icon :name="ICON[z.category]" :size="16" /></span>
+            <div class="min-w-0 flex-1">
+              <p class="eyebrow !text-accent-strong">{{ $t(`assess.category.${z.category}`) }} ({{ $t(`assess.certainty.${z.certainty}`) }})</p>
+              <p class="mt-0.5 font-semibold text-ink">{{ z.seen_or_reported }}</p>
+              <p v-if="z.why_it_matters" class="mt-1 text-sm text-[var(--ink-2)]">{{ z.why_it_matters }}</p>
+              <blockquote v-if="z.sop_section" class="mt-3 rounded-lg border-l-2 border-accent bg-surface px-3.5 py-2.5 text-sm">
+                <p class="text-[var(--ink-2)]">“{{ z.sop_quote }}”</p>
+                <p class="mt-1 text-xs font-bold text-accent-strong">SOP {{ sectionLabel(z.sop_section) }}<span v-if="sectionTitle(z.sop_section)" class="font-normal text-muted"> · {{ sectionTitle(z.sop_section) }} · {{ $t('sop.checked') }}</span></p>
+              </blockquote>
+              <p v-if="z.hand_off_to" class="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1 text-sm">
+                <Icon name="users" :size="14" /><strong class="font-semibold">{{ $t('assess.handOff') }}:</strong> {{ z.hand_off_to }}
+              </p>
+            </div>
+          </li>
+        </ul>
 
-        <div>
-          <h3 class="mb-1.5 text-sm font-bold text-ink">{{ $t('assess.tasks') }}</h3>
-          <ol class="list-decimal space-y-1 pl-5 text-sm text-[var(--ink-2)]">
-            <li v-for="(x, i) in data.tasks" :key="i">{{ x }}</li>
-          </ol>
-        </div>
+        <h4 class="eyebrow mt-6 border-b border-line pb-2">{{ $t('assess.tasks') }}</h4>
+        <ol class="mt-3 grid gap-2 sm:grid-cols-2">
+          <li v-for="(x, i) in data.tasks" :key="i" class="flex items-center gap-2.5 rounded-lg border border-line bg-surface px-3 py-2.5 text-sm">
+            <Icon name="check" :size="14" class="shrink-0 text-accent-strong" /><span class="flex-1 text-ink">{{ x }}</span><span class="tabular-nums text-xs text-muted">{{ i + 1 }}</span>
+          </li>
+        </ol>
 
-        <dl class="divide-y divide-line border-t border-line text-sm">
-          <div class="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-[120px_1fr] sm:gap-3.5">
+        <dl class="mt-6 divide-y divide-line border-t border-line text-sm">
+          <div class="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-[150px_1fr] sm:gap-3.5">
             <dt class="font-bold text-ink">{{ $t('assess.tools') }}</dt>
             <dd class="text-[var(--ink-2)]">{{ data.tools.join(', ') }}</dd>
           </div>
-          <div class="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-[120px_1fr] sm:gap-3.5">
+          <div class="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-[150px_1fr] sm:gap-3.5">
             <dt class="font-bold text-ink">{{ $t('assess.crewSize') }}</dt>
             <dd class="text-[var(--ink-2)]">{{ data.crew_size_hours }}</dd>
           </div>
-          <div class="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-[120px_1fr] sm:gap-3.5">
+          <div class="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-[150px_1fr] sm:gap-3.5">
             <dt class="font-bold text-ink">{{ $t('assess.bulky') }}</dt>
-            <dd class="text-[var(--ink-2)]">{{ data.bulky_waste ? $t('assess.yes') : $t('assess.no') }}<span v-if="data.bulky_waste && data.bulky_items"> — {{ data.bulky_items }}</span></dd>
+            <dd class="text-[var(--ink-2)]">{{ data.bulky_waste ? $t('assess.yes') : $t('assess.no') }}<span v-if="data.bulky_waste && data.bulky_items">: {{ data.bulky_items }}</span></dd>
+          </div>
+          <div class="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-[150px_1fr] sm:gap-3.5">
+            <dt class="font-bold text-ink">{{ $t('assess.why') }}</dt>
+            <dd class="text-[var(--ink-2)]">{{ data.priority_reason }}</dd>
           </div>
         </dl>
-
-        <details class="fold border-t border-line pt-1">
-          <summary class="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-bold text-accent-strong">
-            <Icon name="right" :size="14" class="transition-transform [details[open]_&]:rotate-90" />{{ $t('assess.details') }}
-          </summary>
-          <div class="grid gap-2 border-l-2 border-line py-2 pl-3.5 text-sm text-[var(--ink-2)]">
-            <div><strong class="text-ink">{{ $t('assess.seen') }}:</strong> {{ data.seen_in_photo }}</div>
-            <div><strong class="text-ink">{{ $t('assess.fromNotes') }}:</strong> {{ data.from_notes }}</div>
-            <div><strong class="text-ink">{{ $t('assess.why') }}:</strong> {{ data.priority_reason }}</div>
-          </div>
-        </details>
       </template>
     </div>
   </article>

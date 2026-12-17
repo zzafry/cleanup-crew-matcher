@@ -108,6 +108,8 @@ const ms: typeof en = {
     assess: 'Nilai {n} rumah', missing: 'Sila tambah: {list}', fHouses: 'sekurang-kurangnya satu rumah', fRoster: 'senarai sukarelawan', fRules: 'peraturan pasukan',
   },
   assess: {
+    houses: 'Rumah', total: '{n} jumlah', jobCard: 'kad tugasan', all: 'Semua bahaya', glance: 'Ringkasan {id}', read: 'Apa yang dibaca AI',
+    nHazards: '{n} bahaya dijumpai', nCited: '{n} dipetik daripada SOP anda', nTasks: '{n} tugasan disenaraikan', nHandOffs: '{n} serahan ditetapkan', prioShort: { High: 'Tinggi', Medium: 'Sederhana', Low: 'Rendah' },
     details: 'Tunjuk butiran', progress: '{done} daripada {total} rumah dinilai', seen: 'Dilihat dalam gambar', fromNotes: 'Daripada catatan', tasks: 'Tugasan', tools: 'Peralatan',
     crewSize: 'Saiz pasukan & jam (anggaran)', bulky: 'Sisa pukal', why: 'Sebab keutamaan', hazards: 'Bahaya: sukarelawan tidak boleh mengendalikan',
     handOff: 'Serahkan kepada', noHazard: 'Tiada bahaya dilihat dalam gambar. Ini tidak bermakna rumah selamat. Ketua pasukan menyemak semasa tiba.',
