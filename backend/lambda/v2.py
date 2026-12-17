@@ -207,13 +207,28 @@ def settings_text(s):
             f"Max crew size {s.get('max_crew_size', 'not set')} including the team leader. Every crew needs: {roles}.")
 
 
-def bedrock_form(system, content, name, schema, max_tokens, client=bedrock):
-    """Haiku 4.5 in our account with a forced tool, so the answer is always a JSON form."""
-    resp = client.converse(
-        modelId=MODEL_ID, system=[{"text": system}], messages=[{"role": "user", "content": content}],
-        inferenceConfig={"maxTokens": max_tokens, "temperature": 0.2},
-        toolConfig={"tools": [{"toolSpec": {"name": name, "description": f"Return the {name.replace('_', ' ')}.", "inputSchema": {"json": schema}}}],
-                    "toolChoice": {"tool": {"name": name}}})
+class GuardrailBlocked(RuntimeError):
+    """The chat guardrail (S2) refused the user's words: a prompt attack or harmful text. No form came back."""
+
+
+def bedrock_form(system, content, name, schema, max_tokens, client=bedrock, guard=False):
+    """Haiku 4.5 in our account with a forced tool, so the answer is always a JSON form.
+    guard=True (S2): the chat guardrail checks the LAST text block, which must be the user's own words; our prompt, the SOP
+    and photos are not checked. If the guardrail itself is broken, app.converse answers without it, as the chat does."""
+    import app
+    req = dict(modelId=MODEL_ID, system=[{"text": system}], messages=[{"role": "user", "content": content}],
+               inferenceConfig={"maxTokens": max_tokens, "temperature": 0.2},
+               toolConfig={"tools": [{"toolSpec": {"name": name, "description": f"Return the {name.replace('_', ' ')}.", "inputSchema": {"json": schema}}}],
+                           "toolChoice": {"tool": {"name": name}}})
+    if guard and app.CHAT_GUARDRAIL_ID and client is bedrock:
+        last = max(i for i, b in enumerate(content) if "text" in b)
+        req["messages"][0]["content"] = [{"guardContent": {"text": {"text": b["text"]}}} if i == last else b for i, b in enumerate(content)]
+        req["guardrailConfig"] = {"guardrailIdentifier": app.CHAT_GUARDRAIL_ID, "guardrailVersion": "DRAFT"}
+        resp = app.converse(req)
+    else:
+        resp = client.converse(**req)
+    if resp.get("stopReason") == "guardrail_intervened":
+        raise GuardrailBlocked(name)
     if resp.get("stopReason") == "max_tokens":
         raise RuntimeError("answer cut off")
     data = next((b["toolUse"]["input"] for b in resp["output"]["message"]["content"] if "toolUse" in b), None)

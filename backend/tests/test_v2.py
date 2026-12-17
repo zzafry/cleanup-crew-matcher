@@ -174,6 +174,52 @@ class HazardFloor(unittest.TestCase):
         self.assertEqual(out[0]["seen_or_reported"], "Nota menyebut 'retak'")
 
 
+class FormGuardrail(unittest.TestCase):
+    """S2: bedrock_form(guard=True) screens only the user's words (the last text block) with the chat guardrail."""
+    FORM_OK = {"output": {"message": {"content": [{"toolUse": {"input": {"severity": "caution"}}}]}}, "stopReason": "tool_use"}
+    CONTENT = [{"text": "SOP text"}, {"cachePoint": {"type": "default"}}, {"image": {"format": "jpeg", "source": {"bytes": b"x"}}},
+               {"text": "## Team leader's report\nwet switchboard"}]
+
+    def setUp(self):
+        for patcher in (mock.patch.object(app, "CHAT_GUARDRAIL_ID", "gr-chat"), mock.patch.object(app.bedrock, "converse", return_value=self.FORM_OK)):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        self.converse = app.bedrock.converse
+
+    def form(self, guard=True):
+        return v2.bedrock_form("system", list(self.CONTENT), "hazard_check", {"type": "object"}, 400, guard=guard)
+
+    def test_only_the_users_words_are_checked(self):
+        self.assertEqual(self.form(), {"severity": "caution"})
+        req = self.converse.call_args.kwargs
+        self.assertEqual(req["guardrailConfig"], {"guardrailIdentifier": "gr-chat", "guardrailVersion": "DRAFT"})
+        sent = req["messages"][0]["content"]
+        self.assertEqual(sent[-1], {"guardContent": {"text": {"text": "## Team leader's report\nwet switchboard"}}})
+        self.assertEqual(sent[:3], self.CONTENT[:3])  # the SOP, cache point and photo are not checked
+        self.assertEqual(req["inferenceConfig"]["maxTokens"], 400)  # C2 unchanged
+
+    def test_a_block_raises(self):
+        self.converse.return_value = {"output": {"message": {"content": [{"text": "refused"}]}}, "stopReason": "guardrail_intervened"}
+        with self.assertRaises(v2.GuardrailBlocked):
+            self.form()
+
+    def test_a_broken_guardrail_set_up_still_answers_without_it(self):
+        from botocore.exceptions import ClientError
+        err = ClientError({"Error": {"Code": "ResourceNotFoundException", "Message": "no guardrail"}}, "Converse")
+        self.converse.side_effect = [err, self.FORM_OK]
+        self.assertEqual(self.form(), {"severity": "caution"})
+        retry = self.converse.call_args.kwargs
+        self.assertNotIn("guardrailConfig", retry)
+        self.assertEqual(retry["messages"][0]["content"][-1], {"text": "## Team leader's report\nwet switchboard"})
+
+    def test_no_guard_and_no_guardrail_id_mean_a_plain_call(self):
+        self.form(guard=False)
+        self.assertNotIn("guardrailConfig", self.converse.call_args.kwargs)
+        with mock.patch.object(app, "CHAT_GUARDRAIL_ID", ""):
+            self.form()
+        self.assertNotIn("guardrailConfig", self.converse.call_args.kwargs)
+
+
 class RosterImport(unittest.TestCase):
     def run_import(self, file, form):
         with mock.patch.object(v2, "bedrock_form", return_value=form) as bf:

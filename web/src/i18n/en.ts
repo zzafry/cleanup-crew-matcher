@@ -235,7 +235,7 @@ export default {
     hazard: 'Report a hazard', hazardLead: 'Seen something unsafe? Stop, step back, then report it here.',
     note: 'What did you find?', notePlaceholder: 'e.g. Water dripping into the kitchen switchboard', photo: 'Add a photo', photoChange: 'Change photo',
     send: 'Send report', checking: 'Checking with your safety SOP…',
-    stop_work: 'Stop work', caution: 'Take care', call: 'Call', sop: 'SOP {section}', aiOff: 'Checked by the safety rules only (AI not used).',
+    stop_work: 'Stop work', caution: 'Take care', call: 'Call', sop: 'SOP {section}', aiOff: 'Checked by the safety rules only (AI not used).', blocked: 'The safety filter held this report. It is saved as Stop work and the coordinator will check it.',
     floor: 'The safety rules set Stop work because the note mentions a {what} hazard.',
     cat: { electrical: 'electrical', gas: 'gas', structural: 'structural', chemical: 'chemical' },
     house: 'Your house', tasks: 'Tasks', tools: 'Bring', knownHazards: 'Known hazards: do not touch',
