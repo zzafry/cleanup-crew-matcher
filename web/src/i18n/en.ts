@@ -75,7 +75,7 @@ export default {
       privacy: 'Demo data stays in your browser',
     },
   },
-  stepsLabel: 'Steps', stepOf: 'Step {n} of {total}',
+  wizardTitle: 'Plan a clean-up', stepsLabel: 'Steps', stepOf: 'Step {n} of {total}',
   stepHints: [
     'Load demo photos, then add the demo roster and rules (or your own). Then press Assess.',
     'Review the findings for each house, especially the hazards. Then build the team plan.',

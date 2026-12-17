@@ -97,6 +97,7 @@ async function plan() {
   <div>
     <SiteHeader v-if="!appMode" wide />
     <main class="w-full pb-20 pt-6" :class="appMode ? '' : 'px-4 sm:px-7'">
+      <h1 class="sr-only">{{ appMode ? (op.opName || $t('op.untitled')) : $t('wizardTitle') }}</h1>
       <div v-if="appMode" class="mb-5 flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface p-3.5">
         <RouterLink to="/app/operations" class="btn-ghost min-h-10 px-3 text-sm"><Icon name="left" :size="16" />{{ $t('op.back') }}</RouterLink>
         <b class="min-w-0 flex-1 truncate">{{ op.opName || $t('op.untitled') }}</b>
@@ -122,11 +123,12 @@ async function plan() {
 
       <!-- Clean underline step trail -->
       <nav class="mb-5 border-b border-line pb-2" :aria-label="$t('stepsLabel')">
-        <ol class="slider flex gap-x-5 overflow-x-auto whitespace-nowrap">
+        <!-- Wraps instead of scrolling: on a phone every step stays visible (no hidden scrollbar) -->
+        <ol class="flex flex-wrap gap-x-5 gap-y-1">
           <li v-for="(s, i) in stepNames" :key="i">
             <button
               type="button"
-              class="min-h-11 border-0 bg-transparent px-0 text-sm transition-colors"
+              class="min-h-11 whitespace-nowrap border-0 bg-transparent px-0 text-sm transition-colors"
               :class="step === i + 1
                 ? 'font-bold text-ink underline decoration-[var(--accent)] decoration-2 underline-offset-8'
                 : reachable(i + 1)
