@@ -4,7 +4,10 @@ quote; code keeps a citation only if that quote really is in the SOP."""
 import re
 
 from app import BadRequest, arr, obj, S
-from prompts import SOP_CHAT_CITE as CHAT_CITE, SOP_CITE as CITE, SOP_PROMPT as PROMPT  # O3: every AI prompt is in prompts.py
+import prompts
+
+# O3: every AI prompt is in prompts.py. Kept under these names because v2.py and app.py read sop.PROMPT, sop.CITE, sop.CHAT_CITE.
+PROMPT, CITE, CHAT_CITE = prompts.SOP_PROMPT, prompts.SOP_CITE, prompts.SOP_CHAT_CITE
 
 MAX_CHARS = 100_000  # ~25k tokens: room for a long SOP and still well inside Claude's context
 MAX_SECTIONS = 300
