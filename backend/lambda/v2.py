@@ -22,6 +22,7 @@ from botocore.config import Config
 
 import engine
 import sop as sop_mod
+from prompts import ASSESS_PROMPT, PLAN_PROMPT, REPLAN_PROMPT, ROSTER_PROMPT  # O3: every AI prompt is in prompts.py
 from app import LANGUAGES, MODEL_ID, BadRequest, arr, bedrock, enum, obj, photo_blocks, S, B, text_field
 
 TABLE = os.environ.get("TABLE", "")
@@ -48,19 +49,6 @@ ASSESS = obj(
                     seen_or_reported=S, why_it_matters=S, hand_off_to=S,
                     sop_section={**S, "description": "SOP section id that covers this hazard, or empty"},
                     sop_quote={**S, "description": "short exact quote from that SOP section, or empty"})))
-
-ASSESS_PROMPT = """You help a flood-relief coordinator plan post-flood clean-up. You get ONE house: its photo and its notes.
-Write a job card and list its hazards.
-Job card: SEEN IN PHOTO only what is clearly visible ('unclear' otherwise; never guess behind walls, under floors or inside appliances);
-FROM NOTES what the notes add; TASKS for general volunteers only (nothing touching wiring, switches, sockets, appliance insides, gas or
-structural repairs); TOOLS; CREW SIZE AND HOURS as an estimate; BULKY WASTE (true if furniture, mattresses or similar must be hauled away);
-PRIORITY High/Medium/Low with a reason (babies, elderly, disabled residents raise priority).
-Hazards volunteers must not handle: electrical (sockets, wiring, switchboards, flooded appliances, power status), structural (cracks,
-sagging or stained ceilings, leaning walls, rotten or damaged floors, old wooden houses on stilts), gas (cylinders, stoves), health
-(rotting food, standing water, sharp debris). List a hazard ONLY when the photo or notes show a concrete sign of it at this house;
-do not list generic risks that every flooded house has. Write 'possible' unless the notes state it. Never say a house is safe. Never give repair
-instructions. HAND OFF TO follows the crew rules (for example a licensed electrician, the coordinator, the authorities).
-Use only the photo, notes and rules. Never invent residents, damage or details. Answer by calling the assess_house tool."""
 
 # Safety floor independent of the AI: notes text (or an instruction planted in it) can talk the model into leaving a hazard
 # out, and then engine.guard_plan never sees it. Code re-adds any hazard type the notes name. English and Malaysian Malay.
@@ -106,17 +94,6 @@ ROSTER = obj(["volunteers"], volunteers=arr(obj(
     certificates=arr(CERT), vehicle=enum("none", "motorbike", "bicycle", "car", "van", "lorry"),
     free_seats={"type": ["integer", "null"]}, availability_text=S,
     available_for_session=enum("yes", "no", "unclear"), lives_in=S)))
-
-ROSTER_PROMPT = """Extract every volunteer from the roster exactly as written. Do not judge eligibility; only record facts.
-- age: the number if one is given (for '18+' use 18 and age_exact false); null if blank. age_exact false unless a plain number is given.
-- roles: only what the roster says. 'team leader' only if the roster says team leader. A student, trainee or unlicensed person is not an electrician.
-- certificates: one per first-aid certificate or electrician licence, with the expiry as written. expired_stated true if the roster says expired.
-  A 'qualified' claim without a stated licence or expiry is a certificate with precision 'unknown'.
-- vehicle: their own transport. free_seats only if the roster gives a number.
-- available_for_session: compare their availability with the session below (weekday, date and hours).
-  'yes' if it covers the whole session (for a Sunday 08:00-12:00 session: "Sun 8am-12pm", "Sat, Sun", "Sunday" are yes);
-  'no' if it clearly does not ("Sun after 2pm only", "Sat only", "Sun only" on a Saturday); 'unclear' only if it is blank or truly ambiguous.
-Answer by calling the roster tool."""
 
 # M5: any roster file or a photo of a paper list -> rows in our roster columns (copied, not judged).
 COLUMNS = ["id", "name", "age", "role_or_skills", "certificate_or_licence", "transport", "free_seats", "available", "lives_in"]
@@ -202,26 +179,10 @@ PLAN = obj(["crews", "gaps"], crews=arr(obj(
     status=enum("ready", "not_ready"), missing={**S, "description": "what is missing if not_ready, else empty"})),
     gaps=arr(obj(["house_id", "what_is_needed"], house_id=S, what_is_needed=S)))
 
-PLAN_PROMPT = """Build volunteer crews for flood-hit houses, in priority order.
-The volunteer checks below were done by code and are final: use ONLY volunteers marked can_be_assigned, and give a member a role of
-team leader, first aider or electrician ONLY if that role is in their counts_as. Never put one person in two crews.
-Follow every hard rule and every crew rule. If a house cannot get a crew that meets all rules, mark it not_ready, say exactly what is
-missing, and you may list the members you would propose. Houses with possible structural damage are not_ready until checked when the
-rules say so. Transport: volunteers without their own transport may only travel beyond the stated distance in a crew member's vehicle
-with free seats. Keep every note to 12 words or fewer. Use only the people and facts given; never invent volunteers or qualifications."""
-
 # M9: change an existing plan with one instruction. The AI edits the crews; the code re-checks all of them afterwards.
 REPLAN = {**PLAN, "required": ["unavailable", "summary", *PLAN["required"]], "properties": {
     "unavailable": arr({**S, "description": "ids of volunteers the instruction says cannot come or must be removed"}),
     "summary": {**S, "description": "one line: what you changed"}, **PLAN["properties"]}}
-REPLAN_PROMPT = """You change an existing volunteer crew plan for flood-hit houses, following the coordinator's instruction.
-Change only what the instruction needs and keep every other crew exactly as it is (same crew letter, house and members).
-The volunteer checks below were done by code and are final: use ONLY volunteers marked can_be_assigned, and give a member a role of
-team leader, first aider or electrician ONLY if that role is in their counts_as. Never put one person in two crews.
-If the instruction asks for something that breaks a hard rule or crew rule, do not do it: keep the rule and say so in summary.
-Put in unavailable every volunteer the instruction says cannot come or must be taken out. Return every crew, changed or not.
-If a house cannot get a crew that meets all rules, mark it not_ready and say exactly what is missing.
-Keep every note to 12 words or fewer. Use only the people and facts given; never invent volunteers or qualifications."""
 MAX_INSTRUCTION = 500
 
 TASKS = ("assess_house", "plan_start", "job_status")
