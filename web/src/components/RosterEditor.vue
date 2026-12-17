@@ -116,7 +116,7 @@ const input = 'w-full min-w-0 rounded-lg border border-transparent bg-transparen
       </table>
     </div>
     <div v-if="!asText" class="mt-2 flex items-center gap-3 text-sm">
-      <button type="button" class="inline-flex items-center gap-1 font-semibold text-accent-strong hover:underline" @click="addRow"><Icon name="plus" :size="16" />{{ $t('roster.add') }}</button>
+      <button type="button" class="inline-flex min-h-11 items-center gap-1 font-semibold text-accent-strong hover:underline" @click="addRow"><Icon name="plus" :size="16" />{{ $t('roster.add') }}</button>
       <span v-if="unclear.size" class="text-warn">{{ $t('roster.unclearNote') }}</span>
       <span class="ml-auto text-muted">{{ $t('roster.count', { n: Math.max(0, rows.length - 1) }) }}</span>
     </div>

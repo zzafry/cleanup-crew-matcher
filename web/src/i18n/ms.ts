@@ -77,7 +77,7 @@ const ms: typeof en = {
       privacy: 'Data demo kekal dalam pelayar anda',
     },
   },
-  stepsLabel: 'Langkah', stepOf: 'Langkah {n} daripada {total}',
+  wizardTitle: 'Rancang pembersihan', stepsLabel: 'Langkah', stepOf: 'Langkah {n} daripada {total}',
   stepHints: [
     'Muatkan gambar demo, kemudian tambah senarai dan peraturan demo (atau anda sendiri). Kemudian tekan Nilai.',
     'Semak dapatan bagi setiap rumah, terutamanya bahaya. Kemudian bina pelan pasukan.',
