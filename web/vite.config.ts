@@ -48,9 +48,17 @@ export default defineConfig(({ mode }) => {
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,jpg,svg,csv,txt,json}'],
-        globIgnores: ['**/heic-to-*.js'], // 3 MB and rarely needed: fetched only when a HEIC photo is added
+        globIgnores: [
+          '**/heic-to-*.js', // 3 MB and rarely needed: fetched only when a HEIC photo is added
+          // Landing photos (~1.5 MB) are not needed for the offline demo; they are cached when a page shows them (below).
+          '**/demo/ba/**',
+          '**/demo/paper_list.jpg', // not used by the app
+        ],
         navigateFallback: 'index.html',
-        runtimeCaching: [{ urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\//, handler: 'StaleWhileRevalidate', options: { cacheName: 'fonts' } }],
+        runtimeCaching: [
+          { urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\//, handler: 'StaleWhileRevalidate', options: { cacheName: 'fonts' } },
+          { urlPattern: /\/demo\/ba\//, handler: 'CacheFirst', options: { cacheName: 'landing-photos', expiration: { maxEntries: 8 } } },
+        ],
       },
     })],
     server: target ? {

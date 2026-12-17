@@ -307,6 +307,9 @@ h1, h2, h3, h4 { font-family: var(--font-display); }
   transition-delay: var(--d, 0ms);
 }
 .hero-entered .hero-anim { opacity: 1; transform: none; }
+/* The headline is the page's main content: visible from the first paint, so it only slides (no fade from 0) */
+.hero-rise { transform: translateY(16px); transition: transform 680ms var(--ease-out); }
+.hero-entered .hero-rise { transform: none; }
 
 .reveal {
   opacity: 0; transform: translateY(18px);
@@ -395,7 +398,7 @@ details.fold[open] > :not(summary) { animation: fold-in 0.28s var(--ease-out); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
-  .reveal, .hero-anim { opacity: 1 !important; transform: none !important; }
+  .reveal, .hero-anim, .hero-rise { opacity: 1 !important; transform: none !important; }
   .scroll-progress { display: none !important; }
 }
 /* Glass falls back to solid panels when blur is missing or the user wants less transparency / more contrast */

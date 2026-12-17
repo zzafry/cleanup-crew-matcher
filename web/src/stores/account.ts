@@ -1,4 +1,5 @@
 import { signOut as amplifySignOut } from 'aws-amplify/auth'
+import '../lib/amplify' // configures Amplify before signOut (signed-in screens only)
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { OfflineError } from '../lib/api'

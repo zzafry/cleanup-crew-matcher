@@ -8,6 +8,7 @@ import { useRouter } from 'vue-router'
 import Icon from '../components/Icon.vue'
 import SiteHeader from '../components/SiteHeader.vue'
 import { authReady } from '../lib/auth'
+import '../lib/amplify' // configures Amplify for the Authenticator
 import { toastError } from '../lib/toast'
 
 // M4: Amplify's sign-in / sign-up / forgot-password screens (sign-up needs no emailed code: infra presignup trigger).
