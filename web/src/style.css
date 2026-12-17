@@ -195,13 +195,12 @@ h1, h2, h3, h4 { font-family: var(--font-display); }
   &:hover { background: var(--lg-tint-2); }
 }
 
-/* Signed-in background: a faint kampung skyline with a dotted flood waterline, fixed to the bottom of the screen.
-   One colour (the coral accent at 14 %); purely decorative. */
+/* Signed-in background: a flat, layered kampung skyline (flats and shophouses behind; terrace, kampung house on stilts,
+   flat-roof, A-frame and gable houses in front, with cut-out windows) over a soft water band, fixed to the bottom.
+   One colour: the coral accent at 5-12 %; purely decorative. */
 .kampung-skyline {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='160' viewBox='0 0 480 160' fill='none' stroke='%23C23E2B' stroke-opacity='.14' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M10 110 50 78l40 32M18 104v38h64v-38M42 142v-20h16v20M100 102l30-24 30 24M106 98v44h48V98M124 142v-16h12v16M128 78V66h6v8M175 114l35-30 35 30M182 108v34h56v-34M200 120h20v10h-20zM205 142v-6M255 104l25-20 25 20M260 100v42h40v-42M274 142v-14h12v14M320 112l38-30 38 30M326 106v36h64v-36M344 142v-18h14v18M368 120h14v10h-14zM405 100l30-26 30 26M411 96v46h48V96M429 142v-16h12v16M260 142v8M300 142v8M411 142v8M459 142v8'/%3E%3Cpath d='M0 150c20-6 40 6 60 0s40-6 60 0 40 6 60 0 40-6 60 0 40 6 60 0 40-6 60 0 40 6 60 0 40-6 60 0' stroke-dasharray='2 6'/%3E%3C/svg%3E");
-  background-repeat: repeat-x;
-  background-position: bottom;
-  background-size: 480px 160px;
+  height: clamp(200px, 26vh, 320px);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='240' viewBox='0 0 1200 240'%3E%3Cpath d='M0 210V100h70v110z M85 210V60h46v150z M150 210V115h90v95z M300 210V80h60v130z M372 210V45h40v165z M470 210V110h110v100z M640 210V70h50v140z M705 210V95h80v115z M840 210V50h44v160z M900 210V118h100v92z M1030 210V75h60v135z M1100 210V105h90v105z' fill='%23C23E2B' fill-opacity='.05'/%3E%3Cpath d='M20 210V152l30.0 -34 30.0 34V210zM34 170h10v10h-10zM56 170h10v10h-10zM44 190h12v20h-12z M80 210V152l30.0 -34 30.0 34V210zM94 170h10v10h-10zM116 170h10v10h-10zM104 190h12v20h-12z M190 184V146l58-40 58 40V184zM210 156h14v12h-14zM272 156h14v12h-14zM240 160h16v24h-16z M196 184h5v26h-5z M230 184h5v26h-5z M262 184h5v26h-5z M295 184h5v26h-5z M230 184h36l8 26h-52z M340 210V136l110-16V210zM356 150h46v26h-46zM416 160h18v50h-18z M480 210V114h84v96zM492 128h16v16h-16zM516 128h16v16h-16zM540 128h12v16h-12zM494 170h22v40h-22zM528 170h22v30h-22z M590 210V150l36.0 -30 36.0 30V210zM602 168h14v14h-14zM636 168h14v14h-14zM620 186h12v24h-12z M690 210l40-78 40 78zM722 170h16v22h-16z M790 188V156l46-30 46 30V188zM806 162h12v12h-12zM854 162h12v12h-12z M796 188h5v22h-5z M834 188h5v22h-5z M872 188h5v22h-5z M900 210V156l29.0 -26 29.0 26V210zM912 174h10v10h-10zM936 174h10v10h-10zM924 192h10v18h-10z M958 210V156l29.0 -26 29.0 26V210zM970 174h10v10h-10zM994 174h10v10h-10zM982 192h10v18h-10z M1016 210V156l29.0 -26 29.0 26V210zM1028 174h10v10h-10zM1052 174h10v10h-10zM1040 192h10v18h-10z M1090 210V132h96v78zM1102 146h30v20h-30zM1146 146h30v20h-30zM1124 180h14v30h-14z' fill='%23C23E2B' fill-opacity='.1' fill-rule='evenodd'/%3E%3Cpath d='M0 210h1200' stroke='%23C23E2B' stroke-opacity='.12' stroke-width='1.5'/%3E%3Cpath d='M0 214c60-8 120 8 200 0s140-8 200 0 140 8 200 0 140-8 200 0 140 8 200 0 140-8 200 0V240H0z' fill='%23C23E2B' fill-opacity='.07'/%3E%3C/svg%3E") repeat-x bottom / auto 100%;
 }
 @media print { .kampung-skyline { display: none; } }
 

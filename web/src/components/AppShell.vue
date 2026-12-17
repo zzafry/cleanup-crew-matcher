@@ -72,7 +72,7 @@ const menu = ref(false)
       <ShellNav :narrow="narrow" class="flex flex-1 flex-col" />
     </aside>
 
-    <div class="kampung-skyline pointer-events-none fixed inset-x-0 bottom-0 z-0 h-40" aria-hidden="true" />
+    <div class="kampung-skyline pointer-events-none fixed inset-x-0 bottom-0 z-0" aria-hidden="true" />
     <main class="relative z-10 min-w-0 p-4 md:px-10 md:py-5">
       <div class="mb-6 hidden items-center justify-between gap-4 border-b border-line pb-4 md:flex">
         <nav :aria-label="$t('shell.breadcrumb')" class="min-w-0">
