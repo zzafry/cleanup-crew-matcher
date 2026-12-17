@@ -7,6 +7,12 @@ import { useOperation } from '../../stores/operation'
 const op = useOperation()
 const { t } = useI18n()
 const copied = ref('')
+const starting = ref(false)
+async function startMission() {
+  starting.value = true
+  try { await op.startMission() } catch (e) { toastError((e as Error).message) }
+  starting.value = false
+}
 async function copy(key: string, text: string) {
   // the clipboard can be refused by the browser, and does not exist at all on an insecure origin
   try { await navigator.clipboard.writeText(text) } catch { toastError(t('toast.copyFailed')); return }
@@ -45,6 +51,20 @@ async function copy(key: string, text: string) {
         </div>
       </article>
     </div>
+
+    <section v-if="op.briefings.length" class="glass rounded-2xl p-5" aria-labelledby="h-mission">
+      <h2 id="h-mission" class="text-lg font-bold">{{ $t('mission.title') }}</h2>
+      <template v-if="op.opId">
+        <p class="mt-1 max-w-[65ch] text-sm text-[var(--ink-2)]">{{ op.missionStarted ? $t('brief.missionDone') : $t('mission.lead') }}</p>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <button v-if="!op.missionStarted" class="btn-primary" :disabled="starting" @click="startMission">
+            {{ starting ? $t('mission.starting') : $t('mission.start') }}
+          </button>
+          <RouterLink v-else :to="`/app/operations/${op.opId}/mission`" class="btn-primary">{{ $t('brief.missionOpen') }}</RouterLink>
+        </div>
+      </template>
+      <p v-else class="mt-1 text-sm text-muted">{{ $t('brief.missionDemo') }}</p>
+    </section>
 
     <div class="action-bar sm:mr-auto">
       <p v-if="op.briefStatus.status === 'error'" class="w-full px-2 text-sm font-semibold text-bad" role="alert">{{ op.briefStatus.error }}</p>

@@ -2,7 +2,7 @@ export type Lang = 'English' | 'Malay'
 
 export interface Settings {
   date: string; start: string; end: string; min_age: number; exact_age_required: boolean; max_crew_size: number
-  required_roles: string[]; other_needs?: string[]; structural_not_ready: boolean; electrical_needs_electrician: boolean; bulky_needs_vehicle: boolean
+  required_roles: string[]; other_needs?: string[]; state?: string; district?: string; structural_not_ready: boolean; electrical_needs_electrician: boolean; bulky_needs_vehicle: boolean
 }
 
 export interface HouseInput { id: string; notes: string; photoName: string; photoData: string; photoUrl: string; credit?: string; photoKey?: string }
@@ -28,3 +28,17 @@ export interface Plan {
 export interface Briefing { crew: string; house_id: string; message: string }
 export interface Sop { title: string; sections: { id: string; title: string; text: string }[] } // M6
 export interface ChatMsg { role: 'user' | 'assistant'; content: string }
+
+// Mission Day (backend/lambda/org.py): one approved crew's live record, as the board and the team-leader link see it
+export type LiveStatus = 'not_started' | 'on_site' | 'done' | 'need_help'
+export interface HazardCheck {
+  at: number; note: string; severity: 'stop_work' | 'caution'; category: string; action: string; call: string
+  sop_section: string; sop_quote: string; by_ai: boolean; floor?: string
+}
+export interface LiveCrew {
+  crew_id: string; status: LiveStatus; status_at: number; updated: number; expires: number
+  snapshot: { crew: string; house_id: string; day: string; area: string; tasks: string[]; tools: string[]; hazards: Hazard[]; members: { id: string; name: string; role: string }[] }
+  people: Record<string, { in?: number; out?: number }>
+  hazards: HazardCheck[]
+  token?: string // the board only
+}

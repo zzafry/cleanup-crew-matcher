@@ -310,6 +310,9 @@ def handler(event, context):
         if event.get("resource") == "/org":  # signed-in organisation data (M4), see org.py
             import org
             return reply(*org.run(event, body))
+        if body.get("task") in ("field_get", "field_update", "field_hazard"):  # Mission Day links, see org.py (it masks the note itself)
+            import org
+            return reply(*org.field_run(body))
         hidden = {"pii_masked": n} if (n := pii.mask_body(body)) else {}  # M7: before anything reaches the AI
         if body.get("task") in V2_TASKS:
             import v2  # imported lazily: v2 builds on this module

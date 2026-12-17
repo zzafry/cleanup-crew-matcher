@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, reactive, ref } from 'vue'
 import { api, OfflineError, sleep } from '../lib/api'
 import { briefing, type T } from '../lib/briefing'
-import { crewTitle } from '../lib/crew'
+import { crewTitle, fieldUrl } from '../lib/crew'
 import { i18n } from '../i18n'
 import { DEMO_SETS, nextSunday, SUNDAY, type DemoSet } from '../lib/demo'
 import { toJpegBase64 } from '../lib/image'
@@ -180,6 +180,22 @@ export const useOperation = defineStore('operation', () => {
     Object.assign(briefStatus, { status: 'done', error: '' })
   }
 
+  // Mission Day: one private team-leader link per approved crew (backend/lambda/org.py), added to each briefing.
+  const missionStarted = computed(() => briefings.value.some((b) => b.message.includes('#/f/')))
+  async function startMission() {
+    await save() // the server builds the links from the saved operation
+    if (!opId.value || saving.status === 'error') return
+    const { links } = await orgApi<{ links: Record<string, string> }>('mission_start', { id: opId.value })
+    const label = i18n.global.t('wa.mission')
+    briefings.value = briefings.value.map((b) => {
+      const token = links[crewKey(b)]
+      if (!token) return b
+      const line = `📲 ${label}: ${fieldUrl(token)}`
+      return { ...b, message: /📲 .*#\/f\/[0-9a-f]+/.test(b.message) ? b.message.replace(/📲 .*#\/f\/[0-9a-f]+/, line) : `${b.message}\n\n${line}` }
+    })
+    await save()
+  }
+
   async function ask(question: string) {
     chat.value.push({ role: 'user', content: question })
     chat.value = chat.value.slice(-21) // the backend accepts at most 21 turns, starting with the user
@@ -301,6 +317,6 @@ export const useOperation = defineStore('operation', () => {
     opId, opName, saving, offlineAt, status, save, open, startNew, snapshot, restore,
     houses, roster, rules, settings, lang, assessments, job, plan, approved, briefings, briefStatus, chat,
     assessedList, allAssessed, approvedCrews, crewKey, crewTitle: (c: { crew: string; house_id: string }) => crewTitle(c, i18n.global.t('wa.team')),
-    addPhotos, removeHouse, loadDemo, resetResults, assessAll, assessOne, buildPlan, replan, toggleApprove, writeBriefings, ask,
+    addPhotos, removeHouse, loadDemo, resetResults, assessAll, assessOne, buildPlan, replan, toggleApprove, writeBriefings, ask, missionStarted, startMission,
   }
 })

@@ -16,7 +16,7 @@ The crew snapshot the link shows (house, tasks, hazards, member names and roles,
 Signed-in (coordinator), new actions in `org.py` behind the Cognito JWT (`/org`):
 - `mission_start {op_id}`: requires approved crews; writes one `FIELD#` and one `LIVE#` per crew; returns `{crew_id: token}`.
 - `mission_board {op_id}`: returns all `LIVE#<op_id>#` records.
-- DUN / Parlimen: stored in the operation's `settings` (existing `save_item`), no new action.
+- State and district (Daerah): stored in the operation's `settings` (existing `save_item`), no new action.
 
 Public (team leader), new tasks on `/invoke` (existing API key + usage plan: 5 rps, 600/day, T2):
 - `field_get {token}`: returns the crew snapshot and its live record.

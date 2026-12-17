@@ -8,6 +8,9 @@ export function crewTitle(c: { crew: string; house_id: string }, team = 'Team') 
   return namesHouse ? name : `${name} · ${c.house_id}`
 }
 
+// A team leader's Mission Day link (FieldPage); hash routes, so it works on S3 + CloudFront without rewrites
+export const fieldUrl = (token: string) => `${location.origin}${location.pathname}#/f/${token}`
+
 // The 18 volunteers of the demo roster (public/demo/roster_B.csv). Each has a drawn profile picture in
 // public/demo/crew/, redrawn by scripts/make-crew-avatars.mjs.
 const DEMO_CREW = new Map(Object.entries({
