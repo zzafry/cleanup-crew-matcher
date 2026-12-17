@@ -8,8 +8,8 @@ const stats = computed(() =>
   (tm('landing.stats') as Record<'v' | 'l', Msg>[]).map((s) => ({ v: rt(s.v), l: rt(s.l) })),
 )
 
-const VIDEO = 'demo/cleanup-crew-demo.mp4'
-const POSTER = 'demo/cleanup-crew-demo-poster.jpg'
+const VIDEO = 'demo/cleanup-crew-promo.mp4' // 30-second promo film (has sound)
+const POSTER = 'demo/cleanup-crew-promo-poster.jpg'
 const videoEl = ref<HTMLVideoElement>()
 const playing = ref(false)
 const currentTime = ref('0:00')
@@ -22,6 +22,7 @@ function fmt(sec: number) {
 function playVideo() {
   if (!videoEl.value) return
   videoEl.value.controls = true
+  videoEl.value.muted = false // the film has sound; pressing Play is the user's choice to hear it
   videoEl.value.play().catch(() => {})
 }
 
