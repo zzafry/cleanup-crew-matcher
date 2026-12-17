@@ -73,6 +73,9 @@ class FakeS3:
         for o in Delete["Objects"]:
             self.objects.discard(o["Key"])
 
+    def delete_object(self, Bucket, Key):
+        self.objects.discard(Key)
+
 
 def event(sub, email):
     return {"requestContext": {"authorizer": {"claims": {"sub": sub, "email": email}}}}
@@ -441,6 +444,41 @@ class HazardCheckTest(MissionCase):
         op = next(k[1].split("#")[1] for k in self.table.items if k[1].startswith("LIVE#"))
         crew = self.call(self.ALICE, "mission_board", id=op)[1]["crews"][0]
         self.assertEqual(crew["hazards"][0]["severity"], "stop_work")
+
+
+
+class SopFileTest(OrgCase):
+    """The SOP's original file (Figma "Original PDF" view): private, only this organisation's, gone with the SOP."""
+    def test_upload_is_a_size_limited_post_under_the_org(self):
+        o1 = self.make_org(self.ALICE, "NGO A")
+        status, up = self.call(self.ALICE, "sop_file_upload", ext="pdf")
+        self.assertEqual(status, 200)
+        self.assertRegex(up["key"], rf"^sop/{o1}/[a-f0-9]{{32}}\.pdf$")
+        self.assertIn(["content-length-range", 1, org.MAX_SOP_FILE], self.s3.post_policy["Conditions"])
+        self.assertEqual(self.call(self.ALICE, "sop_file_upload", ext="exe")[0], 400)
+
+    def test_only_own_file_can_be_saved_or_opened(self):
+        self.make_org(self.ALICE, "NGO A")
+        o2 = self.make_org(self.BOB, "NGO B")
+        theirs = f"sop/{o2}/{'c' * 32}.pdf"
+        self.assertEqual(self.call(self.ALICE, "save", kind="sop", name="SOP", data={"sections": [], "fileKey": theirs})[0], 403)
+        self.assertEqual(self.call(self.ALICE, "sop_file_url", key=theirs)[0], 403)
+        _, up = self.call(self.BOB, "sop_file_upload", ext="pdf")
+        status, out = self.call(self.BOB, "sop_file_url", key=up["key"], download=True, name='SOP "v2".pdf')
+        self.assertEqual(status, 200)
+        self.assertIn(up["key"], out["url"])
+
+    def test_deleting_the_sop_or_org_deletes_the_file(self):
+        self.make_org(self.ALICE, "NGO A")
+        _, up = self.call(self.ALICE, "sop_file_upload", ext="pdf")
+        self.s3.objects.add(up["key"])
+        _, saved = self.call(self.ALICE, "save", kind="sop", name="SOP", data={"title": "SOP", "sections": [], "fileKey": up["key"]})
+        self.call(self.ALICE, "delete", kind="sop", id=saved["id"])
+        self.assertNotIn(up["key"], self.s3.objects)
+        _, up = self.call(self.ALICE, "sop_file_upload", ext="pdf")
+        self.s3.objects.add(up["key"])
+        self.call(self.ALICE, "delete_org", confirm="DELETE")
+        self.assertNotIn(up["key"], self.s3.objects)
 
 
 if __name__ == "__main__":

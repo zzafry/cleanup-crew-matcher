@@ -14,6 +14,7 @@ Table layout (AppTable, single table):
   ORG#<id>        / LIVE#<op_id>#<crew>|<house>            -> token, crew snapshot, status, people, hazards (Mission Day)
   FIELD#<token>   / FIELD         -> org_id, op_id, crew_id   (a team leader's link; both rows expire with TTL)
 Photos: S3 key org/<org_id>/<uuid>.jpg, uploaded and read with short-lived presigned URLs; deleted after 30 days.
+SOP originals: S3 key sop/<org_id>/<uuid>.<ext>, the file the SOP sections were read from; kept until the SOP or org is deleted.
 """
 import json
 import os
@@ -38,6 +39,9 @@ KINDS = {"roster": "ROSTER", "rules": "RULES", "op": "OP", "sop": "SOP"}
 ID = re.compile(r"^[a-f0-9]{32}$")
 MYT = timezone(timedelta(hours=8))
 LINK_HOURS = 24  # a team leader's link works until 24 h after the operation's end time
+MAX_SOP_FILE = 10_000_000  # bytes: a long SOP PDF; refused by S3 above this (presigned POST policy)
+SOP_TYPES = {"pdf": "application/pdf", "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+             "doc": "application/msword", "txt": "text/plain", "md": "text/markdown", "jpg": "image/jpeg", "png": "image/png"}
 MAX_PHOTO = 3_000_000  # bytes; S3 itself refuses a bigger upload (presigned POST policy below)
 
 
@@ -231,6 +235,8 @@ def save_item(user, m, body):
     if prefix == "OP":  # photos must be this organisation's uploads
         for h in data.get("houses", []):
             check_photo_key(m, h.get("photoKey"))
+    if prefix == "SOP" and data.get("fileKey") is not None:  # the original file must be this organisation's upload
+        check_sop_key(m, data["fileKey"])
     raw = json.dumps(data, ensure_ascii=False)
     if len(raw.encode()) > MAX_ITEM:
         raise BadInput("This is too large to save. Use fewer houses or shorter notes.")
@@ -265,6 +271,8 @@ def delete_item(user, m, body):
     _table.delete_item(Key=key)
     if prefix == "OP":  # its team-leader links stop working with it
         drop_mission(m["org_id"], iid)
+    if prefix == "SOP" and (file_key := json.loads(item.get("data", "{}")).get("fileKey")):
+        _s3.delete_object(Bucket=PHOTOS, Key=file_key)
     audit(m["org_id"], user, f"deleted {body['kind']}", item.get("name", ""))
     return {"deleted": iid}
 
@@ -295,6 +303,30 @@ def photo_upload(user, m, body):
                                            Conditions=[{"Content-Type": "image/jpeg"}, ["content-length-range", 1, MAX_PHOTO]])
         out.append({"key": key, "url": post["url"], "fields": post["fields"]})
     return {"uploads": out}
+
+
+def check_sop_key(m, key):
+    if not isinstance(key, str) or not re.match(rf"^sop/{re.escape(m['org_id'])}/[a-f0-9]{{32}}\.({'|'.join(SOP_TYPES)})$", key):
+        raise Forbidden
+
+
+def sop_file_upload(user, m, body):
+    """A presigned POST for the SOP's original file (the Figma 'Original PDF' view and download)."""
+    ext = str(body.get("ext") or "").lower()
+    if ext not in SOP_TYPES:
+        raise BadInput(f"'ext' must be one of: {', '.join(SOP_TYPES)}.")
+    key = f"sop/{m['org_id']}/{uuid.uuid4().hex}.{ext}"
+    post = _s3.generate_presigned_post(PHOTOS, key, Fields={"Content-Type": SOP_TYPES[ext]}, ExpiresIn=600,
+                                       Conditions=[{"Content-Type": SOP_TYPES[ext]}, ["content-length-range", 1, MAX_SOP_FILE]])
+    return {"key": key, "url": post["url"], "fields": post["fields"]}
+
+
+def sop_file_url(user, m, body):
+    key = body.get("key")
+    check_sop_key(m, key)
+    name = re.sub(r"[^\w. -]", "", str(body.get("name") or "safety-sop"))[:80] or "safety-sop"
+    disposition = f'{"attachment" if body.get("download") else "inline"}; filename="{name}"'
+    return {"url": _s3.generate_presigned_url("get_object", Params={"Bucket": PHOTOS, "Key": key, "ResponseContentDisposition": disposition}, ExpiresIn=3600)}
 
 
 def photo_urls(user, m, body):
@@ -561,17 +593,19 @@ def delete_org(user, m, body):
             elif i["sk"] == "LINK":  # an old volunteer sign-up link (feature removed): delete its lookup row too
                 batch.delete_item(Key={"pk": f"SIGNUP#{i['token']}", "sk": "LINK"})
     paginator = _s3.get_paginator("list_objects_v2")
-    for page in paginator.paginate(Bucket=PHOTOS, Prefix=f"org/{org_id}/"):
-        objs = [{"Key": o["Key"]} for o in page.get("Contents", [])]
-        if objs:
-            _s3.delete_objects(Bucket=PHOTOS, Delete={"Objects": objs})
+    for prefix in (f"org/{org_id}/", f"sop/{org_id}/"):  # photos and SOP originals
+        for page in paginator.paginate(Bucket=PHOTOS, Prefix=prefix):
+            objs = [{"Key": o["Key"]} for o in page.get("Contents", [])]
+            if objs:
+                _s3.delete_objects(Bucket=PHOTOS, Delete={"Objects": objs})
     return {"deleted": org_id}
 
 
 NO_ORG = {"me": me, "create_org": create_org, "join": join}
 WITH_ORG = {"members": members, "invite": invite, "remove_member": remove_member, "list": list_items, "get": get_item,
             "save": save_item, "delete": delete_item, "audit": audit_log, "photo_upload": photo_upload,
-            "photo_urls": photo_urls, "delete_org": delete_org, "mission_start": mission_start, "mission_board": mission_board}
+            "photo_urls": photo_urls, "delete_org": delete_org, "mission_start": mission_start, "mission_board": mission_board,
+            "sop_file_upload": sop_file_upload, "sop_file_url": sop_file_url}
 
 
 def run(event, body):

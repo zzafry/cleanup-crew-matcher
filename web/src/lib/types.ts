@@ -26,7 +26,7 @@ export interface Plan {
   replan?: { instruction: string; summary: string }
 }
 export interface Briefing { crew: string; house_id: string; message: string }
-export interface Sop { title: string; sections: { id: string; title: string; text: string }[] } // M6
+export interface Sop { title: string; sections: { id: string; title: string; text: string }[]; fileKey?: string; fileName?: string } // M6; fileKey: the original file in S3
 export interface ChatMsg { role: 'user' | 'assistant'; content: string }
 
 // Mission Day (backend/lambda/org.py): one approved crew's live record, as the board and the team-leader link see it
