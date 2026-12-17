@@ -11,6 +11,8 @@ Table layout (AppTable, single table):
   ORG#<id>        / INVITE#<email>                          (same invitation, listed per organisation)
   ORG#<id>        / ROSTER#<id> | RULES#<id> | OP#<id>     (saved data)
   ORG#<id>        / AUDIT#<time>#<rand>                    (who did what)
+  ORG#<id>        / LIVE#<op_id>#<crew>|<house>            -> token, crew snapshot, status, people, hazards (Mission Day)
+  FIELD#<token>   / FIELD         -> org_id, op_id, crew_id   (a team leader's link; both rows expire with TTL)
 Photos: S3 key org/<org_id>/<uuid>.jpg, uploaded and read with short-lived presigned URLs; deleted after 30 days.
 """
 import json
@@ -20,6 +22,7 @@ import re
 import secrets
 import time
 import uuid
+from datetime import datetime, timedelta, timezone
 
 import boto3
 from boto3.dynamodb.conditions import Key
@@ -33,6 +36,8 @@ _s3 = boto3.client("s3", config=Config(signature_version="s3v4", s3={"addressing
 MAX_ITEM = 350_000  # DynamoDB items are limited to 400 KB
 KINDS = {"roster": "ROSTER", "rules": "RULES", "op": "OP", "sop": "SOP"}
 ID = re.compile(r"^[a-f0-9]{32}$")
+MYT = timezone(timedelta(hours=8))
+LINK_HOURS = 24  # a team leader's link works until 24 h after the operation's end time
 MAX_PHOTO = 3_000_000  # bytes; S3 itself refuses a bigger upload (presigned POST policy below)
 
 
@@ -254,6 +259,8 @@ def delete_item(user, m, body):
     if not item:
         raise BadInput("Not found.")
     _table.delete_item(Key=key)
+    if prefix == "OP":  # its team-leader links stop working with it
+        drop_mission(m["org_id"], iid)
     audit(m["org_id"], user, f"deleted {body['kind']}", item.get("name", ""))
     return {"deleted": iid}
 
@@ -297,6 +304,75 @@ def photo_urls(user, m, body):
 
 # ---------- delete everything (PDPA) ----------
 
+def op_end(settings):
+    """The operation's end as epoch seconds (date and end time are Malaysian time); None if not set."""
+    try:
+        day = datetime.strptime(f"{settings.get('date', '')} {settings.get('end', '')}", "%Y-%m-%d %H:%M")
+    except (TypeError, ValueError):
+        return None
+    return int(day.replace(tzinfo=MYT).timestamp())
+
+
+def crew_snapshot(crew, card):
+    """What a team leader's link may show: their house, work, hazards and team. No notes, phone or IC numbers."""
+    card = card if isinstance(card, dict) else {}
+    keep = ("category", "certainty", "seen_or_reported", "why_it_matters", "hand_off_to", "sop_section", "sop_quote")
+    return {"crew": str(crew.get("crew", ""))[:40], "house_id": str(crew.get("house_id", ""))[:40], "day": str(crew.get("day", ""))[:40],
+            "area": str(card.get("area", ""))[:120], "tasks": [str(t)[:300] for t in card.get("tasks") or []][:20],
+            "tools": [str(t)[:120] for t in card.get("tools") or []][:20],
+            "hazards": [{k: str(h.get(k, ""))[:400] for k in keep} for h in card.get("hazards") or [] if isinstance(h, dict)][:10],
+            "members": [{"id": str(p.get("id", ""))[:20], "name": str(p.get("name", ""))[:60], "role": str(p.get("role", ""))[:60]}
+                        for p in crew.get("members") or [] if isinstance(p, dict)][:12]}
+
+
+def mission_start(user, m, body):
+    """Mission Day: one private link per approved crew. Pressing it again keeps the same links and progress."""
+    iid = item_id(body)
+    item = _table.get_item(Key={"pk": org_key(m["org_id"]), "sk": f"OP#{iid}"}).get("Item")
+    if not item:
+        raise BadInput("Not found.")
+    data = json.loads(item.get("data", "{}"))
+    approved = set(data.get("approved") or [])
+    crews = [c for c in ((data.get("plan") or {}).get("crews") or [])
+             if isinstance(c, dict) and c.get("status") == "ready" and f"{c.get('crew')}|{c.get('house_id')}" in approved]
+    if not crews:
+        raise BadInput("Approve at least one ready team first.")
+    expires = max(op_end(data.get("settings") or {}) or 0, now()) + LINK_HOURS * 3600
+    cards = data.get("assessments") or {}
+    links = {}
+    for c in crews:
+        crew_id = f"{c['crew']}|{c['house_id']}"[:90]
+        key = {"pk": org_key(m["org_id"]), "sk": f"LIVE#{iid}#{crew_id}"}
+        live = _table.get_item(Key=key).get("Item")
+        token = live["token"] if live else secrets.token_hex(16)  # 128 random bits
+        _table.put_item(Item={"pk": f"FIELD#{token}", "sk": "FIELD", "org_id": m["org_id"], "op_id": iid, "crew_id": crew_id, "expires": expires})
+        _table.put_item(Item={**key, "token": token, "crew_id": crew_id, "snapshot": json.dumps(crew_snapshot(c, cards.get(c["house_id"])), ensure_ascii=False),
+                              "status": live.get("status", "not_started") if live else "not_started", "status_at": live.get("status_at", 0) if live else 0,
+                              "people": live.get("people", "{}") if live else "{}", "hazards": live.get("hazards", "[]") if live else "[]",
+                              "updated": live.get("updated", now()) if live else now(), "expires": expires})
+        links[crew_id] = token
+    audit(m["org_id"], user, "started Mission Day", item.get("name", ""))
+    return {"links": links, "expires": expires}
+
+
+def live_view(row):
+    return {"crew_id": row["crew_id"], "token": row["token"], "snapshot": json.loads(row["snapshot"]), "status": row["status"],
+            "status_at": int(row.get("status_at", 0)), "people": json.loads(row.get("people", "{}")),
+            "hazards": json.loads(row.get("hazards", "[]")), "updated": int(row.get("updated", 0)), "expires": int(row.get("expires", 0))}
+
+
+def mission_board(user, m, body):
+    """Every crew of one operation, for the coordinator's live board."""
+    iid = item_id(body)
+    return {"crews": [live_view(r) for r in query(org_key(m["org_id"]), f"LIVE#{iid}#")], "now": now()}
+
+
+def drop_mission(org_id, op_id):
+    for r in query(org_key(org_id), f"LIVE#{op_id}#"):
+        _table.delete_item(Key={"pk": f"FIELD#{r['token']}", "sk": "FIELD"})
+        _table.delete_item(Key={"pk": r["pk"], "sk": r["sk"]})
+
+
 def delete_org(user, m, body):
     admin_only(m)
     if body.get("confirm") != "DELETE":
@@ -310,6 +386,8 @@ def delete_org(user, m, body):
                 batch.delete_item(Key={"pk": i["sk"], "sk": "MEMBER"})
             elif i["sk"].startswith("INVITE#"):
                 batch.delete_item(Key={"pk": i["sk"], "sk": "INVITE"})
+            elif i["sk"].startswith("LIVE#"):
+                batch.delete_item(Key={"pk": f"FIELD#{i['token']}", "sk": "FIELD"})
             elif i["sk"] == "LINK":  # an old volunteer sign-up link (feature removed): delete its lookup row too
                 batch.delete_item(Key={"pk": f"SIGNUP#{i['token']}", "sk": "LINK"})
     paginator = _s3.get_paginator("list_objects_v2")
@@ -323,7 +401,7 @@ def delete_org(user, m, body):
 NO_ORG = {"me": me, "create_org": create_org, "join": join}
 WITH_ORG = {"members": members, "invite": invite, "remove_member": remove_member, "list": list_items, "get": get_item,
             "save": save_item, "delete": delete_item, "audit": audit_log, "photo_upload": photo_upload,
-            "photo_urls": photo_urls, "delete_org": delete_org}
+            "photo_urls": photo_urls, "delete_org": delete_org, "mission_start": mission_start, "mission_board": mission_board}
 
 
 def run(event, body):

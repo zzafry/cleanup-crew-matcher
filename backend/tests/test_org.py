@@ -238,5 +238,78 @@ class OrgTest(unittest.TestCase):
                 self.assertEqual(self.call(self.ALICE, action, **body)[0], 400)
 
 
+
+class MissionDayTest(OrgTest):
+    """Mission Day links (task 1): only approved ready crews, private, expiring, and gone with their operation."""
+    OP = {"settings": {"date": "2026-12-20", "start": "08:00", "end": "12:00"},
+          "houses": [{"id": "B1", "notes": "Call Kak Ton 012-3456789"}, {"id": "B2", "notes": ""}],
+          "assessments": {"B1": {"area": "Kitchen", "tasks": ["Shovel mud"], "tools": ["Shovel"],
+                                 "hazards": [{"category": "electrical", "seen_or_reported": "Wet switchboard", "sop_section": "3.1"}]}},
+          "plan": {"crews": [
+              {"crew": "Crew 1", "house_id": "B1", "status": "ready", "members": [{"id": "W01", "name": "Syafiq", "role": "team leader", "phone": "0123456789"}]},
+              {"crew": "Crew 2", "house_id": "B2", "status": "ready", "members": [{"id": "W02", "name": "Grace", "role": "first aider"}]},
+              {"crew": "Crew 3", "house_id": "B3", "status": "not_ready", "members": []}]},
+          "approved": ["Crew 1|B1", "Crew 3|B3"]}
+
+    def start(self, who=None, data=None):
+        who = who or self.ALICE
+        _, saved = self.call(who, "save", kind="op", name="Op", data=data or self.OP)
+        return saved["id"], self.call(who, "mission_start", id=saved["id"])
+
+    def test_links_only_for_approved_ready_crews(self):
+        self.make_org(self.ALICE, "NGO A")
+        _, (status, out) = self.start()
+        self.assertEqual(status, 200)
+        self.assertEqual(list(out["links"]), ["Crew 1|B1"])  # Crew 2 not approved, Crew 3 not ready
+        self.assertRegex(out["links"]["Crew 1|B1"], r"^[a-f0-9]{32}$")
+
+    def test_needs_an_approved_team(self):
+        self.make_org(self.ALICE, "NGO A")
+        _, (status, out) = self.start(data={**self.OP, "approved": []})
+        self.assertEqual((status, out["error"]), (400, "Approve at least one ready team first."))
+
+    def test_link_expires_24_hours_after_the_end_time(self):
+        self.make_org(self.ALICE, "NGO A")
+        _, (_, out) = self.start()
+        end = 1797739200  # 2026-12-20 12:00 Malaysian time
+        self.assertEqual(out["expires"], end + 24 * 3600)
+        field = self.table.items[(f"FIELD#{out['links']['Crew 1|B1']}", "FIELD")]
+        self.assertEqual(int(field["expires"]), end + 24 * 3600)
+
+    def test_pressing_again_keeps_links_and_progress(self):
+        self.make_org(self.ALICE, "NGO A")
+        op, (_, first) = self.start()
+        row = next(k for k in self.table.items if k[1].startswith(f"LIVE#{op}#"))
+        self.table.items[row]["status"] = "on_site"
+        second = self.call(self.ALICE, "mission_start", id=op)[1]
+        self.assertEqual(first["links"], second["links"])
+        self.assertEqual(self.call(self.ALICE, "mission_board", id=op)[1]["crews"][0]["status"], "on_site")
+
+    def test_snapshot_has_no_notes_or_phone_numbers(self):
+        self.make_org(self.ALICE, "NGO A")
+        op, _ = self.start()
+        crew = self.call(self.ALICE, "mission_board", id=op)[1]["crews"][0]
+        self.assertEqual(crew["snapshot"]["members"], [{"id": "W01", "name": "Syafiq", "role": "team leader"}])
+        self.assertEqual(crew["snapshot"]["hazards"][0]["sop_section"], "3.1")
+        self.assertNotIn("012", json.dumps(crew))
+
+    def test_other_organisations_cannot_start_or_watch(self):
+        self.make_org(self.ALICE, "NGO A")
+        self.make_org(self.BOB, "NGO B")
+        op, _ = self.start()
+        self.assertEqual(self.call(self.BOB, "mission_start", id=op)[0], 400)  # not found in Bob's organisation
+        self.assertEqual(self.call(self.BOB, "mission_board", id=op)[1]["crews"], [])
+
+    def test_deleting_the_operation_or_org_kills_the_links(self):
+        self.make_org(self.ALICE, "NGO A")
+        op, (_, out) = self.start()
+        token = out["links"]["Crew 1|B1"]
+        self.call(self.ALICE, "delete", kind="op", id=op)
+        self.assertNotIn((f"FIELD#{token}", "FIELD"), self.table.items)
+        _, (_, out) = self.start()
+        self.call(self.ALICE, "delete_org", confirm="DELETE")
+        self.assertFalse([k for k in self.table.items if k[0].startswith("FIELD#")])
+
+
 if __name__ == "__main__":
     unittest.main()
