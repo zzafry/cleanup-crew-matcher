@@ -52,7 +52,7 @@ const menu = ref(false)
         <Icon name="menu" />
       </button>
       <Logo />
-      <ThemeToggle class="ml-auto" />
+      <div class="ml-auto flex shrink-0 items-center gap-1"><LangToggle /><ThemeToggle /></div>
     </header>
     <NavDrawer v-model="menu">
       <div class="px-2 pb-3"><Logo /></div>
@@ -84,7 +84,7 @@ const menu = ref(false)
             </li>
           </ol>
         </nav>
-        <div class="flex shrink-0 items-center gap-2"><LangToggle pill /><ThemeToggle class="rounded-full border border-line" /></div>
+        <div class="flex shrink-0 items-center gap-1 sm:gap-2"><LangToggle /><ThemeToggle /></div>
       </div>
       <p v-if="savingDemo" class="mb-4 flex items-center gap-2 rounded-lg border border-line bg-surface p-4 font-semibold" role="status"><span class="loading-bar w-16" />{{ $t('saveDemo.saving') }}</p>
       <p v-if="demoError" class="usa-alert usa-alert--error mb-4 font-semibold text-bad" role="alert">{{ $t('saveDemo.failed') }} {{ demoError }}</p>
