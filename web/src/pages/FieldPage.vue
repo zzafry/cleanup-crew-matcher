@@ -8,6 +8,7 @@ import Icon from '../components/Icon.vue'
 import LangToggle from '../components/LangToggle.vue'
 import StatusIndicator from '../components/StatusIndicator.vue'
 import { api, ApiError } from '../lib/api'
+import { roleLabel } from '../lib/briefing'
 import { crewTitle } from '../lib/crew'
 import { IMAGE_ACCEPT, toJpegBase64 } from '../lib/image'
 import { toastError } from '../lib/toast'
@@ -116,7 +117,7 @@ onMounted(async () => {
           <li v-for="m in crew.snapshot.members" :key="m.id" class="flex items-center justify-between gap-3 p-3">
             <div class="min-w-0">
               <p class="truncate font-bold">{{ m.name }}</p>
-              <p class="text-sm text-muted">{{ m.id }} · {{ m.role }}</p>
+              <p class="text-sm text-muted">{{ m.id }} · {{ roleLabel(m.role, $t) }}</p>
               <StatusIndicator class="mt-1" :kind="isIn(m.id) ? 'warn' : 'muted'" :label="isIn(m.id) ? $t('field.isIn') : $t('field.isOut')" />
             </div>
             <button
@@ -149,7 +150,7 @@ onMounted(async () => {
           <p class="usa-alert-title">{{ $t(`field.${result.severity}`) }}: {{ result.action }}</p>
           <p v-if="result.call">{{ $t('field.call') }}: {{ result.call }}</p>
           <p v-if="result.sop_section" class="sop-citation !ml-0">{{ $t('field.sop', { section: result.sop_section }) }}: “{{ result.sop_quote }}”</p>
-          <p v-if="result.floor" class="mt-1">{{ $t('field.floor', { what: result.floor }) }}</p>
+          <p v-if="result.floor" class="mt-1">{{ $t('field.floor', { what: $t(`field.cat.${result.floor}`) }) }}</p>
           <p v-if="result.warning" class="mt-1 font-semibold">{{ result.warning }}</p>
           <p v-else-if="!result.by_ai" class="mt-1">{{ $t('field.aiOff') }}</p>
         </div>

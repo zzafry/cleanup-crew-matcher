@@ -7,13 +7,15 @@ const ROLES = ['team leader', 'first aider', 'electrician', 'driver']
 // SOP section numbers as plain numbers: "§3.2" -> "3.2", "1" -> "1.0"
 export const sectionLabel = (id: string) => { const s = String(id).trim().replace(/^§\s*/, ''); return /^\d+$/.test(s) ? `${s}.0` : s }
 const firstClause = (s: string) => s.split(/[;.]\s/)[0].trim()
+// A roster role in the page language when it is one of the four the app knows; anything else as typed
+export const roleLabel = (r: string, t: T) => { const k = ROLES.find((x) => r.toLowerCase().includes(x)); return k ? t(`wa.role.${k.replace(' ', '_')}`) : r }
 
 export function briefing(crew: Crew, card: Assessment | undefined, notes: string, s: Settings, t: T, locale: string): string {
   const place = (notes.split(';')[1] ?? '').trim() // house notes: "B1 ; Kg Contoh Baru, 200 m from Surau ; ..."
   const village = place.split(',')[0].trim()
   const day = new Date(`${s.date}T00:00:00`).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'short' })
   const leader = crew.members.find((m) => /team leader/i.test(m.role))?.name ?? t('wa.leader')
-  const role = (r: string) => { const k = ROLES.find((x) => r.toLowerCase().includes(x)); return k ? ` (${t(`wa.role.${k.replace(' ', '_')}`)})` : '' }
+  const role = (r: string) => (ROLES.some((x) => r.toLowerCase().includes(x)) ? ` (${roleLabel(r, t)})` : '')
   // one line per hazard type, keeping the first (Map would keep the last)
   const hazards = (card?.hazards ?? []).filter((z, i, all) => all.findIndex((y) => y.category === z.category) === i)
 
