@@ -98,13 +98,14 @@ function approveAndBrief() { approveAllReady(); toBrief() }
       <div v-if="op.plan.fallback_reason" class="usa-alert">{{ $t('plan.fallback', { reason: op.plan.fallback_reason }) }}</div>
 
       <div class="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] [&>*]:min-w-0">
-        <div class="grid gap-4">
+        <div class="grid gap-7">
           <CrewCard
             v-for="(c, i) in op.plan.crews"
             :key="op.crewKey(c)"
             class="rise"
             :style="{ '--i': Math.min(i, 9) }"
             :crew="c"
+            :n="i + 1"
             :anchor="houseRows[i].anchor"
             :blocked="blocked"
             :selected="picked === i"
@@ -121,7 +122,7 @@ function approveAndBrief() { approveAllReady(); toBrief() }
             </div>
             <p class="mt-1 text-sm text-muted">{{ $t('plan.replan.hint') }}</p>
             <form class="mt-3 space-y-3" @submit.prevent="replan">
-              <label>
+              <label class="block">
                 <span class="sr-only">{{ $t('plan.replan.title') }}</span>
                 <input v-model="instruction" maxlength="500" required :placeholder="$t('plan.replan.placeholder')"
                        class="min-h-12 w-full rounded-md border-[1.5px] border-accent bg-surface px-3.5 text-sm text-ink" />
@@ -194,11 +195,11 @@ function approveAndBrief() { approveAllReady(); toBrief() }
         <div v-if="op.plan.possible_duplicates.length" class="usa-alert mt-3" role="status">
           <p class="font-semibold">{{ $t('plan.duplicates', { list: op.plan.possible_duplicates.map((d) => d.join(' / ')).join(', ') }) }}</p>
         </div>
-        <div class="mt-3 overflow-x-auto">
-          <table class="w-full min-w-[640px] border-collapse text-left text-sm">
+        <div class="mt-3 overflow-x-auto rounded-lg border border-line bg-surface">
+          <table class="w-full min-w-[640px] border-collapse text-left text-sm [&_td:first-child]:pl-4 [&_th:first-child]:pl-4">
             <thead>
-              <tr class="border-b-2 border-ink text-xs font-semibold text-muted">
-                <th class="py-2 pr-3">{{ $t('plan.colId') }}</th>
+              <tr class="border-b border-line bg-[var(--surface-solid)] text-xs font-semibold text-muted">
+                <th class="py-3 pr-3">{{ $t('plan.colId') }}</th>
                 <th class="pr-3">{{ $t('plan.colName') }}</th>
                 <th class="pr-3">{{ $t('plan.colStatus') }}</th>
                 <th class="pr-3">{{ $t('plan.colRoles') }}</th>
@@ -206,7 +207,7 @@ function approveAndBrief() { approveAllReady(); toBrief() }
               </tr>
             </thead>
             <tbody class="divide-y divide-line">
-              <tr v-for="v in checks" :key="v.id" class="align-top">
+              <tr v-for="v in checks" :key="v.id" class="align-top even:bg-[color-mix(in_srgb,var(--surface-solid)_45%,var(--surface))]">
                 <td class="py-3 pr-3 font-bold tabular-nums">{{ v.id }}</td>
                 <td class="py-3 pr-3 font-semibold">{{ v.name }}</td>
                 <td class="py-3 pr-3">

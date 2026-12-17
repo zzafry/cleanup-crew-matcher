@@ -4,6 +4,8 @@ Date: 2026-12-17 12:42 · Commit: 3045506 (tag `deploy-20261217-1204`) · Accoun
 
 Reviewed by Kiro from the repository and the AWS account (profile `sandbox`, temporary SSO role). Stack `cleanup-crew-matcher` is UPDATE_COMPLETE, last updated 12:03 MYT; the web app was uploaded 12:04 MYT. So the live app is commit 3045506. Only read commands were run. Code paths are in `backend/lambda/` unless stated.
 
+Update 17 Dec (after this review): Mission Day was removed from the app, including `org.py:field_hazard` and its prompt; the items below about it no longer apply.
+
 New since 10:13: Mission Day (team-leader links, hazard check with Bedrock in `org.py:field_hazard`) and all prompts moved to `prompts.py`. The new hazard check keeps every Must item: it has `maxTokens` 400, the 22-second time limit, a friendly fallback, and empty and over-500-character notes are refused.
 
 ## Summary

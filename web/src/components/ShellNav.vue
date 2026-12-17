@@ -19,11 +19,11 @@ const sections: { title: string; links: { to: string; key: string; icon: string;
     { to: '/app/rules', key: 'rules', icon: 'file' },
     { to: '/app/sop', key: 'sop', icon: 'shield', feature: 'sop' },
   ] },
-  { title: 'system', links: [{ to: '/app/settings', key: 'settings', icon: 'gear' }, { to: '/app/settings?section=audit', key: 'audit', icon: 'file', exact: true }] },
+  { title: 'system', links: [{ to: '/app/settings', key: 'settings', icon: 'gear' }] }, // the audit log is a section of Settings
 ]
 // "Operations" stays lit inside an operation, but not on "New operation"
 const isActive = (to: string, exact: boolean | undefined, path: string, full: string) =>
-  exact ? full === to || path === to : (path === to && !full.includes('section=')) || (path.startsWith(`${to}/`) && path !== '/app/operations/new')
+  exact ? full === to || path === to : path === to || (path.startsWith(`${to}/`) && path !== '/app/operations/new')
 async function signOut() {
   try { await account.signOut() } catch { toastError(t('toast.signOut')); return }
   router.replace('/')
@@ -32,15 +32,15 @@ async function signOut() {
 
 <template>
   <div>
-    <div v-if="account.me?.org && !narrow" class="mb-2 flex items-center gap-2.5 rounded-md border border-[color-mix(in_srgb,var(--accent)_25%,transparent)] bg-accent-soft p-3">
-      <span class="grid size-[30px] shrink-0 place-items-center rounded-lg bg-surface text-sm font-bold text-accent-strong" aria-hidden="true">{{ account.me.org.name[0]?.toUpperCase() }}</span>
+    <div v-if="account.me?.org && !narrow" class="mb-2 flex items-center gap-2.5 rounded-md border border-line bg-[var(--surface-solid)] p-3">
+      <span class="grid size-[30px] shrink-0 place-items-center rounded-lg bg-surface text-sm font-bold text-[var(--ink-2)]" aria-hidden="true">{{ account.me.org.name[0]?.toUpperCase() }}</span>
       <span class="min-w-0">
         <span class="block truncate text-sm font-bold text-ink" style="font-family: var(--font-display)">{{ account.me.org.name }}</span>
         <span class="block text-xs text-muted">{{ $t(`settings.role.${account.me.role}`) }}</span>
       </span>
     </div>
-    <nav v-if="account.me?.org" aria-label="App">
-      <template v-for="sec in sections" :key="sec.title">
+    <nav v-if="account.me?.org" aria-label="App" class="flex flex-1 flex-col">
+      <div v-for="sec in sections" :key="sec.title" :class="sec.title === 'system' ? 'mt-auto pb-2' : ''">
         <p v-if="!narrow" class="px-3 pb-2 pt-5 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-muted/70" style="font-family: var(--font-display)">{{ $t(`shell.${sec.title}`) }}</p>
         <hr v-else class="mx-2 my-2 border-line" />
         <template v-for="l in sec.links" :key="l.to">
@@ -48,10 +48,10 @@ async function signOut() {
             <a
               :href="href"
               :title="narrow ? $t('nav.' + l.key) : undefined"
-              class="mb-1 flex min-h-10 items-center gap-2.5 rounded-lg border-r-[3px] px-3 text-sm font-medium transition-colors"
+              class="mb-1 flex min-h-10 items-center gap-2.5 rounded-r-lg border-l-[3px] px-3 text-sm font-medium transition-colors"
               :class="[narrow ? 'justify-center px-0' : '', isActive(l.to, l.exact, current.path, current.fullPath)
-                ? 'border-r-[var(--accent)] bg-accent-soft font-bold text-ink'
-                : 'border-r-transparent text-ink/80 hover:bg-surface-solid hover:text-ink']"
+                ? 'border-l-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_6%,var(--surface))] font-bold text-ink'
+                : 'border-l-transparent text-ink/80 hover:bg-surface-solid hover:text-ink']"
               :aria-current="isActive(l.to, l.exact, current.path, current.fullPath) ? 'page' : undefined"
               @click="navigate"
             >
@@ -59,7 +59,7 @@ async function signOut() {
             </a>
           </RouterLink>
         </template>
-      </template>
+      </div>
     </nav>
     <div v-if="account.me" class="mt-auto flex items-center gap-2.5 border-t border-line pt-4" :class="narrow ? 'flex-col' : ''">
       <span class="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-sm font-bold text-on-accent" aria-hidden="true">{{ account.me.email[0]?.toUpperCase() }}</span>

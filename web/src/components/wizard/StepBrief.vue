@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Step 4 (Figma "Operation 4 Approve & brief"): approved teams + send panel | WhatsApp preview | message checks.
+// Step 4 (Figma "Operation 4 Approve & brief"): approved teams | WhatsApp preview with send and copy | message checks.
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toastError } from '../../lib/toast'
@@ -15,7 +15,6 @@ const crewOf = (b: { crew: string; house_id: string }) => op.approvedCrews.find(
 const crew = computed(() => (brief.value ? crewOf(brief.value) : undefined))
 const card = computed(() => (brief.value ? op.assessments[brief.value.house_id]?.data : undefined))
 const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('')
-const starting = ref(false)
 const { locale } = useI18n()
 const day = computed(() => op.settings.date ? new Date(`${op.settings.date}T00:00:00`).toLocaleDateString(locale.value === 'ms' ? 'ms-MY' : 'en-MY', { weekday: 'short', day: 'numeric', month: 'short' }) : '')
 
@@ -24,11 +23,6 @@ async function copy(key: string, text: string) {
   try { await navigator.clipboard.writeText(text) } catch { toastError(t('toast.copyFailed')); return }
   copied.value = key
   setTimeout(() => (copied.value = ''), 1500)
-}
-async function startMission() {
-  starting.value = true
-  try { await op.startMission() } catch (e) { toastError((e as Error).message) }
-  starting.value = false
 }
 </script>
 
@@ -59,25 +53,6 @@ async function startMission() {
             <span class="text-xs font-bold text-accent-strong">{{ $t('plan.nPeople', { n: crewOf(b)!.members.length }) }} · {{ $t('plan.ready') }}</span>
           </span>
         </button>
-
-        <p class="glass flex items-start gap-2 rounded-lg p-4 text-sm text-[var(--ink-2)]"><Icon name="chat" :size="16" class="mt-0.5 shrink-0" />{{ $t('brief.waHint') }}</p>
-
-        <section class="glass grid gap-2.5 rounded-lg p-4" aria-labelledby="h-send">
-          <h3 id="h-send" class="section-title flex items-center gap-2"><Icon name="send" :size="16" class="text-accent-strong" />{{ $t('brief.sendTitle') }}</h3>
-          <a class="btn-primary" :href="`https://wa.me/?text=${encodeURIComponent(brief.message)}`" target="_blank" rel="noopener"><Icon name="send" :size="16" />{{ $t('brief.wa') }}</a>
-          <button class="btn-ghost" @click="copy(brief.crew + brief.house_id, brief.message)"><Icon name="copy" :size="16" />{{ copied === brief.crew + brief.house_id ? $t('copied') : $t('copy') }}</button>
-          <RouterLink :to="{ query: { step: 5 } }" class="btn inline-flex bg-accent-soft text-accent-strong hover:brightness-95"><Icon name="spark" :size="16" />{{ $t('brief.toAsk') }}</RouterLink>
-        </section>
-
-        <section class="glass rounded-lg p-4" aria-labelledby="h-mission">
-          <h3 id="h-mission" class="section-title">{{ $t('mission.title') }}</h3>
-          <template v-if="op.opId">
-            <p class="mt-1 text-sm text-[var(--ink-2)]">{{ op.missionStarted ? $t('brief.missionDone') : $t('mission.lead') }}</p>
-            <button v-if="!op.missionStarted" class="btn-primary mt-3 w-full" :disabled="starting" @click="startMission">{{ starting ? $t('mission.starting') : $t('mission.start') }}</button>
-            <RouterLink v-else :to="`/app/operations/${op.opId}/mission`" class="btn-primary mt-3 w-full">{{ $t('brief.missionOpen') }}</RouterLink>
-          </template>
-          <p v-else class="mt-1 text-sm text-muted">{{ $t('brief.missionDemo') }}</p>
-        </section>
       </div>
 
       <!-- WhatsApp preview -->
@@ -94,28 +69,36 @@ async function startMission() {
             <div class="wa-bubble"><pre class="whitespace-pre-wrap font-sans text-sm leading-relaxed [overflow-wrap:anywhere]">{{ brief.message }}</pre></div>
           </div>
         </article>
+        <div class="mx-auto mt-4 grid max-w-[24rem] grid-cols-[1fr_auto] gap-2.5 [&>*]:whitespace-nowrap">
+          <a class="btn-primary" :href="`https://wa.me/?text=${encodeURIComponent(brief.message)}`" target="_blank" rel="noopener"><Icon name="send" :size="16" />{{ $t('brief.wa') }}</a>
+          <button class="btn-ghost bg-surface" @click="copy(brief.crew + brief.house_id, brief.message)"><Icon name="copy" :size="16" />{{ copied === brief.crew + brief.house_id ? $t('copied') : $t('copy') }}</button>
+        </div>
       </div>
 
       <!-- Checks and summary, counted from the briefing and the plan -->
-      <div class="grid gap-4">
+      <div class="grid gap-4 [&>*]:min-w-0">
         <section class="glass rounded-lg p-4" aria-labelledby="h-mchecks">
           <h3 id="h-mchecks" class="section-title mb-2 flex items-center gap-2"><Icon name="shield" :size="16" class="text-accent-strong" />{{ $t('brief.checks') }}</h3>
           <ul class="divide-y divide-line text-sm">
             <li class="flex items-center gap-2 py-2"><Icon name="check" :size="14" class="text-accent-strong" /><span class="flex-1">{{ $t('brief.chkMembers') }}</span><b class="text-accent-strong">{{ crew?.members.length ?? 0 }}</b></li>
             <li class="flex items-center gap-2 py-2"><Icon name="check" :size="14" class="text-accent-strong" /><span class="flex-1">{{ $t('brief.chkTasks') }}</span><b class="text-accent-strong">{{ Math.min(5, card?.tasks.length ?? 0) }}</b></li>
             <li class="flex items-center gap-2 py-2"><Icon name="check" :size="14" class="text-accent-strong" /><span class="flex-1">{{ $t('brief.chkSop') }}</span><b class="text-accent-strong">{{ card?.hazards.filter((z) => z.sop_section).length ?? 0 }}</b></li>
-            <li class="flex items-center gap-2 py-2"><Icon name="check" :size="14" class="text-accent-strong" /><span class="flex-1">{{ $t('plan.transport') }}</span><b class="truncate text-accent-strong">{{ crew?.transport || $t('plan.none') }}</b></li>
+            <li class="flex items-start gap-2 py-2"><Icon name="check" :size="14" class="mt-0.5 shrink-0 text-accent-strong" /><span class="flex-1">{{ $t('plan.transport') }}</span><b class="min-w-0 text-right text-accent-strong [overflow-wrap:anywhere]">{{ crew?.transport || $t('plan.none') }}</b></li>
           </ul>
         </section>
         <section class="glass rounded-lg p-4" aria-labelledby="h-glance-b">
           <h3 id="h-glance-b" class="section-title mb-2 flex items-center gap-2"><Icon name="file" :size="16" class="text-accent-strong" />{{ $t('brief.glance') }}</h3>
           <dl class="grid gap-2 text-sm">
-            <div class="flex justify-between gap-3"><dt class="text-muted">{{ $t('wa.house') }}</dt><dd class="font-semibold text-ink">{{ brief.house_id }}<span v-if="card"> · {{ $t(`assess.priority.${card.priority}`) }}</span></dd></div>
-            <div class="flex justify-between gap-3"><dt class="text-muted">{{ $t('wa.crew') }}</dt><dd class="font-semibold text-ink">{{ $t('plan.nPeople', { n: crew?.members.length ?? 0 }) }}</dd></div>
-            <div class="flex justify-between gap-3"><dt class="text-muted">{{ $t('assess.handOff') }}</dt><dd class="font-semibold text-ink">{{ card?.hazards.filter((z) => z.hand_off_to).length ?? 0 }}</dd></div>
+            <div class="flex justify-between gap-3"><dt class="shrink-0 text-muted">{{ $t('wa.house') }}</dt><dd class="min-w-0 text-right font-semibold text-ink">{{ brief.house_id }}<span v-if="card"> · {{ $t(`assess.priority.${card.priority}`) }}</span></dd></div>
+            <div class="flex justify-between gap-3"><dt class="shrink-0 text-muted">{{ $t('wa.crew') }}</dt><dd class="min-w-0 text-right font-semibold text-ink">{{ $t('plan.nPeople', { n: crew?.members.length ?? 0 }) }}</dd></div>
+            <div class="flex justify-between gap-3"><dt class="shrink-0 text-muted">{{ $t('assess.handOff') }}</dt><dd class="min-w-0 text-right font-semibold text-ink">{{ card?.hazards.filter((z) => z.hand_off_to).length ?? 0 }}</dd></div>
           </dl>
         </section>
       </div>
+    </div>
+
+    <div v-if="op.briefings.length" class="flex justify-end">
+      <RouterLink :to="{ query: { step: 5 } }" class="btn inline-flex bg-accent-soft text-accent-strong hover:brightness-95"><Icon name="spark" :size="16" />{{ $t('brief.toAsk') }}</RouterLink>
     </div>
   </div>
 </template>

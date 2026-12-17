@@ -13,7 +13,7 @@ infra/template.yaml every AWS resource (SAM)
 scripts/deploy.sh   build + deploy (team lead only)
 data/               demo and test inputs: photos, rosters, house notes, crew rules
 docs/               wa-review.md (readiness review), v2/PLAN.md (modules M0-M12), model-choice.md, permissions.md
-.kiro/specs/        Kiro specs: mission-day, readiness-fixes
+.kiro/specs/        Kiro specs: mission-day (feature removed 17 Dec, kept as history), readiness-fixes
 ```
 
 ## Backend modules
@@ -24,7 +24,7 @@ docs/               wa-review.md (readiness review), v2/PLAN.md (modules M0-M12)
 | `v2.py` | Current app tasks (`V2_TASKS`): `assess_house`, `plan_start` + `job_status` (background job), `roster_import`, `sop_start`. `bedrock_form` (forced-tool Converse call), `gateway_json` (Sonnet gateway), `hazard_floor`. |
 | `prompts.py` | **Every AI prompt** (O3). Imported by name into `app.py`, `v2.py`, `sop.py`, `org.py`. |
 | `engine.py` | Hard rules checked by code: volunteer checks, certificate dates, `guard_plan`. No AI judgement. |
-| `org.py` | Signed-in routes on `/org` (`run`): organisation, members, invites, saved items, audit log, photos, Mission Day board. Public team-leader tasks `FIELD_TASKS` (`field_get`, `field_update`, `field_hazard`). |
+| `org.py` | Signed-in routes on `/org` (`run`): organisation, members, invites, saved items, audit log, photos, SOP original files. Old Mission Day rows are still deleted with their operation or organisation. |
 | `sop.py` | SOP schema, `as_text`, and `verify` (keeps a citation only if its quote is in the SOP). |
 | `summary.py` | Counts crews, places and seats in code for the chat, with an allow-list of plan fields. |
 | `pii.py` | Masks phone, IC and email before any AI call (guardrail, then local regex fallback). |
@@ -36,11 +36,11 @@ Organisation IDs come **only** from the verified Cognito token, never from the r
 
 | Path | What is in it |
 |---|---|
-| `pages/` | Route pages: `LandingPage`, `WizardPage` (demo and operations), `DashboardPage`, `OperationsPage`, `SavedPage`, `SopPage`, `SettingsPage`, `LoginPage`, `MissionPage`, `FieldPage` (`/f/:token`) |
+| `pages/` | Route pages: `LandingPage`, `WizardPage` (demo and operations), `DashboardPage`, `OperationsPage`, `SavedPage`, `SopPage`, `SettingsPage`, `LoginPage` |
 | `components/wizard/` | Wizard steps `StepInputs`, `StepAssess`, `StepPlan`, `StepBrief`, `StepAsk`, plus `HouseResult`, `CrewCard`, `GapsPanel`, `PrintPlan` |
 | `components/` | Shared UI: `AppShell`, `ShellNav`, `NavDrawer`, `GlassCard`, `Chip`, `Icon`, `RosterEditor`, toggles |
 | `sections/` | Landing page sections |
-| `lib/` | Logic without UI: `api.ts`, `auth.ts`, `briefing.ts`, `crew.ts`, `csv.ts`, `mission.ts`, `offline.ts`, `demo.ts`, `types.ts`, ... |
+| `lib/` | Logic without UI: `api.ts`, `auth.ts`, `briefing.ts`, `crew.ts`, `csv.ts`, `offline.ts`, `demo.ts`, `types.ts`, ... |
 | `stores/` | Pinia stores: `account.ts`, `operation.ts` |
 | `i18n/en.ts`, `i18n/ms.ts` | **All screen text**, same keys in both files |
 | `config/features.ts` | Module switches (`demo`, `accounts`, `rosterImport`, `sop`) |

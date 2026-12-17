@@ -1,4 +1,4 @@
-// M4: sign-in checks without loading Amplify (~200 kB) on public pages: landing, demo and the team-leader link.
+// M4: sign-in checks without loading Amplify (~200 kB) on public pages: landing and demo.
 // Amplify keeps the signed-in user in localStorage under this key. No key: nobody is signed in, answered at once.
 // A key: lib/amplify.ts loads and checks the session for real, so a stale key never lets anyone in.
 export const authReady = !!import.meta.env.VITE_USER_POOL_ID

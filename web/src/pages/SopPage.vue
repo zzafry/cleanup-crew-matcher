@@ -87,7 +87,7 @@ async function copyClause(x: { id: string; title: string; text: string }) {
 const fileUrl = ref('')
 async function openOriginal(download = false) {
   const d = saved.value?.data
-  if (!d?.fileKey) return
+  if (!d?.fileKey) { if (!download) tab.value = 'original'; return } // the tab explains why there is no file
   try {
     const { url } = await orgApi<{ url: string }>('sop_file_url', { key: d.fileKey, name: d.fileName, download })
     if (download) window.location.href = url
