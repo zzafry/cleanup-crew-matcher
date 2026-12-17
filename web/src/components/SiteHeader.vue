@@ -43,18 +43,17 @@ onBeforeUnmount(() => {
 
 <template>
   <header ref="headerEl" class="glass-bar sticky top-0 z-50 border-b border-line transition-colors">
-    <div class="mx-auto flex flex-nowrap items-center justify-between gap-2 px-3.5 sm:gap-5 sm:px-7" :class="wide ? 'max-w-none' : 'max-w-[1280px]'">
+    <div class="mx-auto flex flex-nowrap items-center justify-between gap-2 px-3 sm:gap-5 sm:px-7" :class="wide ? 'max-w-none' : 'max-w-[1280px]'">
       <div class="flex min-h-[58px] min-w-0 items-center">
-        <Logo />
+        <Logo wrap />
       </div>
       <div class="flex shrink-0 items-center gap-1 sm:gap-2">
+        <LangToggle />
         <RouterLink
           v-if="features.accounts && $route.path !== '/login'"
           to="/login"
-          class="hidden min-h-11 items-center rounded-md px-3 text-sm font-semibold text-ink/80 transition-colors hover:bg-surface-solid hover:text-ink sm:inline-flex"
+          class="inline-flex min-h-10 items-center whitespace-nowrap rounded-full border border-line px-2.5 text-sm font-semibold text-ink transition-colors hover:bg-surface-solid sm:min-h-11 sm:rounded-md sm:border-0 sm:px-3 sm:text-ink/80"
         >{{ $t('signIn') }}</RouterLink>
-        <LangToggle />
-        <span class="select-none text-line" aria-hidden="true">·</span>
         <ThemeToggle />
       </div>
     </div>

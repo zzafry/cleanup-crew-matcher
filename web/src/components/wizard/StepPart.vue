@@ -6,7 +6,7 @@ defineProps<{ n: number; title: string; why: string; status: 'todo' | 'done' | '
 
 <template>
   <section v-if="open" class="folder-sheet" role="tabpanel" :id="`folder-panel-${n}`" :aria-labelledby="`folder-tab-${n}`" tabindex="-1">
-    <h3 class="text-base font-bold sm:text-lg">
+    <h3 class="section-title">
       {{ title }}<span v-if="status === 'optional'" class="ml-1.5 text-sm font-normal text-muted">{{ $t('inputs.optional') }}</span>
     </h3>
     <p class="mt-1 text-sm text-muted">{{ why }}</p>

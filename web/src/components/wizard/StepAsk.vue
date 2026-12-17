@@ -29,21 +29,21 @@ async function send() {
 </script>
 
 <template>
-  <section class="glass rounded-3xl p-5">
-    <h2 class="flex items-center gap-2 text-lg font-bold"><Icon name="chat" />{{ $t('chat.title') }}</h2>
+  <section class="glass rounded-lg p-5">
+    <h2 class="section-title flex items-center gap-2"><Icon name="chat" />{{ $t('chat.title') }}</h2>
     <p class="text-sm text-muted">{{ op.plan ? $t('chat.hint') : $t('chat.needPlan') }}</p>
     <div ref="log" class="mt-4 flex max-h-[28rem] flex-col gap-3 overflow-y-auto" aria-live="polite">
       <template v-for="(m, i) in op.chat" :key="i">
-        <div v-if="m.role === 'user'" class="max-w-[85%] self-end whitespace-pre-wrap rounded-2xl bg-accent-strong px-4 py-2.5 text-sm text-on-accent">{{ m.content }}</div>
+        <div v-if="m.role === 'user'" class="max-w-[85%] self-end whitespace-pre-wrap rounded-lg bg-accent-strong px-4 py-2.5 text-sm text-on-accent">{{ m.content }}</div>
         <!-- eslint-disable-next-line vue/no-v-html -- sanitised by DOMPurify -->
-        <div v-else class="md max-w-[85%] self-start rounded-2xl bg-surface-solid px-4 py-2.5 text-sm shadow-sm" v-html="md(m.content)" />
+        <div v-else class="md max-w-[85%] self-start rounded-lg bg-surface-solid px-4 py-2.5 text-sm shadow-sm" v-html="md(m.content)" />
       </template>
-      <div v-if="busy" class="self-start rounded-2xl bg-surface-solid px-4 py-2.5 text-sm text-muted shadow-sm">{{ $t('chat.thinking') }}</div>
+      <div v-if="busy" class="self-start rounded-lg bg-surface-solid px-4 py-2.5 text-sm text-muted shadow-sm">{{ $t('chat.thinking') }}</div>
     </div>
     <p v-if="error" class="mt-2 text-sm font-semibold text-bad" role="alert">{{ error }}</p>
     <form class="mt-4 flex gap-2" @submit.prevent="send">
       <input v-model="q" :disabled="!op.plan || busy" :placeholder="$t('chat.placeholder')" :aria-label="$t('chat.placeholder')"
-             class="min-h-11 flex-1 rounded-xl border border-line bg-canvas px-3 text-ink" />
+             class="min-h-11 flex-1 rounded-md border border-line bg-canvas px-3 text-ink" />
       <button class="btn-primary" :disabled="!op.plan || busy"><Icon name="send" />{{ $t('chat.send') }}</button>
     </form>
   </section>

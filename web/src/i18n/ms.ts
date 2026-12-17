@@ -3,8 +3,8 @@ import type en from './en'
 const ms: typeof en = {
   brand: 'Cleanup Crew Matcher',
   tryDemo: 'Cuba demo', signIn: 'Log masuk', planned: 'Dirancang dalam {module}', back: 'Kembali', next: 'Seterusnya', retry: 'Cuba lagi', copy: 'Salin', copied: 'Disalin',
-  shell: { public: { home: 'Utama', demo: 'Cuba demo', signIn: 'Log masuk' }, menu: 'Menu', open: 'Buka menu', close: 'Tutup menu', main: 'Utama', workspace: 'Ruang kerja', system: 'Sistem', collapse: 'Kecilkan menu', expand: 'Besarkan menu' },
-  nav: { operations: 'Operasi', dashboard: 'Papan pemuka', newOp: 'Operasi baharu', rosters: 'Senarai', rules: 'Peraturan', sop: 'SOP keselamatan', settings: 'Tetapan' },
+  shell: { public: { home: 'Utama', demo: 'Cuba demo', signIn: 'Log masuk' }, breadcrumb: 'Anda di sini', menu: 'Menu', open: 'Buka menu', close: 'Tutup menu', main: 'Utama', workspace: 'Ruang kerja', system: 'Sistem', collapse: 'Kecilkan menu', expand: 'Besarkan menu' },
+  nav: { audit: 'Log audit', workspace: 'Ruang kerja', operations: 'Program', dashboard: 'Papan pemuka', newOp: 'Program baharu', rosters: 'Senarai', rules: 'Peraturan', sop: 'SOP keselamatan', settings: 'Tetapan' },
   landing: {
     eyebrow: 'Bantuan banjir · AI di Amazon Bedrock',
     title: ['Tugaskan sukarelawan yang tepat ke setiap rumah', 'rosak akibat banjir', '.'],
@@ -16,7 +16,7 @@ const ms: typeof en = {
     stats: [
       { v: '97%', l: 'semakan keselamatan lulus (73 daripada 75)' },
       { v: '< 1 min', l: 'daripada gambar kepada pelan pasukan' },
-      { v: '10', l: 'rumah bagi setiap operasi' },
+      { v: '10', l: 'rumah bagi setiap program' },
       { v: '0', l: 'pasukan dihantar tanpa kelulusan' },
     ],
     preview: { chip: 'Contoh · kampung demo', title: '4 rumah', em: 'dirancang', lead: 'Setiap pasukan disemak oleh kod berdasarkan 10 peraturan.', ring: 'pasukan sedia', rows: ['Rumah 1 · ketua pasukan, pertolongan cemas, 2 pembersih', 'Rumah 2 · juruelektrik untuk papan suis', 'Rumah 3 · belum sedia: struktur perlu diperiksa'] },
@@ -32,7 +32,7 @@ const ms: typeof en = {
       beforeAlt: 'Rumah teres dilanda banjir: lumpur di porch, perabot rosak bertimbun di pagar dan kereta dipenuhi lumpur.',
       afterAlt: 'Rumah teres yang sama selepas pembersihan: lantai dibasuh, sampah dibersihkan dan kereta bersih.',
     },
-    video: { label: 'Cleanup Crew Matcher dalam 27 saat', caption: 'Panduan animasi dengan kampung demo: data contoh dan gambar janaan AI, bukan jawapan AI sebenar.' },
+    video: { label: 'Video demo Cleanup Crew Matcher', caption: 'Panduan animasi dengan kampung demo: data contoh dan gambar janaan AI, bukan jawapan AI sebenar.' },
     compare: {
       title: 'Perbandingan kami',
       lead: 'Alat lain menyimpan senarai sukarelawan atau menjejak kes. Kami membentuk pasukan, dan tiada pasukan yang “sedia” sebelum kod menyemak setiap peraturan keselamatan.',
@@ -64,7 +64,7 @@ const ms: typeof en = {
       'Ia tidak pernah menyatakan rumah selamat; kerja berisiko diserahkan kepada pihak yang layak.', 'Nombor telefon dan IC dibuang sebelum AI membaca apa-apa.', 'Data demo kekal dalam pelayar anda. Gambar hanya dengan izin.'],
     awsTitle: 'Dibina di AWS', awsLead: 'Tanpa pelayan di AWS Malaysia: hampir percuma ketika tidak digunakan, berkembang semasa banjir.',
     disclaimerTitle: 'Penafian', ctaSub: '2 minit · tanpa pendaftaran', 
-    ctaTitle: 'Lihat ia merancang operasi sebenar', ctaLead: 'Muatkan gambar demo dengan satu klik. Tanpa pendaftaran.',
+    ctaTitle: 'Lihat ia merancang program sebenar', ctaLead: 'Muatkan gambar demo dengan satu klik. Tanpa pendaftaran.',
     disclaimer: 'Cadangan ini dibuat oleh AI dan mungkin salah: semak sebelum bertindak. Cleanup Crew Matcher mencadangkan kad kerja dan krew berdasarkan gambar, catatan dan peraturan yang anda masukkan. Ia tidak dapat menilai keselamatan daripada gambar dan tidak menggantikan pemeriksaan tapak oleh ketua pasukan atau nasihat pihak yang layak dan pihak berkuasa. Penyelaras meluluskan setiap krew. Dalam kecemasan, hubungi 999 dan ikut arahan Bilik Gerakan Bencana Daerah.',
     footer: 'Pasukan Z++, UIAM · AWS CendekiAwan 2026 · GovTech & Impak Sosial', credits: 'Kredit gambar',
     foot: {
@@ -95,7 +95,7 @@ const ms: typeof en = {
     sum: { houses: '{n} rumah ditambah', rules: '{n} peraturan · umur minimum {age}', noSop: 'Tidak digunakan: serahan mengikut peraturan pasukan anda' },
     hs: { age: 'Sukarelawan mesti berumur {n} tahun ke atas', needs: 'Setiap pasukan perlukan: {roles} (maks {max} orang)' },
     changeRules: 'Ubah peraturan ini', hideRuleSettings: 'Sembunyi tetapan peraturan',
-    pastDate: 'Pilih hari ini atau tarikh akan datang untuk pembersihan.', otherNeed: 'Lain-lain, cth. seorang yang boleh berbahasa Tamil', addNeed: 'Tambah', removeNeed: 'Buang {x}', otherNeedHint: 'Diikut oleh AI (kod hanya menyemak peranan di atas).', demoTry: 'Belum ada gambar? Cuba:', clearRoster: 'Kosongkan senarai', clearRules: 'Kosongkan peraturan', confirmClear: 'Kosongkan {what}? Ini tidak boleh dibatalkan.', opTitle: 'Operasi', opHint: 'Bila pembersihan berlaku. Masa lapang dan sijil disemak berdasarkan hari ini.', rulesHint: 'Siapa boleh dalam pasukan, dan bila pasukan boleh pergi. Umur dan keperluan pasukan disemak oleh kod; peraturan lain diikut oleh AI.', whoJoin: 'Siapa boleh sertai', safetyGroup: 'Serahan keselamatan', textRulesHint: 'Apa-apa lagi, dalam bahasa mudah, cth. pengangkutan, rehat, keutamaan.', demoRules: 'Guna peraturan demo', sopTitle: 'SOP keselamatan', sopHint: 'Buku peraturan keselamatan organisasi anda. Setiap bahaya memetik peraturan yang berkaitan.', optional: '(pilihan)', hide: 'Sembunyi', show: 'Tunjuk', demoRoster: 'Muat naik senarai demo (18 sukarelawan)', edit: 'Sunting', ruleCount: '{n} peraturan', demoTitle: 'Mod demo', demoLead: 'Muatkan gambar rumah demo, atau tambah gambar anda sendiri di bawah. Kerja anda kekal dalam pelayar ini sahaja.',
+    pastDate: 'Pilih hari ini atau tarikh akan datang untuk pembersihan.', otherNeed: 'Lain-lain, cth. seorang yang boleh berbahasa Tamil', addNeed: 'Tambah', removeNeed: 'Buang {x}', otherNeedHint: 'Diikut oleh AI (kod hanya menyemak peranan di atas).', demoTry: 'Belum ada gambar? Cuba:', clearRoster: 'Kosongkan senarai', clearRules: 'Kosongkan peraturan', confirmClear: 'Kosongkan {what}? Ini tidak boleh dibatalkan.', opTitle: 'Program', opHint: 'Bila pembersihan berlaku. Masa lapang dan sijil disemak berdasarkan hari ini.', rulesHint: 'Siapa boleh dalam pasukan, dan bila pasukan boleh pergi. Umur dan keperluan pasukan disemak oleh kod; peraturan lain diikut oleh AI.', whoJoin: 'Siapa boleh sertai', safetyGroup: 'Serahan keselamatan', textRulesHint: 'Apa-apa lagi, dalam bahasa mudah, cth. pengangkutan, rehat, keutamaan.', demoRules: 'Guna peraturan demo', sopTitle: 'SOP keselamatan', sopHint: 'Buku peraturan keselamatan organisasi anda. Setiap bahaya memetik peraturan yang berkaitan.', optional: '(pilihan)', hide: 'Sembunyi', show: 'Tunjuk', demoRoster: 'Muat naik senarai demo (18 sukarelawan)', edit: 'Sunting', ruleCount: '{n} peraturan', demoTitle: 'Mod demo', demoLead: 'Muatkan gambar rumah demo, atau tambah gambar anda sendiri di bawah. Kerja anda kekal dalam pelayar ini sahaja.',
     demoKampung: 'Gambar Demo 1 (4 rumah)', demoReal: 'Gambar Demo (3 rumah)', loading: 'Memuatkan…',
     housesTitle: 'Rumah', housesHint: 'Muat naik satu foto bagi setiap rumah yang rosak, beri ID Rumah, dan penerangan ringkas. (Sehingga {max} rumah)', fixTime: 'Masa tamat mesti selepas masa mula.',
     addPhotos: 'Tambah gambar rumah', houseId: 'ID rumah', notes: 'Catatan', notesHint: 'ID ; kawasan, jarak ; jenis rumah ; penghuni ; kerja diperlukan', remove: 'Buang {id}',
@@ -108,6 +108,8 @@ const ms: typeof en = {
     assess: 'Nilai {n} rumah', missing: 'Sila tambah: {list}', fHouses: 'sekurang-kurangnya satu rumah', fRoster: 'senarai sukarelawan', fRules: 'peraturan pasukan',
   },
   assess: {
+    houses: 'Rumah', total: '{n} jumlah', jobCard: 'kad tugasan', all: 'Semua bahaya', glance: 'Ringkasan {id}', read: 'Apa yang dibaca AI',
+    nHazards: '{n} bahaya dijumpai', nCited: '{n} dipetik daripada SOP anda', nTasks: '{n} tugasan disenaraikan', nHandOffs: '{n} serahan ditetapkan', prioShort: { High: 'Tinggi', Medium: 'Sederhana', Low: 'Rendah' },
     details: 'Tunjuk butiran', progress: '{done} daripada {total} rumah dinilai', seen: 'Dilihat dalam gambar', fromNotes: 'Daripada catatan', tasks: 'Tugasan', tools: 'Peralatan',
     crewSize: 'Saiz pasukan & jam (anggaran)', bulky: 'Sisa pukal', why: 'Sebab keutamaan', hazards: 'Bahaya: sukarelawan tidak boleh mengendalikan',
     handOff: 'Serahkan kepada', noHazard: 'Tiada bahaya dilihat dalam gambar. Ini tidak bermakna rumah selamat. Ketua pasukan menyemak semasa tiba.',
@@ -118,6 +120,7 @@ const ms: typeof en = {
     aiNotice: 'Penemuan ini ditulis oleh AI berdasarkan gambar dan catatan yang anda masukkan. Ia boleh tersilap, tidak lengkap atau terlepas sesuatu bahaya. Semak setiap rumah dengan apa yang dilihat ketua pasukan semasa tiba sebelum anda membina pelan pasukan.',
   },
   plan: {
+    nPeople: '{n} sukarelawan',
     replanning: 'Merancang semula:', replanHint: 'Ini mengambil masa beberapa saat.', approveFirst: 'Tandakan “Luluskan pasukan ini” pada sekurang-kurangnya satu pasukan yang sedia dahulu.', passed: '{n} lulus', replanOpen: 'Ubah pelan', stages: { replan: 'Mengubah pasukan', queued: 'Bermula…', roster: 'Membaca senarai', plan: 'Mencadangkan pasukan', checks: 'Menyemak semula setiap pasukan dengan kod', done: 'Selesai' },
     stageHint: 'Ini mengambil masa kira-kira 30–60 saat.',
     tiles: { houses: 'rumah', ready: 'pasukan sedia', notReady: 'rumah belum sedia', held: 'sukarelawan tidak ditugaskan', ask: 'soalan untuk ditanya', hazards: 'bahaya untuk diserahkan' },
@@ -139,7 +142,7 @@ const ms: typeof en = {
       has_first_aider: 'Pertolongan cemas', has_electrician: 'Juruelektrik', structural: 'Struktur', electrician: 'Juruelektrik', bulky_vehicle: 'Van/lori' },
   },
   photo: { view: 'Lihat gambar {id}', close: 'Tutup gambar' },
-  ops: { title: 'Operasi', lead: 'Setiap pembersihan yang dirancang oleh organisasi anda, terbaru dahulu.', empty: 'Belum ada operasi.', houses: '{n} rumah', ready: '{ready}/{total} pasukan sedia', all: 'Semua operasi ({n})' },
+  ops: { title: 'Program', lead: 'Setiap pembersihan yang dirancang oleh organisasi anda, terbaru dahulu.', empty: 'Belum ada program.', houses: '{n} rumah', ready: '{ready}/{total} pasukan sedia', all: 'Semua program ({n})' , filter: 'Tunjukkan program', f: { all: 'Semua', open: 'Sedang berjalan', draft: 'Draf', briefed: 'Taklimat ditulis' } },
   theme: { toDark: 'Tukar ke mod gelap', toLight: 'Tukar ke mod cerah' },
   wa: {
     team: 'Pasukan Rumah', house: 'Rumah', crew: 'Pasukan', tasks: 'Tugasan', bring: 'Bawa', dont: 'Jangan', leader: 'ketua pasukan',
@@ -150,8 +153,11 @@ const ms: typeof en = {
     end: 'Bekerja berpasangan. Laporkan apa-apa yang tidak selamat kepada {leader}.', mission: 'Pautan Hari Misi anda (ketua pasukan)',
   },
   brief: {
+    approvedTeam: 'Pasukan diluluskan',
+    sendTitle: 'Hantar taklimat ini', preview: 'Pratonton taklimat', checks: 'Semakan mesej', glance: 'Ringkasan taklimat',
+    chkMembers: 'Ahli pasukan disenaraikan', chkTasks: 'Tugasan daripada kad tugasan', chkSop: 'Bahaya dipetik daripada SOP anda',
     missionDone: 'Setiap taklimat kini diakhiri pautan Hari Misi ketua pasukannya. Hantar semula taklimat supaya ketua menerimanya.', missionOpen: 'Buka papan Hari Misi',
-    missionDemo: 'Log masuk dan simpan operasi ini untuk menggunakan Hari Misi: pautan langsung ketua pasukan dan laporan bahaya.',
+    missionDemo: 'Log masuk dan simpan program ini untuk menggunakan Hari Misi: pautan langsung ketua pasukan dan laporan bahaya.',
     toAsk: 'Seterusnya: tanya soalan bagaimana-jika', lead: 'Taklimat hanya ditulis untuk pasukan yang anda luluskan di langkah 3.', none: 'Luluskan sekurang-kurangnya satu pasukan yang sedia di langkah 3 dahulu.',
     write: 'Tulis taklimat untuk {n} pasukan', wa: 'Hantar melalui WhatsApp', waHint: 'WhatsApp akan bertanya kumpulan atau kenalan mana untuk dihantar.',
   },
@@ -159,18 +165,19 @@ const ms: typeof en = {
     signOut: 'Log keluar', createTitle: 'Cipta organisasi anda', createLead: 'NGO, pejabat daerah atau kumpulan sukarelawan anda. Anda menjadi pentadbirnya dan boleh menjemput penyelaras.',
     orgName: 'Nama organisasi', orgPlaceholder: 'cth. Pasukan Sukarelawan Kg Contoh', suggest: 'Cadangan:', suggestions: ['Pasukan Sukarelawan Banjir', 'Sukarelawan Bantuan Banjir', 'Skuad Bantuan Komuniti'], create: 'Cipta organisasi', joinTitle: 'Dijemput oleh organisasi anda?', joinLead: 'Masukkan kod jemputan daripada pentadbir anda. Kod hanya sah untuk alamat e-mel yang dijemput.', code: 'Kod jemputan', join: 'Sertai organisasi',
     consent: 'Kami hanya akan memasukkan maklumat sukarelawan dan gambar rumah yang dipersetujui untuk dikongsi, dan memadamnya apabila tidak lagi diperlukan. Data disimpan di AWS Asia Pasifik (Malaysia); gambar rumah dipadam secara automatik selepas 30 hari.',
-    eyebrow: 'Untuk penyelaras', signInTitle: 'Simpan setiap operasi di satu tempat.',
-    signInLead: 'Log masuk untuk menyimpan senarai, peraturan dan operasi organisasi anda. Akaun dicipta dalam beberapa saat, tanpa kod e-mel.',
+    eyebrow: 'Untuk penyelaras', signInTitle: 'Simpan setiap program di satu tempat.',
+    signInLead: 'Log masuk untuk menyimpan senarai, peraturan dan program organisasi anda. Akaun dicipta dalam beberapa saat, tanpa kod e-mel.',
     perks: ['Pasukan anda berkongsi senarai dan set peraturan yang disimpan, dengan peranan pentadbir dan penyelaras.', 'Setiap kelulusan pasukan direkodkan dalam log audit.', 'Data kekal di AWS Malaysia; gambar rumah dipadam selepas 30 hari.'],
     noAccount: 'Sekadar melihat? Cuba demo tanpa akaun',
     authOffTitle: 'Log masuk tidak tersedia buat masa ini',
     authOffLead: 'Salinan aplikasi ini tiada sambungan ke perkhidmatan log masuk, jadi akaun tidak boleh dibuka dari pelayar ini. Demo boleh digunakan tanpa akaun.',
   },
   dash: {
-    continueTitle: 'Sambung dari tempat anda berhenti', lastEdited: 'Kali terakhir diubah {when} oleh {who}', you: 'anda', continue: 'Sambung · {step}', next: { draft: 'Seterusnya: lengkapkan input dan nilai rumah', assessed: 'Seterusnya: bina pelan pasukan', planned: 'Seterusnya: semak dan luluskan pasukan', approved: 'Seterusnya: tulis taklimat WhatsApp', briefed: 'Selesai: taklimat sudah ditulis' }, morning: 'Selamat pagi', afternoon: 'Selamat petang', evening: 'Selamat petang', lead: '{n} operasi dalam organisasi anda', audit: 'Log audit',
-    latest: 'Operasi terkini', stage: 'langkah', firstTitle: 'Rancang', firstEm: 'pembersihan pertama', upcoming: 'Pembersihan akan datang', noUpcoming: 'Tiada tarikh pembersihan akan datang.',
-    tiles: { ops: 'operasi', houses: 'rumah dirancang', approved: 'pasukan diluluskan' },
-    title: 'Operasi', newOp: 'Operasi baharu', empty: 'Belum ada operasi. Mulakan satu, atau cuba demo dahulu.', updated: 'Dikemas kini {when} oleh {who}', open: 'Buka', delete: 'Padam',
+    openDraft: '{open} sedang berjalan · {draft} draf', acrossN: 'dalam {n} pembersihan', gap: 'Jurang', noGaps: 'Tiada jurang dalam pelan terkini.', reviewPlan: 'Semak pelan pasukan', activity: 'Aktiviti terkini', noActivity: 'Belum ada.', viewAll: 'Lihat semua', nHouses: '{n} rumah',
+    continueTitle: 'Sambung dari tempat anda berhenti', lastEdited: 'Kali terakhir diubah {when} oleh {who}', you: 'anda', continue: 'Sambung · {step}', next: { draft: 'Seterusnya: lengkapkan input dan nilai rumah', assessed: 'Seterusnya: bina pelan pasukan', planned: 'Seterusnya: semak dan luluskan pasukan', approved: 'Seterusnya: tulis taklimat WhatsApp', briefed: 'Selesai: taklimat sudah ditulis' }, morning: 'Selamat pagi', afternoon: 'Selamat petang', evening: 'Selamat petang', lead: '{n} program dalam organisasi anda', audit: 'Log audit',
+    latest: 'Program terkini', stage: 'langkah', firstTitle: 'Rancang', firstEm: 'pembersihan pertama', upcoming: 'Pembersihan akan datang', noUpcoming: 'Tiada tarikh pembersihan akan datang.',
+    tiles: { ops: 'program', houses: 'rumah dirancang', approved: 'pasukan diluluskan' },
+    title: 'Program', newOp: 'Program baharu', empty: 'Belum ada program. Mulakan satu, atau cuba demo dahulu.', updated: 'Dikemas kini {when} oleh {who}', open: 'Buka', delete: 'Padam',
     confirmDelete: 'Padam “{name}”? Tindakan ini tidak boleh dibatalkan.',
     status: { draft: 'Draf', assessed: 'Dinilai', planned: 'Pelan pasukan sedia', approved: 'Pasukan diluluskan', briefed: 'Taklimat ditulis' },
   },
@@ -183,7 +190,8 @@ const ms: typeof en = {
     col: { id: 'ID', name: 'Nama', age: 'Umur', role_or_skills: 'Peranan / kemahiran', certificate_or_licence: 'Sijil / lesen', transport: 'Pengangkutan', free_seats: 'Tempat duduk', available: 'Masa lapang', lives_in: 'Kawasan' },
   },
   sop: {
-    addTitle: 'Tambah SOP organisasi anda', how1d: 'Muat naik sekali (PDF, Word atau gambar).', how2d: 'AI memetik peraturan yang sepadan, disemak perkataan demi perkataan.', how3d: 'Ketua pasukan melihatnya dalam mesej WhatsApp.', stateNone: 'Belum ada SOP', stateCheck: 'Semak salinan ini', stateActive: 'Digunakan untuk setiap operasi', contents: 'Kandungan', howTitle: 'Cara SOP digunakan', how1: 'Buku peraturan keselamatan anda', how2: 'Setiap bahaya memetik peraturannya', how3: 'Ditunjuk dalam taklimat WhatsApp', viewSections: 'Lihat seksyen', useSaved: 'Guna SOP tersimpan kami', backToOp: 'Kembali ke operasi anda', loaded: 'SOP keselamatan ditambah · {n} seksyen', what: 'Setiap bahaya yang AI temui akan memetik peraturan SOP yang berkaitan, disemak perkataan demi perkataan.', reassess: 'Rumah anda dinilai sebelum SOP ditambah.', reassessGo: 'Nilai semula dengan SOP', title: 'SOP keselamatan', lead: 'Muat naik SOP keselamatan anda sekali. Setiap bahaya dan jawapan sembang kemudian memetik peraturan yang berkaitan, disemak perkataan demi perkataan.',
+    read: 'Baca', original: 'Fail asal', download: 'Muat turun', find: 'Cari klausa…', copyClause: 'Salin §{id}', noMatch: 'Tiada klausa sepadan dengan “{q}”.', clauses: '{n} klausa', fileSaving: 'Menyimpan fail asal…', noOriginal: 'Fail asal tidak disimpan untuk SOP ini. Gantikannya untuk menyimpan salinan.',
+    addTitle: 'Tambah SOP organisasi anda', how1d: 'Muat naik sekali (PDF, Word atau gambar).', how2d: 'AI memetik peraturan yang sepadan, disemak perkataan demi perkataan.', how3d: 'Ketua pasukan melihatnya dalam mesej WhatsApp.', stateNone: 'Belum ada SOP', stateCheck: 'Semak salinan ini', stateActive: 'Digunakan untuk setiap program', contents: 'Kandungan', howTitle: 'Cara SOP digunakan', how1: 'Buku peraturan keselamatan anda', how2: 'Setiap bahaya memetik peraturannya', how3: 'Ditunjuk dalam taklimat WhatsApp', viewSections: 'Lihat seksyen', useSaved: 'Guna SOP tersimpan kami', backToOp: 'Kembali ke program anda', loaded: 'SOP keselamatan ditambah · {n} seksyen', what: 'Setiap bahaya yang AI temui akan memetik peraturan SOP yang berkaitan, disemak perkataan demi perkataan.', reassess: 'Rumah anda dinilai sebelum SOP ditambah.', reassessGo: 'Nilai semula dengan SOP', title: 'SOP keselamatan', lead: 'Muat naik SOP keselamatan anda sekali. Setiap bahaya dan jawapan sembang kemudian memetik peraturan yang berkaitan, disemak perkataan demi perkataan.',
     using: 'SOP keselamatan:', sections: '{n} seksyen', none: 'Tiada SOP keselamatan: serahan hanya mengikut peraturan pasukan.', sample: 'Guna contoh SOP', upload: 'Muat naik SOP',
     replace: 'Ganti SOP', manage: 'Urus', dontUse: 'Jangan guna', reading: 'Sedang membaca SOP… {s} saat', checked: '(petikan disemak dengan SOP anda)',
     preview: 'Semak salinan sebelum menyimpan', previewLead: 'Bandingkan beberapa seksyen dengan dokumen anda. Menyimpan akan menggantikan SOP semasa.', save: 'Simpan SOP', cancel: 'Batal',
@@ -191,7 +199,7 @@ const ms: typeof en = {
   },
   saveDemo: {
     badge: 'Percuma · kira-kira seminit', perks: ['Simpan rumah, pasukan dan taklimat WhatsApp ini', 'Simpan senarai sukarelawan dan peraturan untuk diguna semula', 'Rancang pembersihan sebenar seterusnya dalam beberapa minit'], note: 'Percuma. Tiada butiran pembayaran diperlukan.', title: 'Log masuk / Daftar untuk simpan pelan ini dan rancang pembersihan sebenar anda.', lead: 'Rumah, pasukan dan taklimat anda disimpan dalam akaun anda. Tiada apa perlu dibuat semula.',
-    name: 'Namakan operasi ini', needName: 'Sila namakan operasi ini dahulu.', save: 'Log masuk / Daftar untuk simpan', saveSignedIn: 'Simpan ke akaun saya',
+    name: 'Namakan program ini', needName: 'Sila namakan program ini dahulu.', save: 'Log masuk / Daftar untuk simpan', saveSignedIn: 'Simpan ke akaun saya',
     saving: 'Menyimpan pelan demo ke akaun anda…', done: 'Pelan demo anda disimpan sebagai “{name}”.', open: 'Bukanya', failed: 'Demo anda tidak dapat disimpan. Buka demo dan cuba lagi.',
   },
   saved: {
@@ -200,7 +208,7 @@ const ms: typeof en = {
   },
   offline: {
     banner: 'Anda di luar talian. Pelan tersimpan dan demo masih boleh dibuka; penilaian, perancangan dan sembang memerlukan sambungan.',
-    copy: 'Salinan luar talian dari {time}. Perubahan tidak disimpan sehingga anda kembali dalam talian.', lastOp: 'Tiada sambungan. Operasi terakhir yang anda buka ada pada peranti ini:',
+    copy: 'Salinan luar talian dari {time}. Perubahan tidak disimpan sehingga anda kembali dalam talian.', lastOp: 'Tiada sambungan. Program terakhir yang anda buka ada pada peranti ini:',
   },
   toast: {
     region: 'Mesej ralat', errorTitle: 'Ada masalah berlaku', dismiss: 'Tutup mesej ini',
@@ -210,12 +218,12 @@ const ms: typeof en = {
     signOut: 'Log keluar tidak selesai. Sila cuba lagi.',
     authOff: 'Log masuk tidak tersedia buat masa ini. Anda masih boleh menggunakan demo tanpa akaun.',
   },
-  op: { untitled: 'Operasi baharu', piiHidden: 'Nombor telefon, IC dan e-mel dalam teks anda disembunyikan sebelum AI membacanya.', name: 'Nama operasi', save: 'Simpan', saving: 'Menyimpan…', savedAt: 'Disimpan {time}', demoNote: 'Mod demo: disimpan dalam pelayar ini sahaja.', restored: 'Sesi demo terakhir anda telah dipulihkan (disimpan dalam pelayar ini sahaja).', startOver: 'Mula semula', signInToSave: 'Log masuk untuk menyimpan', back: 'Semua operasi' },
+  op: { untitled: 'Program baharu', piiHidden: 'Nombor telefon, IC dan e-mel dalam teks anda disembunyikan sebelum AI membacanya.', name: 'Nama program', save: 'Simpan', saving: 'Menyimpan…', savedAt: 'Disimpan {time}', demoNote: 'Mod demo: disimpan dalam pelayar ini sahaja.', restored: 'Sesi demo terakhir anda telah dipulihkan (disimpan dalam pelayar ini sahaja).', startOver: 'Mula semula', signInToSave: 'Log masuk untuk menyimpan', back: 'Semua program' },
   settings: {
     title: 'Tetapan organisasi', members: 'Ahli', invite: 'Jemput penyelaras', inviteHint: 'Anda akan mendapat kod untuk dihantar kepada mereka. Mereka mendaftar dengan alamat e-mel ini dan memasukkan kod untuk menyertai.', codeFor: 'Kod jemputan untuk {email}:', codeExpires: 'Sah selama 14 hari. Hantar melalui WhatsApp atau secara bersemuka.', email: 'E-mel',
     send: 'Jemput', role: { admin: 'Pentadbir', coordinator: 'Penyelaras' }, remove: 'Buang', pending: 'Dijemput, belum menyertai', you: 'anda',
     audit: 'Log audit', auditLead: 'Siapa melakukan apa, termasuk setiap kelulusan pasukan.', when: 'Bila', who: 'Siapa', what: 'Apa',
-    deleteTitle: 'Padam semua data organisasi', deleteLead: 'Memadam setiap senarai, set peraturan, operasi, gambar, ahli dan entri log organisasi ini. Tindakan ini tidak boleh dibatalkan.',
+    deleteTitle: 'Padam semua data organisasi', deleteLead: 'Memadam setiap senarai, set peraturan, program, gambar, ahli dan entri log organisasi ini. Tindakan ini tidak boleh dibatalkan.',
     deleteType: 'Taip DELETE untuk mengesahkan', deleteBtn: 'Padam semuanya', adminOnly: 'Hanya pentadbir boleh mengubah tetapan ini.',
   },
   mission: {
@@ -244,6 +252,7 @@ const ms: typeof en = {
     house: 'Rumah anda', tasks: 'Tugasan', tools: 'Bawa', knownHazards: 'Bahaya diketahui: jangan sentuh',
     reports: 'Bahaya dilaporkan', updated: 'Dikemas kini {time}', notice: 'Cadangan AI mungkin salah. Anda dan penyelaras yang membuat keputusan. Dalam kecemasan, hubungi 999.',
   },
+  password: { title: 'Syarat kata laluan', length: 'Sekurang-kurangnya 10 aksara', lower: 'Satu huruf kecil (a–z)', number: 'Satu nombor (0–9)', met: 'selesai', notMet: 'belum' },
   chat: { title: 'Pembantu penyelaras', hint: 'Tanya soalan “bagaimana jika”, cth. “W02 Grace tidak dapat datang. Apa yang berubah?”', placeholder: 'Tanya soalan…', send: 'Tanya', thinking: 'Sedang berfikir…', needPlan: 'Bina pelan pasukan dahulu.' },
 }
 export default ms

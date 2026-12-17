@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { Authenticator, useAuthenticator } from '@aws-amplify/ui-vue'
+import { Authenticator, AuthenticatorSignUpFormFields, useAuthenticator } from '@aws-amplify/ui-vue'
 import '@aws-amplify/ui-vue/styles.css'
 import { I18n } from 'aws-amplify/utils'
-import { computed, onMounted, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import Icon from '../components/Icon.vue'
+import PasswordRules from '../components/PasswordRules.vue'
 import SiteHeader from '../components/SiteHeader.vue'
 import { authReady } from '../lib/auth'
 import '../lib/amplify' // configures Amplify for the Authenticator
@@ -31,6 +32,11 @@ const { t, locale, tm, rt } = useI18n()
 watch(locale, (l) => I18n.setLanguage(l), { immediate: true })
 const perks = computed(() => (tm('account.perks') as Parameters<typeof rt>[0][]).map((x) => rt(x)))
 const ICONS = ['users', 'shield', 'cloud']
+// The password being typed in Amplify's form (read from its input events), for the live checklist
+const password = ref('')
+const onInput = (e: Event) => { const el = e.target as HTMLInputElement; if (el.name === 'password') password.value = el.value }
+const newPasswordStep = computed(() => auth.route === 'confirmResetPassword' || auth.route === 'forceNewPassword')
+watch(() => auth.route, () => (password.value = ''))
 // Without the Cognito IDs at build time (lib/auth.ts) Amplify is never configured, and its screens would fail
 // with "No AmplifyContext available" — an error for developers, not for coordinators. Say it plainly instead.
 onMounted(() => { if (!authReady) toastError(t('toast.authOff')) })
@@ -38,27 +44,34 @@ onMounted(() => { if (!authReady) toastError(t('toast.authOff')) })
 
 <template>
   <div><!-- one root element, so page transitions can animate it -->
-  <SiteHeader />
-  <main class="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-16 pt-4 md:grid-cols-[1fr_minmax(0,440px)] md:pt-12">
+  <SiteHeader wide />
+  <div class="kampung-skyline pointer-events-none fixed inset-x-0 bottom-0 z-0" aria-hidden="true" />
+  <main class="relative z-10 mx-auto grid max-w-[1280px] items-center gap-10 px-3.5 pb-16 pt-4 sm:px-7 md:grid-cols-[1fr_minmax(0,440px)] md:pt-12">
     <section>
       <p class="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3 py-1 text-sm font-semibold text-accent-strong"><Icon name="spark" :size="16" />{{ $t('account.eyebrow') }}</p>
       <h1 class="mt-4 max-w-[18ch] text-4xl font-extrabold leading-[1.05] tracking-normal md:text-5xl">{{ $t('account.signInTitle') }}</h1>
       <p class="mt-4 max-w-[52ch] text-lg text-ink">{{ $t('account.signInLead') }}</p>
       <ul class="mt-6 space-y-3">
         <li v-for="(p, i) in perks" :key="p" class="flex items-start gap-3">
-          <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-surface-solid text-accent-strong shadow-sm"><Icon :name="ICONS[i]" :size="18" /></span>
+          <span class="grid size-9 shrink-0 place-items-center rounded-md bg-surface-solid text-accent-strong shadow-sm"><Icon :name="ICONS[i]" :size="18" /></span>
           <span class="pt-1.5">{{ p }}</span>
         </li>
       </ul>
       <RouterLink to="/demo" class="mt-7 inline-flex items-center gap-1.5 font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-accent-strong">{{ $t('account.noAccount') }}<Icon name="right" :size="16" /></RouterLink>
     </section>
-    <div v-if="!authReady" class="usa-alert usa-alert--error order-first rounded-3xl md:order-none" role="alert">
+    <div v-if="!authReady" class="usa-alert usa-alert--error order-first rounded-lg md:order-none" role="alert">
       <div class="usa-alert-title">{{ $t('account.authOffTitle') }}</div>
       <p>{{ $t('account.authOffLead') }}</p>
       <RouterLink to="/demo" class="btn-primary mt-4">{{ $t('tryDemo') }}<Icon name="right" :size="16" /></RouterLink>
     </div>
-    <div v-else class="auth-card glass order-first rounded-3xl md:order-none">
-      <Authenticator :key="locale" :sign-up-attributes="['email']" :login-mechanisms="['email']" />
+    <div v-else class="auth-card glass order-first rounded-lg md:order-none">
+      <Authenticator :key="locale" :sign-up-attributes="['email']" :login-mechanisms="['email']" @input.capture="onInput">
+        <template #sign-up-fields>
+          <AuthenticatorSignUpFormFields />
+          <PasswordRules :password="password" />
+        </template>
+      </Authenticator>
+      <PasswordRules v-if="newPasswordStep" :password="password" class="px-7 pb-6 sm:px-8" />
     </div>
   </main>
   </div>

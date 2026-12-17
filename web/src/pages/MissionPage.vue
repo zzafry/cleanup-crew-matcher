@@ -107,16 +107,16 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="mx-auto max-w-5xl">
+  <div>
     <RouterLink :to="`/app/operations/${id}?step=4`" class="mb-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink">
       <Icon name="left" :size="16" />{{ $t('mission.back') }}
     </RouterLink>
-    <h1 class="text-3xl font-bold tracking-tight">{{ $t('mission.title') }}</h1>
+    <h1 class="page-title">{{ $t('mission.title') }}</h1>
     <p v-if="name" class="text-lg text-muted">{{ name }}</p>
 
     <p v-if="!loaded" class="mt-6 flex items-center gap-2 font-semibold" role="status"><span class="loading-bar w-16" /></p>
 
-    <section v-else-if="!crews.length" class="glass mt-6 rounded-2xl p-5">
+    <section v-else-if="!crews.length" class="glass mt-6 rounded-lg p-5">
       <p class="mb-4 max-w-[60ch]">{{ $t('mission.lead') }}</p>
       <button class="btn-primary" :disabled="starting" @click="start">
         <Icon name="send" :size="18" />{{ starting ? $t('mission.starting') : $t('mission.start') }}
@@ -138,10 +138,10 @@ onBeforeUnmount(() => {
       </div>
 
       <ul class="mt-4 grid gap-3 md:grid-cols-2">
-        <li v-for="c in sorted" :key="c.crew_id" class="glass rounded-2xl p-4" :class="urgent(c) ? 'border-l-[6px] !border-l-[var(--bad)]' : ''">
+        <li v-for="c in sorted" :key="c.crew_id" class="glass rounded-lg p-4" :class="urgent(c) ? 'border-l-[6px] !border-l-[var(--bad)]' : ''">
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">
-              <h2 class="text-lg font-bold leading-tight">{{ title(c) }}</h2>
+              <h2 class="section-title">{{ title(c) }}</h2>
               <p v-if="c.snapshot.area" class="truncate text-sm text-muted">{{ c.snapshot.area }}</p>
             </div>
             <StatusIndicator :kind="kind(c.status)" :label="$t(`field.status.${c.status}`)" />

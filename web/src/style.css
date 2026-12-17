@@ -45,18 +45,12 @@
 
   --shadow: 0 1px 2px rgb(28 22 20 / 0.05);
 
-  /* Liquid glass: tint, edge light and lift. Tints stay high so text keeps 4.5:1 over any backdrop. */
-  --lg-blur: 18px;
-  --lg-sat: 170%;
-  --lg-tint: rgb(255 255 255 / 0.62);
-  --lg-tint-2: rgb(246 240 237 / 0.6);
-  --lg-bar: rgb(255 253 252 / 0.74);
-  --lg-edge: rgb(255 255 255 / 0.6);
-  --lg-rim: rgb(255 255 255 / 0.85);
-  --lg-shadow: 0 0 0 0.5px rgb(28 22 20 / 0.1), 0 14px 30px -16px rgb(28 22 20 / 0.22), 0 2px 6px -2px rgb(28 22 20 / 0.06);
-  --lg-wash-1: rgb(194 62 43 / 0.09);
-  --lg-wash-2: rgb(11 59 92 / 0.08);
-  --lg-wash-3: rgb(90 65 38 / 0.07);
+  /* Panels (Figma "Coordinator redesign"): solid white cards, hairline border, soft shadow; --lg-* names kept */
+  --lg-tint: #FFFFFF;
+  --lg-tint-2: #F6F1EE;
+  --lg-bar: #FFFFFF;
+  --lg-edge: #E9E0DB;
+  --lg-shadow: 0 1px 2px rgb(28 22 20 / 0.05); /* sharp, flat cards: a hairline lift only */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --logo-house: #0B3B5C;
   /* Footer waterline: silt-brown flood water, the colour it actually is */
@@ -113,15 +107,11 @@
 
   --shadow: 0 1px 2px rgb(0 0 0 / 0.25);
 
-  --lg-tint: rgb(38 31 28 / 0.62);
-  --lg-tint-2: rgb(52 42 38 / 0.58);
-  --lg-bar: rgb(24 19 17 / 0.76);
-  --lg-edge: rgb(255 255 255 / 0.08);
-  --lg-rim: rgb(255 255 255 / 0.12);
-  --lg-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.06), 0 24px 48px -20px rgb(0 0 0 / 0.7);
-  --lg-wash-1: rgb(240 112 90 / 0.08);
-  --lg-wash-2: rgb(80 140 190 / 0.07);
-  --lg-wash-3: rgb(201 166 120 / 0.05);
+  --lg-tint: #1D1715;
+  --lg-tint-2: #28201D;
+  --lg-bar: #1D1715;
+  --lg-edge: #3A2F2A;
+  --lg-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
   --logo-house: #E2E8F0;
   --water: #46331D;
   --water-deep: #2A1E11;
@@ -159,34 +149,17 @@ body {
   background-color: var(--canvas);
   -webkit-font-smoothing: antialiased;
 }
-/* The tinted backdrop the glass blurs. A fixed layer, since background-attachment: fixed stutters on iOS. */
-body::before {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(60% 45% at 8% 0%, var(--lg-wash-1), transparent 70%),
-    radial-gradient(50% 45% at 100% 35%, var(--lg-wash-2), transparent 70%),
-    radial-gradient(70% 45% at 40% 100%, var(--lg-wash-3), transparent 70%),
-    var(--canvas);
-}
-/* Page sections let the backdrop through; plain panels get a light glass tint without the blur cost. */
-.bg-canvas { background-color: transparent; }
-.bg-surface { background-color: var(--lg-tint); }
-.bg-surface-solid { background-color: var(--lg-tint-2); }
 h1, h2, h3, h4 { font-family: var(--font-display); }
 
 /* Liquid glass pane: blur and lift the backdrop, a lit top edge and a hairline rim. */
 @utility glass {
   background: var(--lg-tint);
   border: 1px solid var(--lg-edge);
-  box-shadow: var(--lg-shadow), inset 0 1px 0 var(--lg-rim);
-  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
-  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  box-shadow: var(--lg-shadow);
 }
 /* Frosted bars (headers, sidebar): heavier tint because lists and photos scroll under them. */
 @utility glass-bar {
   background: var(--lg-bar);
-  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
-  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
 }
 
 /* Primary operation / summary sheet: glass with a 3px coral top accent */
@@ -202,7 +175,7 @@ h1, h2, h3, h4 { font-family: var(--font-display); }
 }
 
 @utility btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 font-semibold transition duration-150 active:translate-y-px;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[0.8rem] font-bold uppercase tracking-[0.08em] transition duration-150 active:translate-y-px;
   font-family: var(--font-display);
   border: 1.5px solid transparent;
   transition-timing-function: var(--ease-out);
@@ -220,6 +193,52 @@ h1, h2, h3, h4 { font-family: var(--font-display); }
   color: var(--ink);
   border-color: var(--line-strong);
   &:hover { background: var(--lg-tint-2); }
+}
+
+/* Signed-in background: a flat, layered kampung skyline (flats and shophouses behind; terrace, kampung house on stilts,
+   flat-roof, A-frame and gable houses in front, with cut-out windows) over a soft water band, fixed to the bottom.
+   One colour: the coral accent at 5-12 %; purely decorative. */
+.kampung-skyline {
+  height: clamp(200px, 26vh, 320px);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='240' viewBox='0 0 1200 240'%3E%3Cpath d='M0 210V100h70v110z M85 210V60h46v150z M150 210V115h90v95z M300 210V80h60v130z M372 210V45h40v165z M470 210V110h110v100z M640 210V70h50v140z M705 210V95h80v115z M840 210V50h44v160z M900 210V118h100v92z M1030 210V75h60v135z M1100 210V105h90v105z' fill='%23C23E2B' fill-opacity='.05'/%3E%3Cpath d='M20 210V152l30.0 -34 30.0 34V210zM34 170h10v10h-10zM56 170h10v10h-10zM44 190h12v20h-12z M80 210V152l30.0 -34 30.0 34V210zM94 170h10v10h-10zM116 170h10v10h-10zM104 190h12v20h-12z M190 184V146l58-40 58 40V184zM210 156h14v12h-14zM272 156h14v12h-14zM240 160h16v24h-16z M196 184h5v26h-5z M230 184h5v26h-5z M262 184h5v26h-5z M295 184h5v26h-5z M230 184h36l8 26h-52z M340 210V136l110-16V210zM356 150h46v26h-46zM416 160h18v50h-18z M480 210V114h84v96zM492 128h16v16h-16zM516 128h16v16h-16zM540 128h12v16h-12zM494 170h22v40h-22zM528 170h22v30h-22z M590 210V150l36.0 -30 36.0 30V210zM602 168h14v14h-14zM636 168h14v14h-14zM620 186h12v24h-12z M690 210l40-78 40 78zM722 170h16v22h-16z M790 188V156l46-30 46 30V188zM806 162h12v12h-12zM854 162h12v12h-12z M796 188h5v22h-5z M834 188h5v22h-5z M872 188h5v22h-5z M900 210V156l29.0 -26 29.0 26V210zM912 174h10v10h-10zM936 174h10v10h-10zM924 192h10v18h-10z M958 210V156l29.0 -26 29.0 26V210zM970 174h10v10h-10zM994 174h10v10h-10zM982 192h10v18h-10z M1016 210V156l29.0 -26 29.0 26V210zM1028 174h10v10h-10zM1052 174h10v10h-10zM1040 192h10v18h-10z M1090 210V132h96v78zM1102 146h30v20h-30zM1146 146h30v20h-30zM1124 180h14v30h-14z' fill='%23C23E2B' fill-opacity='.1' fill-rule='evenodd'/%3E%3Cpath d='M0 210h1200' stroke='%23C23E2B' stroke-opacity='.12' stroke-width='1.5'/%3E%3Cpath d='M0 214c60-8 120 8 200 0s140-8 200 0 140 8 200 0 140-8 200 0 140 8 200 0 140-8 200 0V240H0z' fill='%23C23E2B' fill-opacity='.07'/%3E%3C/svg%3E") repeat-x bottom / auto 100%;
+}
+@media print { .kampung-skyline { display: none; } }
+
+/* Page title (Figma): coral, medium weight, tight tracking */
+@utility page-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3vw, 2.4rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+/* Card and section headings: one size and weight on every page */
+@utility section-title {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+/* A featured item's name (latest program, a house's job card) */
+@utility feature-title {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+/* Small uppercase label (Figma section and card labels) */
+@utility eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 @utility action-bar {
@@ -400,17 +419,6 @@ details.fold[open] > :not(summary) { animation: fold-in 0.28s var(--ease-out); }
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .reveal, .hero-anim, .hero-rise { opacity: 1 !important; transform: none !important; }
   .scroll-progress { display: none !important; }
-}
-/* Glass falls back to solid panels when blur is missing or the user wants less transparency / more contrast */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass, .glass-bar, .card-accent, .action-bar, .folder-sheet { background: var(--surface); }
-}
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  body::before { background: var(--canvas); }
-  .bg-surface, .glass, .glass-bar, .card-accent, .action-bar, .folder-sheet, .folder-tab.is-active {
-    background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; border-color: var(--line-strong);
-  }
-  .bg-surface-solid, .folder-tab { background: var(--surface-solid); }
 }
 
 /* Markdown from chat */

@@ -5,7 +5,6 @@ import { useOperation } from '../../stores/operation'
 import Icon from '../Icon.vue'
 import StatusIndicator from '../StatusIndicator.vue'
 import CrewCard from './CrewCard.vue'
-import GapsPanel from './GapsPanel.vue'
 import PrintPlan from './PrintPlan.vue'
 
 const emit = defineEmits<{ next: []; retry: [] }>()
@@ -55,6 +54,11 @@ const houseRows = computed(() => crews.value.map((c, i) => {
 const gapCount = computed(() => houseRows.value.reduce((n, r) => n + r.items.length, 0))
 const readyUnapproved = computed(() => crews.value.filter((c) => c.status === 'ready' && !op.approved.includes(op.crewKey(c))))
 const approveAllReady = () => readyUnapproved.value.forEach((c) => op.toggleApprove(op.crewKey(c), true))
+// "Code checks" panel (Figma) shows the team picked in the list; the first one by default
+const picked = ref(0)
+const pickedCrew = computed(() => crews.value[Math.min(picked.value, crews.value.length - 1)])
+const rulesPassed = computed(() => crews.value.reduce((n, c) => n + c.code_checks.filter((x) => x.pass).length, 0))
+function approveAndBrief() { approveAllReady(); toBrief() }
 </script>
 
 <template>
@@ -82,71 +86,97 @@ const approveAllReady = () => readyUnapproved.value.forEach((c) => op.toggleAppr
     </section>
 
     <template v-else-if="op.plan">
-      <!-- Zone 1 — where the plan stands -->
-      <section>
-        <h2 class="text-2xl font-bold tracking-tight text-ink md:text-3xl">
-          {{ $t('plan.hero.a', { ready, total: crews.length }) }} {{ $t('plan.hero.em') }}
-        </h2>
-        <p class="mt-1 text-sm text-muted">{{ $t('plan.by', { model: op.plan.model }) }}</p>
-        <dl class="mt-4 flex flex-wrap gap-x-10 gap-y-4 border-y border-line py-4">
-          <div>
-            <dd class="text-3xl font-bold tabular-nums text-ink" style="font-family: var(--font-display)">{{ op.approvedCrews.length }}</dd>
-            <dt class="text-sm text-muted">{{ $t('plan.approvedOf', { n: ready }) }}</dt>
-          </div>
-          <div>
-            <dd class="text-3xl font-bold tabular-nums" style="font-family: var(--font-display)" :class="gapCount ? 'text-bad' : 'text-ok'">{{ gapCount }}</dd>
-            <dt class="text-sm text-muted">{{ $t('plan.gaps') }}</dt>
-          </div>
-        </dl>
-        <div v-if="op.plan.fallback_reason" class="usa-alert mt-4">{{ $t('plan.fallback', { reason: op.plan.fallback_reason }) }}</div>
-        <div v-if="op.plan.replan" class="mt-4 rounded-md border-l-4 border-l-[var(--accent)] bg-accent-soft p-3.5 text-sm" role="status">
-          <b>{{ $t('plan.replan.done', { n: op.plan.crews.filter((c) => c.changed).length }) }}</b> “{{ op.plan.replan.instruction }}”
-          <span v-if="op.plan.replan.summary" class="block text-muted">{{ op.plan.replan.summary }}</span>
-        </div>
-      </section>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <ul class="flex flex-wrap gap-2 text-sm">
+          <li class="inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 font-semibold text-on-accent"><Icon name="check" :size="14" />{{ op.approvedCrews.length }} {{ $t('plan.approvedOf', { n: ready }) }}</li>
+          <li class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-1.5 font-semibold text-ink"><Icon name="alert" :size="14" class="text-accent-strong" />{{ gapCount }} {{ $t('plan.gaps') }}</li>
+          <li v-if="op.plan.replan" class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-1.5 font-semibold text-ink"><Icon name="refresh" :size="14" class="text-accent-strong" />{{ $t('plan.replan.done', { n: op.plan.crews.filter((c) => c.changed).length }) }}</li>
+          <li class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-1.5 font-semibold text-ink"><Icon name="shield" :size="14" class="text-accent-strong" />{{ $t('plan.passed', { n: rulesPassed }) }}</li>
+        </ul>
+        <p class="rounded-full border border-[color-mix(in_srgb,var(--accent)_35%,transparent)] bg-accent-soft px-4 py-1.5 text-sm font-bold text-accent-strong">{{ $t('plan.hero.a', { ready, total: crews.length }) }} {{ $t('plan.hero.em') }}</p>
+      </div>
+      <div v-if="op.plan.fallback_reason" class="usa-alert">{{ $t('plan.fallback', { reason: op.plan.fallback_reason }) }}</div>
 
-      <!-- Zone 2 — the decision: the cards, with what is missing pinned beside them -->
-      <section>
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <h3 class="text-lg font-bold">{{ $t('plan.sections.teams') }}</h3>
-          <button v-if="readyUnapproved.length" class="btn-ghost min-h-10 px-3.5 text-sm" @click="approveAllReady">
-            {{ $t('plan.approveAll', { n: readyUnapproved.length }) }}
-          </button>
+      <div class="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] [&>*]:min-w-0">
+        <div class="grid gap-4">
+          <CrewCard
+            v-for="(c, i) in op.plan.crews"
+            :key="op.crewKey(c)"
+            class="rise"
+            :style="{ '--i': Math.min(i, 9) }"
+            :crew="c"
+            :anchor="houseRows[i].anchor"
+            :blocked="blocked"
+            :selected="picked === i"
+            :approved="op.approved.includes(op.crewKey(c))"
+            @select="picked = i"
+            @approve="op.toggleApprove(op.crewKey(c), $event)"
+          />
         </div>
-        <div class="mt-4 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_19rem]">
-          <GapsPanel :rows="houseRows" :count="gapCount" class="lg:col-start-2 lg:row-start-1">
-            <h4 class="text-sm font-bold text-ink">{{ $t('plan.replanOpen') }}</h4>
-            <p class="mt-1 text-xs text-muted">{{ $t('plan.replan.hint') }}</p>
-            <form class="mt-2.5 space-y-2" @submit.prevent="replan">
+
+        <div class="grid gap-5">
+          <section class="glass rounded-lg p-5" aria-labelledby="h-replan">
+            <div class="flex items-center justify-between gap-2">
+              <h3 id="h-replan" class="section-title flex items-center gap-2"><Icon name="spark" :size="17" class="text-accent-strong" />{{ $t('plan.replanOpen') }}</h3>
+            </div>
+            <p class="mt-1 text-sm text-muted">{{ $t('plan.replan.hint') }}</p>
+            <form class="mt-3 space-y-3" @submit.prevent="replan">
               <label>
                 <span class="sr-only">{{ $t('plan.replan.title') }}</span>
-                <input
-                  v-model="instruction"
-                  maxlength="500"
-                  required
-                  :placeholder="$t('plan.replan.placeholder')"
-                  class="min-h-11 w-full rounded-md border-[1.5px] border-[var(--line-strong)] bg-surface px-3 text-sm text-ink"
-                />
+                <input v-model="instruction" maxlength="500" required :placeholder="$t('plan.replan.placeholder')"
+                       class="min-h-12 w-full rounded-md border-[1.5px] border-accent bg-surface px-3.5 text-sm text-ink" />
               </label>
-              <button class="btn-primary w-full text-sm" :disabled="!instruction.trim()">{{ $t('plan.replan.go') }}</button>
+              <button class="btn-primary w-full" :disabled="!instruction.trim()"><Icon name="spark" :size="16" />{{ $t('plan.replan.go') }}</button>
             </form>
             <p v-if="replanError" class="mt-2 text-sm font-semibold text-bad" role="alert">{{ replanError }}</p>
-          </GapsPanel>
-          <div class="grid min-w-0 gap-5 md:grid-cols-2 lg:col-start-1 lg:row-start-1 lg:grid-cols-1 2xl:grid-cols-2">
-            <CrewCard
-              v-for="(c, i) in op.plan.crews"
-              :key="op.crewKey(c)"
-              class="rise"
-              :style="{ '--i': Math.min(i, 9) }"
-              :crew="c"
-              :anchor="houseRows[i].anchor"
-              :blocked="blocked"
-              :approved="op.approved.includes(op.crewKey(c))"
-              @approve="op.toggleApprove(op.crewKey(c), $event)"
-            />
-          </div>
+            <div v-if="op.plan.replan" class="mt-3 rounded-md border border-line bg-accent-soft p-3 text-sm" role="status">
+              <span class="font-semibold text-accent-strong">“{{ op.plan.replan.instruction }}”</span>
+              <span v-if="op.plan.replan.summary" class="block text-[var(--ink-2)]">{{ op.plan.replan.summary }}</span>
+            </div>
+          </section>
+
+          <section v-if="pickedCrew" class="glass rounded-lg p-5" aria-labelledby="h-checks">
+            <div class="flex items-center justify-between gap-2">
+              <h3 id="h-checks" class="section-title flex items-center gap-2"><Icon name="shield" :size="17" class="text-accent-strong" />{{ $t('plan.checks') }}</h3>
+              <span class="rounded-full border border-line px-2.5 py-0.5 text-xs font-bold text-accent-strong">{{ pickedCrew.house_id }}</span>
+            </div>
+            <div class="mt-3 flex items-center gap-4">
+              <span class="grid size-16 shrink-0 place-items-center rounded-full border-[5px] border-accent text-center text-lg font-bold leading-none text-accent-strong">
+                {{ pickedCrew.code_checks.filter((x) => x.pass).length }}/{{ pickedCrew.code_checks.length }}
+              </span>
+              <p class="text-sm font-semibold text-ink">{{ $t('plan.by', { model: op.plan.model }) }}</p>
+            </div>
+            <ul class="mt-4 divide-y divide-line text-sm">
+              <li v-for="c in pickedCrew.code_checks" :key="c.check" class="flex items-center gap-2 py-2">
+                <Icon :name="c.pass ? 'check' : 'alert'" :size="14" :class="c.pass ? 'text-accent-strong' : 'text-bad'" />
+                <span class="flex-1 text-ink">{{ $te(`plan.check.${c.check}`) ? $t(`plan.check.${c.check}`) : c.check }}</span>
+                <span class="text-xs" :class="c.pass ? 'text-muted' : 'font-semibold text-bad'">{{ c.note || (c.pass ? $t('plan.ok') : $t('plan.blocked')) }}</span>
+              </li>
+            </ul>
+          </section>
+
+          <section v-if="gapCount" class="glass rounded-lg p-5" aria-labelledby="h-gaps">
+            <h3 id="h-gaps" class="section-title flex items-center gap-2"><Icon name="alert" :size="17" class="text-accent-strong" />{{ $t('plan.gaps') }}</h3>
+            <ul class="mt-3 grid gap-2 text-sm">
+              <template v-for="r in houseRows" :key="r.anchor">
+                <li v-for="(g, j) in r.items" :key="j"><a :href="`#${r.anchor}`" class="font-semibold text-accent-strong underline underline-offset-3" @click.prevent="picked = houseRows.indexOf(r)">{{ r.title }}</a> · <span class="text-[var(--ink-2)]">{{ g }}</span></li>
+              </template>
+            </ul>
+          </section>
+
+          <section class="rounded-lg bg-accent p-5 text-on-accent">
+            <p class="text-lg font-medium" style="font-family: var(--font-display)">{{ $t('plan.toBrief', { n: Math.max(op.approvedCrews.length, readyUnapproved.length) }) }}</p>
+            <div class="relative mt-3 grid gap-2">
+              <Transition name="pop">
+                <span v-if="needApproval" role="alert" class="absolute bottom-full left-0 mb-3 w-max max-w-[min(18rem,80vw)] rounded-md bg-ink px-4 py-2.5 text-sm font-semibold text-canvas shadow-lg">{{ $t('plan.approveFirst') }}</span>
+              </Transition>
+              <button class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-surface px-4 text-[0.8rem] font-bold uppercase tracking-[0.08em] text-accent-strong hover:brightness-95"
+                      @click="readyUnapproved.length && !op.approvedCrews.length ? approveAndBrief() : toBrief()"><Icon name="right" :size="16" />{{ readyUnapproved.length && !op.approvedCrews.length ? $t('plan.approveAll', { n: readyUnapproved.length }) : $t('steps.3') }}</button>
+              <button class="inline-flex min-h-11 items-center justify-center rounded-full border border-[color-mix(in_srgb,#fff_60%,transparent)] px-4 text-[0.8rem] font-bold uppercase tracking-[0.08em] hover:bg-white/10" @click="print">{{ $t('plan.print') }}</button>
+            </div>
+          </section>
         </div>
-      </section>
+      </div>
 
       <!-- Zone 3 — reference and finish, demoted below the decision -->
       <h3 class="border-t-2 border-ink pt-3 text-xs font-bold uppercase tracking-wider text-muted">{{ $t('plan.sections.fix') }}</h3>
@@ -193,17 +223,6 @@ const approveAllReady = () => readyUnapproved.value.forEach((c) => op.toggleAppr
         </div>
       </details>
 
-      <div class="action-bar sm:justify-end">
-        <button class="btn-ghost min-h-11 px-4" :aria-label="$t('plan.print')" @click="print">{{ $t('plan.print') }}</button>
-        <span class="relative flex min-w-0 flex-1 sm:flex-none">
-          <Transition name="pop">
-            <span v-if="needApproval" role="alert" class="absolute bottom-full right-0 mb-3 w-max max-w-[min(18rem,80vw)] rounded-md bg-ink px-4 py-2.5 text-sm font-semibold text-canvas shadow-lg">
-              {{ $t('plan.approveFirst') }}
-            </span>
-          </Transition>
-          <button class="btn-primary w-full px-7 text-base" :class="{ 'opacity-70': !op.approvedCrews.length }" @click="toBrief">{{ $t('plan.toBrief', { n: op.approvedCrews.length }) }}</button>
-        </span>
-      </div>
       <PrintPlan />
     </template>
   </div>

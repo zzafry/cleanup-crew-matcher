@@ -51,7 +51,7 @@ function scrollToDemo() {
                 {{ $t('tryDemo') }}
               </RouterLink>
               <button type="button" class="btn-hero-ghost" @click="scrollToDemo">
-                {{ locale === 'ms' ? 'Tonton demo 27 saat' : 'Watch 27s demo' }}
+                {{ locale === 'ms' ? 'Tonton demo' : 'Watch the demo' }}
               </button>
             </div>
           </div>

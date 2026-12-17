@@ -1,19 +1,17 @@
 <script setup lang="ts">
+import Disclaimer from '../components/Disclaimer.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import StatusIndicator from '../components/StatusIndicator.vue'
-import { features } from '../config/features'
 import LandingCompare from './LandingCompare.vue'
 
 const { tm, rt, locale } = useI18n()
 type Msg = Parameters<typeof rt>[0]
 const pairs = <K extends string>(key: string, a: K, b: K) =>
   computed(() => (tm(key) as Record<K, Msg>[]).map((x) => ({ [a]: rt(x[a]), [b]: rt(x[b]) }) as Record<K, string>))
-const list = (key: string) => computed(() => (tm(key) as Msg[]).map((x) => rt(x)))
 
 const problems = pairs('landing.problems', 't', 'd')
 const how = pairs('landing.how', 't', 'd')
-const trust = list('landing.trust')
 
 const fieldCases = computed(() => {
   const ms = locale.value === 'ms'
@@ -150,35 +148,30 @@ const fieldCases = computed(() => {
   <LandingCompare />
 
   <!-- Trust + AWS Malaysia + Mandatory Disclaimer & 999 -->
-  <section class="bg-canvas py-14 md:py-18" aria-labelledby="h-trust">
+  <section class="bg-canvas pb-14 md:pb-18" aria-labelledby="h-disc-landing">
     <div class="mx-auto max-w-[1280px] px-4 sm:px-7">
-      <div class="grid grid-cols-1 items-start gap-8 md:grid-cols-[0.9fr_1.1fr] md:gap-14">
-        <div class="reveal">
-          <h2 id="h-trust" class="text-[clamp(1.3rem,2.4vw,1.7rem)] font-bold leading-tight tracking-tight text-ink">{{ $t('landing.trustTitle') }}</h2>
-          <ul class="mt-3.5 grid list-disc gap-2.5 pl-5 text-[var(--ink-2)]">
-            <li v-for="t in trust" :key="t">{{ t }}</li>
-          </ul>
-        </div>
-        <div class="reveal" style="--d: 90ms;">
-          <h2 class="text-[clamp(1.3rem,2.4vw,1.7rem)] font-bold leading-tight tracking-tight text-ink">{{ $t('landing.awsTitle') }}</h2>
-          <p class="mt-3 text-[var(--ink-2)]">{{ $t('landing.awsLead') }}</p>
-          <div class="mt-6 flex flex-wrap gap-3">
-            <RouterLink v-if="features.demo" to="/demo" class="btn-primary">{{ $t('tryDemo') }}</RouterLink>
-            <RouterLink v-if="features.accounts" to="/login" class="btn-ghost">{{ $t('signIn') }}</RouterLink>
-          </div>
-        </div>
-      </div>
-
-      <aside class="usa-alert mt-10" aria-labelledby="h-disc-landing">
-        <div id="h-disc-landing" class="usa-alert-title">{{ $t('landing.disclaimerTitle') }}</div>
-        <p>{{ $t('landing.disclaimer') }}</p>
-      </aside>
+      <p class="wordmark pointer-events-none mt-6 select-none text-center" aria-hidden="true">Cleanup Crew Matcher</p>
+      <Disclaimer />
 
     </div>
   </section>
 </template>
 
 <style scoped>
+/* The big faded wordmark above the disclaimer: coral fading to nothing */
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.9rem, 7.2vw, 6.6rem); /* always fits the column on one line */
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 16%, transparent), transparent 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: -0.15em;
+}
 .how-step-icon {
   width: 58px;
   height: 58px;

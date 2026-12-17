@@ -330,6 +330,7 @@ Resources:
         Rules:
           - Id: delete-photos-after-30-days # PDPA: keep residents' photos only as long as the operation needs them
             Status: Enabled
+            Prefix: org/ # house photos only; SOP originals (sop/<org>/) live until the SOP or the organisation is deleted
             ExpirationInDays: 30
       CorsConfiguration:
         CorsRules:

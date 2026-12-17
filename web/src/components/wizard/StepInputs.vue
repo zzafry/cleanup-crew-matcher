@@ -291,7 +291,7 @@ function submit() {
         <label class="text-xs font-semibold text-muted">{{ $t('inputs.start') }}<input v-model="op.settings.start" type="time" class="field mt-1" /></label>
         <label class="text-xs font-semibold text-muted">{{ $t('inputs.end') }}<input v-model="op.settings.end" type="time" class="field mt-1" /></label>
         <label class="col-span-2 text-xs font-semibold text-muted">{{ $t('inputs.state') }}
-          <select v-model="op.settings.state" class="field mt-1"><option value="">{{ $t('inputs.stateNone') }}</option><option v-for="x in STATES" :key="x">{{ x }}</option></select>
+          <select v-model="op.settings.state" class="field mt-1"><option :value="undefined">{{ $t('inputs.stateNone') }}</option><option v-for="x in STATES" :key="x">{{ x }}</option></select>
         </label>
         <label class="col-span-2 text-xs font-semibold text-muted">{{ $t('inputs.district') }}<input v-model="op.settings.district" maxlength="60" class="field mt-1" :placeholder="$t('inputs.districtPlaceholder')" /></label>
       </div>
@@ -319,9 +319,9 @@ function submit() {
           </span>
         </div>
       <div class="mt-4 grid gap-3 md:grid-cols-2 [&>*]:min-w-0">
-        <article v-for="h in op.houses" :key="h.photoUrl" class="flex min-w-0 gap-3 rounded-2xl bg-surface-solid p-2.5 shadow-sm">
+        <article v-for="h in op.houses" :key="h.photoUrl" class="flex min-w-0 gap-3 rounded-lg bg-surface-solid p-2.5 shadow-sm">
           <div class="relative w-24 shrink-0 sm:w-32">
-            <button type="button" class="block w-full overflow-hidden rounded-xl" :aria-label="$t('photo.view', { id: h.id })" @click="viewing = h"><img :src="h.photoUrl" :alt="h.id" class="aspect-square w-full object-cover transition-transform duration-300 hover:scale-105" :title="h.credit" /></button>
+            <button type="button" class="block w-full overflow-hidden rounded-md" :aria-label="$t('photo.view', { id: h.id })" @click="viewing = h"><img :src="h.photoUrl" :alt="h.id" class="aspect-square w-full object-cover transition-transform duration-300 hover:scale-105" :title="h.credit" /></button>
             <button class="glass absolute left-1 top-1 grid size-8 place-items-center rounded-full text-ink" :aria-label="$t('inputs.remove', { id: h.id })" @click="op.removeHouse(h.id)"><Icon name="trash" :size="14" /></button>
           </div>
           <div class="min-w-0 flex-1">
@@ -345,7 +345,7 @@ function submit() {
         <div class="flex flex-wrap gap-2">
           <button v-if="op.roster.trim()" type="button" class="btn-ghost min-h-10 px-3 text-sm text-bad" @click="clearRoster"><Icon name="trash" :size="16" />{{ $t('inputs.clearRoster') }}</button>
           <template v-if="appMode">
-            <select class="min-h-10 rounded-xl border border-line bg-canvas px-2 text-sm text-ink" :aria-label="$t('saved.load')" @change="useSaved('roster', ($event.target as HTMLSelectElement).value)">
+            <select class="min-h-10 rounded-md border border-line bg-canvas px-2 text-sm text-ink" :aria-label="$t('saved.load')" @change="useSaved('roster', ($event.target as HTMLSelectElement).value)">
               <option value="">{{ $t('saved.load') }}</option><option v-for="x in saved.roster" :key="x.id" :value="x.id">{{ x.name }}</option>
             </select>
             <button type="button" class="btn-ghost min-h-10 px-3 text-sm" :disabled="!op.roster.trim()" @click="saveForReuse('roster')">{{ $t('saved.saveAs') }}</button>
@@ -369,14 +369,14 @@ function submit() {
           </button>
           <button v-if="op.rules.trim()" type="button" class="btn-ghost min-h-10 px-3 text-sm text-bad" @click="clearRules"><Icon name="trash" :size="16" />{{ $t('inputs.clearRules') }}</button>
           <template v-if="appMode">
-            <select class="min-h-10 rounded-xl border border-line bg-canvas px-2 text-sm text-ink" :aria-label="$t('saved.load')" @change="useSaved('rules', ($event.target as HTMLSelectElement).value)">
+            <select class="min-h-10 rounded-md border border-line bg-canvas px-2 text-sm text-ink" :aria-label="$t('saved.load')" @change="useSaved('rules', ($event.target as HTMLSelectElement).value)">
               <option value="">{{ $t('saved.load') }}</option><option v-for="x in saved.rules" :key="x.id" :value="x.id">{{ x.name }}</option>
             </select>
             <button type="button" class="btn-ghost min-h-10 px-3 text-sm" :disabled="!op.rules.trim()" @click="saveForReuse('rules')">{{ $t('saved.saveAs') }}</button>
           </template>
         </div>
         <!-- the standard rules in one short list; the settings only on request -->
-        <div class="mt-4 rounded-2xl bg-surface-solid p-4 text-sm shadow-sm">
+        <div class="mt-4 rounded-lg bg-surface-solid p-4 text-sm shadow-sm">
           <p class="flex items-center gap-1.5 font-bold text-accent-strong"><Icon name="code" :size="16" />{{ $t('inputs.hardTitle') }}</p>
           <ul class="mt-2 space-y-1 text-ink/80">
             <li v-for="(x, i) in hardSummary" :key="i" class="flex gap-2"><Icon name="check" :size="14" class="mt-0.5 shrink-0 text-ok" />{{ x }}</li>
@@ -385,13 +385,13 @@ function submit() {
         </div>
         <div v-if="showRuleSettings" class="part-body">
           <div class="mt-3 grid gap-3 md:grid-cols-2">
-            <fieldset class="rounded-2xl bg-surface-solid p-4 shadow-sm">
+            <fieldset class="rounded-lg bg-surface-solid p-4 shadow-sm">
               <legend class="sr-only">{{ $t('inputs.whoJoin') }}</legend>
               <p class="text-sm font-bold">{{ $t('inputs.whoJoin') }}</p>
               <label class="mt-2 block text-xs font-semibold text-muted">{{ $t('inputs.minAge') }}<input v-model.number="op.settings.min_age" type="number" min="0" max="99" class="field mt-1" /></label>
               <label class="mt-2 flex items-start gap-2 text-sm"><input v-model="op.settings.exact_age_required" type="checkbox" class="mt-0.5 size-4 accent-[var(--accent-strong)]" />{{ $t('inputs.exactAge') }}</label>
             </fieldset>
-            <fieldset class="rounded-2xl bg-surface-solid p-4 shadow-sm">
+            <fieldset class="rounded-lg bg-surface-solid p-4 shadow-sm">
               <legend class="sr-only">{{ $t('inputs.needs') }}</legend>
               <p class="text-sm font-bold">{{ $t('inputs.needs') }}</p>
               <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm">
@@ -413,7 +413,7 @@ function submit() {
         </div>
         <label class="mt-4 flex flex-col text-sm font-semibold">{{ $t('inputs.textRules') }}
           <span class="text-xs font-normal text-muted">{{ $t('inputs.textRulesHint') }}</span>
-          <textarea v-model="op.rules" rows="6" class="mt-1 w-full rounded-xl border border-line bg-canvas p-3 text-sm font-normal text-ink" />
+          <textarea v-model="op.rules" rows="6" class="mt-1 w-full rounded-md border border-line bg-canvas p-3 text-sm font-normal text-ink" />
         </label>
         <p v-if="partMsg[3] || (!features.sop && notice)" class="mt-5 text-right text-sm font-semibold text-bad" role="alert">{{ partMsg[3] || notice }}</p>
         <div class="mt-5 flex justify-end" :class="{ '!mt-2': partMsg[3] || (!features.sop && notice) }">
@@ -424,7 +424,7 @@ function submit() {
     </StepPart>
 
     <StepPart v-if="features.sop" :n="5" :title="$t('inputs.q.sop')" :why="$t('inputs.sopHint')" :status="partStatus[4]" :open="openPart === 4">
-        <div class="rounded-2xl p-3 text-sm shadow-sm transition-colors" :class="op.sop ? 'bg-ok-soft' : 'bg-surface-solid'" role="status" aria-live="polite">
+        <div class="rounded-lg p-3 text-sm shadow-sm transition-colors" :class="op.sop ? 'bg-ok-soft' : 'bg-surface-solid'" role="status" aria-live="polite">
           <div class="flex flex-wrap items-center gap-2">
             <span class="grid size-8 shrink-0 place-items-center rounded-full" :class="op.sop ? 'bg-ok text-white' : 'bg-accent-soft text-accent-strong'"><Icon :name="op.sop ? 'check' : 'shield'" :size="16" /></span>
             <span v-if="op.sop" class="min-w-0 flex-1"><b class="text-ok">{{ $t('sop.loaded', { n: op.sop.sections.length }) }}</b><span class="block truncate text-muted">{{ op.sop.title }}</span></span>
@@ -441,7 +441,7 @@ function submit() {
             <button v-if="appMode" type="button" class="btn-ghost min-h-9 px-3 text-sm" @click="manageSop">{{ $t('sop.manage') }}</button>
           </div>
           <p v-if="op.sop" class="mt-2 text-xs text-muted">{{ $t('sop.what') }}</p>
-          <p v-if="op.sop && Object.keys(op.assessments).length" class="mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-warn-soft px-3 py-2 text-xs font-semibold text-warn">
+          <p v-if="op.sop && Object.keys(op.assessments).length" class="mt-2 flex flex-wrap items-center gap-2 rounded-md bg-warn-soft px-3 py-2 text-xs font-semibold text-warn">
             {{ $t('sop.reassess') }}
             <button type="button" class="underline" @click="reassess">{{ $t('sop.reassessGo') }}</button>
           </p>
