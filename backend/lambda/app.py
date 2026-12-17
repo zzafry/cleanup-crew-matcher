@@ -268,7 +268,12 @@ def _number(value):
 def reply(status, payload):
     return {
         "statusCode": status,
-        "headers": {"Content-Type": "application/json", "Access-Control-Allow-Origin": ALLOWED_ORIGIN},
+        "headers": {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "no-store",
+        },
         "body": json.dumps(payload, default=_number),
     }
 
