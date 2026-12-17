@@ -13,10 +13,6 @@ const list = (key: string) => computed(() => (tm(key) as Msg[]).map((x) => rt(x)
 
 const problems = pairs('landing.problems', 't', 'd')
 const how = pairs('landing.how', 't', 'd')
-// Filter out the removed Sign-up QR / QR pendaftaran feature
-const featureList = computed(() =>
-  pairs('landing.features', 't', 'd').value.filter((f) => !/qr/i.test(f.t)),
-)
 const trust = list('landing.trust')
 
 const fieldCases = computed(() => {
@@ -147,26 +143,6 @@ const fieldCases = computed(() => {
           </div>
         </li>
       </ol>
-    </div>
-  </section>
-
-  <!-- 7 Real Capabilities (Sign-up QR omitted) -->
-  <section class="border-b border-line bg-surface py-14 md:py-18" aria-labelledby="h-features">
-    <div class="mx-auto max-w-[1280px] px-4 sm:px-7">
-      <h2 id="h-features" class="reveal mb-6 text-[clamp(1.3rem,2.4vw,1.7rem)] font-bold leading-tight tracking-tight text-ink">
-        {{ $t('landing.featuresTitle') }}
-      </h2>
-      <dl class="grid grid-cols-1 gap-x-10 border-t border-line md:grid-cols-2">
-        <div
-          v-for="(f, idx) in featureList"
-          :key="f.t"
-          class="reveal border-b border-line py-4.5"
-          :style="{ '--d': `${(idx % 2) * 70}ms` }"
-        >
-          <dt class="font-bold text-ink" style="font-family: var(--font-display)">{{ f.t }}</dt>
-          <dd class="mt-1 text-[0.92rem] text-[var(--ink-2)]">{{ f.d }}</dd>
-        </div>
-      </dl>
     </div>
   </section>
 

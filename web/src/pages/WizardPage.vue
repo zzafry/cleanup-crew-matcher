@@ -122,7 +122,7 @@ async function plan() {
 
       <!-- Clean underline step trail -->
       <nav class="mb-5 border-b border-line pb-2" :aria-label="$t('stepsLabel')">
-        <ol class="flex flex-wrap gap-x-5 gap-y-1">
+        <ol class="slider flex gap-x-5 overflow-x-auto whitespace-nowrap">
           <li v-for="(s, i) in stepNames" :key="i">
             <button
               type="button"

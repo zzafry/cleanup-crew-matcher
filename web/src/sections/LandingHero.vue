@@ -125,10 +125,12 @@ function scrollToDemo() {
 .btn-hero-ghost {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 46px; padding: 10px 22px; border-radius: 6px;
-  border: 1.5px solid rgba(255, 255, 255, 0.42); background: rgba(20, 15, 13, 0.45); color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.45); background: rgba(255, 255, 255, 0.14); color: #FFFFFF;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 10px 24px -12px rgba(0, 0, 0, 0.5);
+  -webkit-backdrop-filter: blur(12px) saturate(160%); backdrop-filter: blur(12px) saturate(160%);
   font-family: var(--font-display); font-size: 0.95rem; font-weight: 700;
   cursor: pointer;
   transition: background-color 140ms ease, border-color 140ms ease, transform 100ms ease;
 }
-.btn-hero-ghost:hover { background: rgba(20, 15, 13, 0.72); border-color: #FFFFFF; }
+.btn-hero-ghost:hover { background: rgba(255, 255, 255, 0.24); border-color: #FFFFFF; }
 </style>

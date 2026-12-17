@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import FloatingTrash from '../components/FloatingTrash.vue'
 
 const { tm, rt, locale } = useI18n()
 type Msg = Parameters<typeof rt>[0]
@@ -33,8 +32,8 @@ function onTimeUpdate() {
 
 <template>
   <!-- Proof Metrics Strip -->
-  <div class="border-b border-line bg-canvas py-7">
-    <div class="mx-auto grid max-w-[1080px] grid-cols-2 gap-x-7 gap-y-5 px-4 sm:px-7 md:grid-cols-4" :aria-label="$t('landing.statsTitle')">
+  <div class="relative z-10 -mt-14 px-4 pb-10 sm:px-7">
+    <div class="glass mx-auto grid max-w-[1080px] grid-cols-2 gap-x-7 gap-y-5 rounded-2xl p-5 sm:p-7 md:grid-cols-4" :aria-label="$t('landing.statsTitle')">
       <div
         v-for="(s, idx) in stats"
         :key="s.l"
@@ -55,10 +54,8 @@ function onTimeUpdate() {
   <section
     id="walkthrough-section"
     class="relative scroll-mt-16 border-b border-line bg-surface py-14 md:py-18"
-    style="--trash-keepout: 880px;"
     aria-labelledby="h-demo"
   >
-    <FloatingTrash />
     <div class="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-7">
       <div class="reveal mx-auto mb-6 flex max-w-[880px] flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div>

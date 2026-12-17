@@ -42,7 +42,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <header ref="headerEl" class="sticky top-0 z-50 border-b border-line bg-surface transition-colors">
+  <header ref="headerEl" class="glass-bar sticky top-0 z-50 border-b border-line transition-colors">
     <div class="mx-auto flex flex-nowrap items-center justify-between gap-2 px-3.5 sm:gap-5 sm:px-7" :class="wide ? 'max-w-none' : 'max-w-[1280px]'">
       <div class="flex min-h-[58px] min-w-0 items-center">
         <Logo />
