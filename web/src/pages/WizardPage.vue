@@ -31,6 +31,11 @@ const reachable = (n: number) => n === 1
   || (n === 4 && !!op.plan && op.approvedCrews.length > 0)
   || (n === 5 && op.briefings.length > 0)
 const highestReachable = computed(() => { let n = 1; while (n < 5 && reachable(n + 1)) n++; return n })
+// Save, then back to the Programs list; on a failed save stay here so the error stays visible
+async function saveAndClose() {
+  await op.save()
+  if (op.saving.status !== 'error') router.push('/app/operations')
+}
 const go = (n: number) => { if (reachable(n)) router.push({ query: { step: n } }); window.scrollTo({ top: 0 }) }
 // a step typed straight into the address bar, or one left behind by a reset, falls back to the last finished step
 watch([step, highestReachable], ([s, max]) => { if (s > max) router.replace({ query: { ...route.query, step: max } }) }, { immediate: true })
@@ -110,7 +115,7 @@ async function plan() {
           <Icon v-if="op.saving.status !== 'error' && op.saving.status !== 'running'" name="check" :size="13" />
           {{ op.saving.status === 'running' ? $t('op.saving') : op.saving.status === 'error' ? op.saving.error : $t('op.savedAt', { time: savedAt }) }}
         </span>
-        <button class="btn-ghost min-h-10" :disabled="!op.houses.length || op.saving.status === 'running'" @click="op.save()">{{ $t('op.save') }}</button>
+        <button class="btn-ghost min-h-10" :disabled="!op.houses.length || op.saving.status === 'running'" @click="saveAndClose">{{ $t('op.save') }}</button>
       </div>
 
       <p v-if="!appMode && op.houses.length" class="mb-3 flex flex-wrap items-center gap-x-3 text-xs text-muted" role="status">
