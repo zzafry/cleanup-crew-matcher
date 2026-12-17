@@ -188,6 +188,13 @@ const ms: typeof en = {
     replace: 'Ganti SOP', manage: 'Urus', dontUse: 'Jangan guna', reading: 'Sedang membaca SOP… {s} saat', checked: '(petikan disemak dengan SOP anda)',
     preview: 'Semak salinan sebelum menyimpan', previewLead: 'Bandingkan beberapa seksyen dengan dokumen anda. Menyimpan akan menggantikan SOP semasa.', save: 'Simpan SOP', cancel: 'Batal',
     noneSaved: 'Belum ada SOP disimpan', uploadLead: 'PDF, Word atau gambar yang jelas, sehingga 3.5 MB.', saved: 'SOP disimpan. Penilaian baharu akan memetiknya.',
+    chaptersCount: '{n} bab', clausesCount: '{n} fasal', chapter: 'Bab {n}', summary: '{c} bab · {n} fasal',
+    search: 'Cari fasal…', searchNote: '{n} fasal sepadan “{q}”', noMatch: 'Tiada fasal sepadan “{q}”.', tip: 'Petua: tekan 1–8 untuk terus ke bab', closeContents: 'Tutup kandungan',
+    read: 'Baca', originalPdf: 'PDF asal', pdfPages: '{n} halaman', pdfLoading: 'Memuatkan PDF…', pdfFailed: 'PDF tidak dapat dimuatkan.',
+    pdfNone: 'Tiada PDF asal disimpan', pdfNoneHint: 'Guna Ganti SOP untuk memuat naik PDF semula dan lampirkan dokumen asal untuk paparan.',
+    readOnlyNote: 'Dokumen asal untuk rujukan. Guna Baca untuk carian dan pautan fasal; petikan bahaya sentiasa datang daripada fasal bernombor.',
+    copyClause: 'Salin §{id}', copied: 'Disalin', prevPage: 'Halaman sebelumnya', nextPage: 'Halaman seterusnya', zoomIn: 'Zum masuk', zoomOut: 'Zum keluar',
+    newTab: 'Tab baharu', download: 'Muat turun', expand: 'Skrin penuh', expandExit: 'Keluar skrin penuh',
   },
   saveDemo: {
     badge: 'Percuma · kira-kira seminit', perks: ['Simpan rumah, pasukan dan taklimat WhatsApp ini', 'Simpan senarai sukarelawan dan peraturan untuk diguna semula', 'Rancang pembersihan sebenar seterusnya dalam beberapa minit'], note: 'Percuma. Tiada butiran pembayaran diperlukan.', title: 'Log masuk / Daftar untuk simpan pelan ini dan rancang pembersihan sebenar anda.', lead: 'Rumah, pasukan dan taklimat anda disimpan dalam akaun anda. Tiada apa perlu dibuat semula.',

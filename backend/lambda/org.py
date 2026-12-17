@@ -22,6 +22,8 @@ import re
 import secrets
 import time
 import uuid
+import base64
+import binascii
 from datetime import datetime, timedelta, timezone
 
 import boto3
@@ -39,6 +41,8 @@ ID = re.compile(r"^[a-f0-9]{32}$")
 MYT = timezone(timedelta(hours=8))
 LINK_HOURS = 24  # a team leader's link works until 24 h after the operation's end time
 MAX_PHOTO = 3_000_000  # bytes; S3 itself refuses a bigger upload (presigned POST policy below)
+MAX_SOP_PDF = 3_500_000  # bytes; same limit the SOP reader accepts (web/src/lib/sop.ts uploadLead)
+SOP_PREFIX = "sop/"  # outside org/, so the 30-day photo expiry rule does not remove the SOP PDF
 
 
 class Forbidden(Exception):
@@ -210,7 +214,29 @@ def get_item(user, m, body):
     item = _table.get_item(Key={"pk": org_key(m["org_id"]), "sk": f"{prefix}#{iid}"}).get("Item")
     if not item:
         raise BadInput("Not found.")
-    return {"id": iid, "name": item.get("name", ""), "data": json.loads(item.get("data", "{}")), "updated": item.get("updated")}
+    out = {"id": iid, "name": item.get("name", ""), "data": json.loads(item.get("data", "{}")), "updated": item.get("updated")}
+    if prefix == "SOP" and item.get("pdfKey"):
+        out["pdfUrl"] = _s3.generate_presigned_url("get_object", Params={"Bucket": PHOTOS, "Key": item["pdfKey"]}, ExpiresIn=3600)
+        out["pdfName"] = item.get("pdfName") or "SOP.pdf"
+    return out
+
+
+def read_sop_pdf(body):
+    """The optional original PDF of an SOP, sent as base64 by the SOP page when saving."""
+    raw = body.get("pdf")
+    if raw is None:
+        return None
+    if not isinstance(raw, str):
+        raise BadInput("'pdf' must be base64 text.")
+    try:
+        data = base64.b64decode(raw, validate=True)
+    except (binascii.Error, ValueError):
+        raise BadInput("The attached PDF could not be read.")
+    if not data.startswith(b"%PDF-"):
+        raise BadInput("The attached file is not a PDF.")
+    if len(data) > MAX_SOP_PDF:
+        raise BadInput("The attached PDF is larger than 3.5 MB.")
+    return data
 
 
 def op_summary(data):
@@ -231,13 +257,29 @@ def save_item(user, m, body):
     if prefix == "OP":  # photos must be this organisation's uploads
         for h in data.get("houses", []):
             check_photo_key(m, h.get("photoKey"))
+    sop_pdf = read_sop_pdf(body) if prefix == "SOP" else None
     raw = json.dumps(data, ensure_ascii=False)
     if len(raw.encode()) > MAX_ITEM:
         raise BadInput("This is too large to save. Use fewer houses or shorter notes.")
     key = {"pk": org_key(m["org_id"]), "sk": f"{prefix}#{iid}"}
     old = _table.get_item(Key=key).get("Item") or {}
-    _table.put_item(Item={**key, "name": name, "data": raw, "updated": now(), "updated_by": user["email"],
-                          "status": str(data.get("status", ""))[:20], **({"summary": op_summary(data)} if prefix == "OP" else {})})
+    item = {**key, "name": name, "data": raw, "updated": now(), "updated_by": user["email"],
+            "status": str(data.get("status", ""))[:20], **({"summary": op_summary(data)} if prefix == "OP" else {})}
+    drop_pdf = None
+    if prefix == "SOP":
+        org_pdf_prefix = f"{SOP_PREFIX}{m['org_id']}/"
+        if sop_pdf is not None:
+            pdf_key = f"{org_pdf_prefix}{iid}.pdf"
+            _s3.put_object(Bucket=PHOTOS, Key=pdf_key, Body=sop_pdf, ContentType="application/pdf")
+            item.update({"pdfKey": pdf_key, "pdfName": str(body.get("pdfName") or "SOP.pdf")[:120], "pdfSize": len(sop_pdf)})
+        elif old.get("pdfKey") and body.get("pdfRemove") is True:
+            if str(old["pdfKey"]).startswith(org_pdf_prefix):
+                drop_pdf = old["pdfKey"]
+        elif old.get("pdfKey"):
+            item.update({k: old[k] for k in ("pdfKey", "pdfName", "pdfSize") if old.get(k) is not None})
+    _table.put_item(Item=item)
+    if drop_pdf:
+        _s3.delete_object(Bucket=PHOTOS, Key=drop_pdf)
     label = {"ROSTER": "roster", "RULES": "rules", "OP": "operation", "SOP": "safety SOP"}[prefix]
     status = str(data.get("status", ""))[:20]
     if not old:
@@ -265,6 +307,8 @@ def delete_item(user, m, body):
     _table.delete_item(Key=key)
     if prefix == "OP":  # its team-leader links stop working with it
         drop_mission(m["org_id"], iid)
+    if prefix == "SOP" and item.get("pdfKey") and str(item["pdfKey"]).startswith(f"{SOP_PREFIX}{m['org_id']}/"):
+        _s3.delete_object(Bucket=PHOTOS, Key=item["pdfKey"])
     audit(m["org_id"], user, f"deleted {body['kind']}", item.get("name", ""))
     return {"deleted": iid}
 
@@ -554,10 +598,11 @@ def delete_org(user, m, body):
             elif i["sk"] == "LINK":  # an old volunteer sign-up link (feature removed): delete its lookup row too
                 batch.delete_item(Key={"pk": f"SIGNUP#{i['token']}", "sk": "LINK"})
     paginator = _s3.get_paginator("list_objects_v2")
-    for page in paginator.paginate(Bucket=PHOTOS, Prefix=f"org/{org_id}/"):
-        objs = [{"Key": o["Key"]} for o in page.get("Contents", [])]
-        if objs:
-            _s3.delete_objects(Bucket=PHOTOS, Delete={"Objects": objs})
+    for prefix in (f"org/{org_id}/", f"{SOP_PREFIX}{org_id}/"):
+        for page in paginator.paginate(Bucket=PHOTOS, Prefix=prefix):
+            objs = [{"Key": o["Key"]} for o in page.get("Contents", [])]
+            if objs:
+                _s3.delete_objects(Bucket=PHOTOS, Delete={"Objects": objs})
     return {"deleted": org_id}
 
 

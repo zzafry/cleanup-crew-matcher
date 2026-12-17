@@ -186,6 +186,13 @@ export default {
     replace: 'Replace SOP', manage: 'Manage', dontUse: 'Don’t use', reading: 'Reading the SOP… {s} s', checked: '(quote checked against your SOP)',
     preview: 'Check the copy before saving', previewLead: 'Compare a few sections with your document. Saving replaces the current SOP.', save: 'Save SOP', cancel: 'Cancel',
     noneSaved: 'No SOP saved yet', uploadLead: 'PDF, Word or a clear photo, up to 3.5 MB.', saved: 'SOP saved. New assessments will cite it.',
+    chaptersCount: '{n} chapter(s)', clausesCount: '{n} clause(s)', chapter: 'Chapter {n}', summary: '{c} chapter(s) · {n} clause(s)',
+    search: 'Find a clause…', searchNote: '{n} clause(s) match “{q}”', noMatch: 'No clauses match “{q}”.', tip: 'Tip: press 1–8 to jump to a chapter', closeContents: 'Close contents',
+    read: 'Read', originalPdf: 'Original PDF', pdfPages: '{n} pages', pdfLoading: 'Loading PDF…', pdfFailed: 'The PDF could not be loaded.',
+    pdfNone: 'No original PDF stored', pdfNoneHint: 'Use Replace SOP to upload the PDF again and attach the original for viewing.',
+    readOnlyNote: 'Read-only original. Use Read for search and clause links; hazard quotes always come from the numbered clauses.',
+    copyClause: 'Copy §{id}', copied: 'Copied', prevPage: 'Previous page', nextPage: 'Next page', zoomIn: 'Zoom in', zoomOut: 'Zoom out',
+    newTab: 'New tab', download: 'Download', expand: 'Full screen', expandExit: 'Exit full screen',
   },
   saveDemo: {
     badge: 'Free · takes about a minute', perks: ['Keep these houses, teams and WhatsApp briefings', 'Save your roster and rules to reuse every time', 'Plan your next real clean-up in minutes'], note: 'Free. No payment details needed.', title: 'Sign in / Sign up to save this plan and plan your real clean-ups.', lead: 'Your houses, teams and briefings are saved to your account. Nothing to redo.',

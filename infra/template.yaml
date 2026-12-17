@@ -200,18 +200,20 @@ Resources:
             - Effect: Allow
               Action: [dynamodb:PutItem, dynamodb:GetItem, dynamodb:DeleteItem, dynamodb:Query, dynamodb:BatchWriteItem]
               Resource: !GetAtt AppTable.Arn
-            - Effect: Allow # M4 photos: presigned upload/read, delete-my-data
+            - Effect: Allow # M4 photos (3 MB presigned uploads), M6 SOP PDFs stored under sop/
               Action: [s3:PutObject, s3:GetObject, s3:DeleteObject]
-              Resource: !Sub "${PhotoBucket.Arn}/org/*"
+              Resource:
+                - !Sub "${PhotoBucket.Arn}/org/*"
+                - !Sub "${PhotoBucket.Arn}/sop/*"
             - Effect: Allow # M6: an uploaded SOP waits here for the worker, which deletes it
               Action: s3:PutObject
               Resource: !Sub "${PhotoBucket.Arn}/sop-tmp/*"
             - Effect: Allow
               Action: s3:ListBucket
               Resource: !GetAtt PhotoBucket.Arn
-              Condition: # S5: list only organisation photo folders (org.py delete_org)
+              Condition: # S5: list only organisation folders (org.py delete_org)
                 StringLike:
-                  s3:prefix: ["org/*"]
+                  s3:prefix: ["org/*", "sop/*"]
             - Effect: Allow
               Action: lambda:InvokeFunction
               Resource: !GetAtt WorkerFunction.Arn
@@ -330,6 +332,8 @@ Resources:
         Rules:
           - Id: delete-photos-after-30-days # PDPA: keep residents' photos only as long as the operation needs them
             Status: Enabled
+            Filter:
+              Prefix: org/ # only photos; SOP PDFs under sop/ stay until replaced or deleted
             ExpirationInDays: 30
       CorsConfiguration:
         CorsRules:

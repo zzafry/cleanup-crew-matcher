@@ -4,6 +4,7 @@ import json
 import os
 import sys
 import unittest
+import base64
 from unittest import mock
 
 os.environ.update(AWS_DEFAULT_REGION="ap-southeast-5")
@@ -57,9 +58,18 @@ class FakeTable:
 class FakeS3:
     def __init__(self):
         self.objects = {"org/o1/" + "a" * 32 + ".jpg", "org/o2/" + "b" * 32 + ".jpg"}
+        self.puts = {}
 
     def generate_presigned_url(self, op, Params, ExpiresIn):
         return f"https://s3.example/{Params['Key']}?{op}"
+
+    def put_object(self, Bucket, Key, Body, ContentType=None):
+        self.objects.add(Key)
+        self.puts[Key] = {"Body": Body, "ContentType": ContentType}
+
+    def delete_object(self, Bucket, Key):
+        self.objects.discard(Key)
+        self.puts.pop(Key, None)
 
     def generate_presigned_post(self, Bucket, Key, Fields, Conditions, ExpiresIn):
         self.post_policy = {"Fields": Fields, "Conditions": Conditions, "ExpiresIn": ExpiresIn}
@@ -145,6 +155,54 @@ class OrgTest(OrgCase):
         self.assertIn(["content-length-range", 1, 3_000_000], policy["Conditions"])
         self.assertIn({"Content-Type": "image/jpeg"}, policy["Conditions"])
         self.assertEqual(policy["ExpiresIn"], 600)
+
+    def test_sop_pdf_is_stored_in_its_own_folder_and_returned_as_a_url(self):
+        o1 = self.make_org(self.ALICE, "NGO A")
+        pdf = b"%PDF-1.7\nfake sop pdf\n"
+        status, saved = self.call(self.ALICE, "save", kind="sop", name="Safety SOP", data={"title": "Safety SOP", "sections": []},
+                                  pdf=base64.b64encode(pdf).decode(), pdfName="safety-sop.pdf")
+        self.assertEqual(status, 200)
+        key = f"sop/{o1}/{saved['id']}.pdf"
+        self.assertIn(key, self.s3.objects)
+        self.assertEqual(self.s3.objects and key in self.s3.objects, True)
+        self.assertEqual(self.s3.puts[key], {"Body": pdf, "ContentType": "application/pdf"})
+        # another organisation cannot read it
+        self.make_org(self.BOB, "NGO B")
+        self.assertEqual(self.call(self.BOB, "get", kind="sop", id=saved["id"])[0], 400)
+        status, got = self.call(self.ALICE, "get", kind="sop", id=saved["id"])
+        self.assertEqual(status, 200)
+        self.assertEqual(got["pdfUrl"], f"https://s3.example/{key}?get_object")
+        self.assertEqual(got["pdfName"], "safety-sop.pdf")
+        # deleting the SOP removes the PDF too
+        self.assertEqual(self.call(self.ALICE, "delete", kind="sop", id=saved["id"])[0], 200)
+        self.assertNotIn(key, self.s3.objects)
+
+    def test_sop_save_rejects_files_that_are_not_a_small_pdf(self):
+        self.make_org(self.ALICE, "NGO A")
+        data = {"title": "Safety SOP", "sections": []}
+        self.assertEqual(self.call(self.ALICE, "save", kind="sop", name="SOP", data=data, pdf=base64.b64encode(b"not a pdf").decode())[0], 400)
+        self.assertEqual(self.call(self.ALICE, "save", kind="sop", name="SOP", data=data, pdf="not-base64!!")[0], 400)
+        big = b"%PDF-" + b"0" * (org.MAX_SOP_PDF + 1)
+        self.assertEqual(self.call(self.ALICE, "save", kind="sop", name="SOP", data=data, pdf=base64.b64encode(big).decode())[0], 400)
+        self.assertEqual(self.s3.objects & {k for k in self.s3.objects if k.startswith("sop/")}, set())
+
+    def test_sop_without_a_new_pdf_keeps_the_old_one_unless_removed(self):
+        o1 = self.make_org(self.ALICE, "NGO A")
+        data = {"title": "Safety SOP", "sections": []}
+        _, saved = self.call(self.ALICE, "save", kind="sop", name="SOP", data=data, pdf=base64.b64encode(b"%PDF-1.7\none").decode(), pdfName="one.pdf")
+        key = f"sop/{o1}/{saved['id']}.pdf"
+        self.call(self.ALICE, "save", kind="sop", id=saved["id"], name="SOP", data=data)
+        self.assertIn(key, self.s3.objects)
+        self.call(self.ALICE, "save", kind="sop", id=saved["id"], name="SOP", data=data, pdfRemove=True)
+        self.assertNotIn(key, self.s3.objects)
+        self.assertNotIn("pdfUrl", self.call(self.ALICE, "get", kind="sop", id=saved["id"])[1])
+
+    def test_delete_org_removes_sop_pdfs(self):
+        o1 = self.make_org(self.ALICE, "NGO A")
+        key = f"sop/{o1}/{'f' * 32}.pdf"
+        self.s3.objects.add(key)
+        self.call(self.ALICE, "delete_org", confirm="DELETE")
+        self.assertNotIn(key, self.s3.objects)
 
     def test_only_admins_invite_and_joining_needs_the_code(self):
         o1 = self.make_org(self.ALICE, "NGO A")

@@ -1,5 +1,16 @@
 {
   "title": "Contoh Relief: Volunteer Safety SOP for Post-Flood House Clean-up (SAMPLE)",
+  "pdfUrl": "demo/sop_sample.pdf",
+  "chapters": [
+    {"id": "1", "title": "Purpose"},
+    {"id": "2", "title": "Personal protective equipment and volunteers"},
+    {"id": "3", "title": "Electrical safety"},
+    {"id": "4", "title": "Structural safety"},
+    {"id": "5", "title": "Gas safety"},
+    {"id": "6", "title": "Hygiene, food and waste"},
+    {"id": "7", "title": "First aid and rest"},
+    {"id": "8", "title": "Reporting"}
+  ],
   "sections": [
     {"id": "1", "title": "Purpose", "text": "This SOP applies to every volunteer at a post-flood house clean-up run by Contoh Relief. It is a sample written for the Cleanup Crew Matcher demo, not an official SOP."},
     {"id": "2.1", "title": "Protective equipment", "text": "Every volunteer wears rubber boots, thick gloves and a face mask. Nobody enters a house in sandals or bare feet."},
