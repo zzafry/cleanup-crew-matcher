@@ -2,35 +2,43 @@
 
 **Team Z++ (IIUM) · AWS CendekiAwan 2026 · GovTech & Social Impact**
 
-> **Contributors:** read [`docs/wa-review.md`](docs/wa-review.md) (the readiness review and open fixes) and [`CONTRIBUTING.md`](CONTRIBUTING.md) before you change code.
+After a flood (*banjir*), an NGO coordinator has damaged houses, a list of volunteers and their own safety rules, and only a few hours to send the right people to the right house. Cleanup Crew Matcher turns **house photos, a volunteer roster and the NGO's safety SOP** into job cards, safety hand-offs, rule-checked volunteer teams and WhatsApp briefings. A coordinator approves every team. English and Bahasa Melayu.
 
-After a flood (*banjir*), an NGO coordinator has damaged houses, a list of volunteers and their own safety rules. Cleanup Crew Matcher turns **house photos, a volunteer roster and the NGO's rules** into job cards, safety hand-offs, rule-checked volunteer teams and WhatsApp briefings. A coordinator approves every team. English and Bahasa Melayu.
-
-- **Live app:** ask the team lead for the link (it is in the submission, not in this repo)
-- **Stage 1 (PartyRock):** https://partyrock.aws/u/imanzafri/8_6Tgd6bg/Cleanup-Crew-Matcher
-- **New here? Read [`CONTRIBUTING.md`](CONTRIBUTING.md) first.**
+- **Live app:** https://d11c2ml553pu64.cloudfront.net (try the demo without signing in)
+- **Region:** AWS Asia Pacific (Malaysia), ap-southeast-5. All volunteers, places and data in the demo are made up.
 
 ## What the app does
 
-1. **Inputs:** one photo and a line of notes per house, the volunteer roster (any file, or a photo of a paper list), the team rules, and optionally the NGO's safety SOP.
-2. **Assess:** the AI writes a job card per house and lists hazards volunteers must not touch, each quoting the SOP rule that applies.
-3. **Team plan:** the AI proposes teams; **code** then re-checks every hard rule (age, certificates, availability, one team per person, structural damage). A team that breaks a rule is never "ready".
-4. **Approve & brief:** the coordinator approves teams; the app writes a WhatsApp message for each.
-5. **Ask:** what-if questions ("W02 can't come. What changes?"), or re-plan in one sentence.
+1. **Inputs:** one photo and a line of notes per house, the volunteer roster (any file, or a photo of a paper list), the team rules, and the NGO's safety SOP (PDF or photo).
+2. **Assess:** Amazon Bedrock writes a job card per house and lists hazards volunteers must not touch, each quoting the SOP clause word for word (code checks the quote is real).
+3. **Team plan:** the AI proposes teams; **code** then re-checks every hard rule: age, certificates valid on the day, availability, one team per person, team size, structural damage, electrician and van needs. A team that breaks a rule is never "ready", and what is missing is listed as a gap.
+4. **Approve & brief:** the coordinator ticks the teams; the app writes a WhatsApp briefing for each team leader.
+5. **Ask:** what-if questions ("W02 can't come. What changes?"), or re-plan in one sentence; every rule is checked again.
 
-Signed-in organisations also get saved rosters, rules and operations, an audit log, printing, and offline use on a phone.
+Signed-in organisations also get a dashboard with a clean-up calendar, saved rosters, rules and programs, the stored SOP with its original file, an audit log, printing, and offline use on a phone.
+
+## Safety by design
+
+- **Rules in code, not only in the prompt:** `engine.py` re-checks every team; `sop.py` keeps only SOP quotes that really exist.
+- **Never says a house is safe:** electrical, gas and structural hazards are handed to a licensed electrician, Bomba or JKR.
+- **Two Bedrock Guardrails:** one masks phone, IC and email numbers before any text reaches the AI; one blocks prompt attacks and harmful requests in the chat.
+- **A person decides:** nothing is sent until the coordinator approves a team, and every screen says the AI may be wrong.
+- **Limits:** API key with 600 requests a day, input length limits, `maxTokens` and a time limit on every model call, an AWS budget with alerts.
+
+Readiness: the Well-Architected checklist is **12 of 12 Must items Met** (review in [`docs/wa-review.md`](docs/wa-review.md)).
 
 ## How it is built
 
 ```
-Phone / browser ──► CloudFront ──► private S3 (the Vue app in web/)
+Phone / browser ──► CloudFront (HTTPS) ──► private S3 (the Vue app in web/)
       └── API Gateway (API key, 600 requests/day) ──► Lambda (Python 3.13) ──► Amazon Bedrock (Claude Haiku 4.5)
-                    └── Cognito sign-in for /org          ├── DynamoDB (organisations, saved data, jobs)
-                                                          ├── S3 (house photos, deleted after 30 days)
-                                                          └── Bedrock Guardrails (hides phone, IC and email numbers)
+                    └── Cognito sign-in for /org          ├── Bedrock Guardrails (mask personal numbers, block attacks)
+                                                          ├── DynamoDB (organisations, saved data, jobs)
+                                                          ├── S3 (house photos deleted after 30 days; SOP files)
+                                                          └── CloudWatch alarms ──► email to the team lead
 ```
 
-Everything runs in **AWS Asia Pacific (Malaysia), ap-southeast-5**, defined in one AWS SAM template.
+Everything is serverless (nothing costs money while idle) and defined in one AWS SAM template, `infra/template.yaml`.
 
 ## Where things are
 
@@ -41,8 +49,9 @@ Everything runs in **AWS Asia Pacific (Malaysia), ap-southeast-5**, defined in o
 | `backend/tests/`, `web/tests/` | Unit tests (no AWS needed) |
 | `backend/eval/` | Accuracy test against the live API (costs a few US cents per run) |
 | `infra/template.yaml` | All AWS resources (SAM) |
-| `scripts/deploy.sh` | Builds and deploys everything (team lead only) |
-| `docs/v2/PLAN.md` | What each module (M0–M12) does and its status |
+| `scripts/deploy.sh` | Builds and deploys everything, and tags the deploy (team lead only) |
+| `docs/` | Readiness review, model choice, permissions, Lab 1 prompt tests, module plan (`v2/PLAN.md`) |
+| `.kiro/` | Kiro steering files and specs |
 | `data/` | Demo and test data (photos, rosters, notes, rules) |
 
 ## Quick start
@@ -78,7 +87,7 @@ scripts/deploy.sh                 # SAM builds and deploys the backend, then bui
 
 The script prints the live link at the end. Then try the three typical uses (assess a house, build a team plan, ask the chat).
 
-**Name the last working version.** After a deploy works, tag that commit:
+**Name the last working version.** `scripts/deploy.sh` tags each deploy (`deploy-YYYYMMDD-HHMM`) and pushes the tag. To tag by hand:
 
 ```bash
 git tag deploy-YYYYMMDD-HHMM      # for example deploy-20261217-1015
