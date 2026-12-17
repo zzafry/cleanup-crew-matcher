@@ -43,9 +43,7 @@ Everything runs in **AWS Asia Pacific (Malaysia), ap-southeast-5**, defined in o
 | `infra/template.yaml` | All AWS resources (SAM) |
 | `scripts/deploy.sh` | Builds and deploys everything (team lead only) |
 | `docs/v2/PLAN.md` | What each module (M0–M12) does and its status |
-| `data/`, `tests/` | Demo data and the manual test checklists from Stage 1 |
-| `frontend/`, `screenshots/`, `docs/partyrock-*` | Stage 1 / first web version, kept for reference (not deployed) |
-| `docs/history/` | Old planning notes (Stage 2 v1) |
+| `data/` | Demo and test data (photos, rosters, notes, rules) |
 
 ## Quick start
 

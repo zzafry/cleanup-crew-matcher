@@ -1,4 +1,4 @@
-"""Hard-rule engine tests, built from the Stage 1 traps in tests/T1-roster-B-sunday.md. No AWS calls."""
+"""Hard-rule engine tests, built from the Stage 1 traps (test case T1, roster B, Sunday). No AWS calls."""
 import os
 import sys
 import unittest

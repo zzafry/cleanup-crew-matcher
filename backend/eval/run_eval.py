@@ -1,4 +1,4 @@
-"""Accuracy test against the LIVE API (docs/v2/PLAN.md M3e), built from tests/T1-T3.
+"""Accuracy test against the LIVE API (docs/v2/PLAN.md M3e), built from the Stage 1 test cases T1-T3.
 
 Usage (from the repo root, after `aws sso login --profile sandbox`):
     python3 backend/eval/run_eval.py            # T1 + T2 + T3 once
