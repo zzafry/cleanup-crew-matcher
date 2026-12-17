@@ -87,7 +87,7 @@ const ms: typeof en = {
   ],
   steps: ['Maklumat', 'Nilai', 'Pelan pasukan', 'Lulus & taklimat', 'Tanya'],
   inputs: {
-    dun: 'DUN (pilihan)', parlimen: 'Parlimen (pilihan)',
+    state: 'Negeri (pilihan)', stateNone: 'Tidak ditetapkan', district: 'Daerah (pilihan)', districtPlaceholder: 'cth. Kuala Krai',
     guide: 'Jawab 4 soalan ini, kemudian tekan Nilai.', progress: '{done} daripada {total} siap', continue: 'Teruskan', begin: 'Mula', lockedHint: 'Jawab soalan di atas dahulu.',
     tab: { when: 'Bila', houses: 'Rumah', people: 'Sukarelawan', rules: 'Peraturan', sop: 'Buku keselamatan' },
     q: { op: 'Bila pembersihan diadakan?', opApp: 'Nama dan tarikh pembersihan', houses: 'Rumah mana yang perlu dibersihkan?', roster: 'Siapa yang boleh hadir?', rules: 'Apakah peraturan pasukan anda?', sop: 'Adakah anda ada buku peraturan keselamatan?' },
@@ -227,7 +227,7 @@ const ms: typeof en = {
     inside: '{n} di dalam', lastUpdate: 'Kemas kini terakhir {time}', hazards: '{n} laporan bahaya', latest: 'Bahaya terkini',
     copyLink: 'Salin pautan ketua pasukan', shareWa: 'Hantar melalui WhatsApp', waText: '{team}: pautan Hari Misi anda. Tekan Sudah tiba, tandakan pasukan masuk dan keluar, dan laporkan bahaya di sini: {url}',
     stopWork: 'Hentikan kerja', expires: 'Pautan sah sehingga {time}.',
-    export: 'Eksport jam (CSV)', exportHint: 'Peranan, rumah, masa masuk dan keluar, jam, tarikh, DUN dan Parlimen setiap sukarelawan. Tiada nombor telefon atau IC.',
+    export: 'Eksport jam (CSV)', exportHint: 'Peranan, rumah, masa masuk dan keluar, jam, tarikh, negeri dan daerah setiap sukarelawan. Tiada nombor telefon atau IC.',
   },
   field: {
     title: 'Ketua pasukan', gone: 'Pautan ini telah tamat. Minta pautan baharu daripada penyelaras anda.', loading: 'Memuatkan pasukan anda…',

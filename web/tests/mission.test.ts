@@ -17,9 +17,9 @@ test('hours round to the nearest quarter hour', () => {
   assert.equal(hours(IN, IN - 60), '')
 })
 
-test('one row per volunteer with Malaysian times, date, DUN and Parlimen', () => {
-  const rows = hoursRows([crew({ W01: { in: IN, out: IN + 4 * 3600 } })], { date: '2026-12-20', dun: 'N.25 Contoh', parlimen: 'P.100 Contoh' })
-  assert.deepEqual(rows[1], ['W01', 'Syafiq', 'team leader', 'B1', 'Crew 1', '08:05', '12:05', '4', '2026-12-20', 'N.25 Contoh', 'P.100 Contoh'])
+test('one row per volunteer with Malaysian times, date, state and district', () => {
+  const rows = hoursRows([crew({ W01: { in: IN, out: IN + 4 * 3600 } })], { date: '2026-12-20', state: 'Kelantan', district: 'Kuala Krai' })
+  assert.deepEqual(rows[1], ['W01', 'Syafiq', 'team leader', 'B1', 'Crew 1', '08:05', '12:05', '4', '2026-12-20', 'Kelantan', 'Kuala Krai'])
 })
 
 test('a volunteer never marked in still gets a row, with blank times', () => {

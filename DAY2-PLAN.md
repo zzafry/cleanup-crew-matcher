@@ -28,7 +28,7 @@ into" in the pitch. Never "partner". Sahabat MADANI is run by ICU JPM, not MOHE.
 | 16:30 | Lock | Lock |
 | 16:50-18:00 | Rehearsal: Before/After card, 90-second backup video, pitch | Same |
 
-If we are behind at 14:30, cut in this order: the 45-minute silence warning, then the CSV export, then DUN/Parlimen.
+If we are behind at 14:30, cut in this order: the 45-minute silence warning, then the CSV export, then the state and district fields.
 The hazard check and the board are never cut: they are the demo.
 
 ## Friend: steering files in Kiro (about 10 minutes)

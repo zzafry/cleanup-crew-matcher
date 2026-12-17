@@ -85,7 +85,7 @@ export default {
   ],
   steps: ['Inputs', 'Assess', 'Team plan', 'Approve & brief', 'Ask'],
   inputs: {
-    dun: 'DUN (optional)', parlimen: 'Parlimen (optional)',
+    state: 'State (optional)', stateNone: 'Not set', district: 'District / Daerah (optional)', districtPlaceholder: 'e.g. Kuala Krai',
     guide: 'Answer these 4 questions, then press Assess.', progress: '{done} of {total} done', continue: 'Continue', begin: 'Start', lockedHint: 'Answer the question above first.',
     tab: { when: 'When', houses: 'Houses', people: 'Volunteers', rules: 'Team rules', sop: 'Safety rulebook' },
     q: { op: 'When is the clean-up?', opApp: 'Name and date of the clean-up', houses: 'Which houses need cleaning?', roster: 'Who is available?', rules: 'What are your team rules?', sop: 'Do you have a safety rulebook?' },
@@ -225,7 +225,7 @@ export default {
     inside: '{n} inside', lastUpdate: 'Last update {time}', hazards: '{n} hazard reports', latest: 'Latest hazard',
     copyLink: 'Copy team leader link', shareWa: 'Send on WhatsApp', waText: '{team}: your Mission Day link. Tap Arrived, mark your team in and out, and report hazards here: {url}',
     stopWork: 'Stop work', expires: 'Links work until {time}.',
-    export: 'Export hours (CSV)', exportHint: 'Each volunteer\'s role, house, time in and out, hours, date, DUN and Parlimen. No phone or IC numbers.',
+    export: 'Export hours (CSV)', exportHint: 'Each volunteer\'s role, house, time in and out, hours, date, state and district. No phone or IC numbers.',
   },
   field: {
     title: 'Team leader', gone: 'This link has expired. Ask your coordinator for a new one.', loading: 'Loading your team…',

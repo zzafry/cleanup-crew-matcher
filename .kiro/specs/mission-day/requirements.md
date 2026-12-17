@@ -68,9 +68,10 @@ Level: Standard (a new screen and feature). Must work in the live demo by 16:15 
 **User story:** As a coordinator, I want each volunteer's hours and role, so the club or a youth programme can issue certificates.
 
 1. WHEN the coordinator presses "Export hours" THE SYSTEM SHALL download a CSV with: volunteer ID, name, role, house,
-   time in, time out, hours (to 0.25 h), operation date, and DUN / Parlimen when set.
+   time in, time out, hours (to 0.25 h), operation date, and state and district when set.
 2. The CSV SHALL contain no phone numbers or IC numbers.
-3. THE SYSTEM SHALL let the coordinator set DUN and Parlimen on the operation (optional free text, at most 60 characters each).
+3. THE SYSTEM SHALL let the coordinator set the state (optional, one of the 13 states and 3 federal territories) and the district
+   (Daerah, optional free text, at most 60 characters) on the operation.
 
 ## Out of scope today
 Push notifications, maps, the after-photo comparison, editing the plan from the team-leader page, any real connection
