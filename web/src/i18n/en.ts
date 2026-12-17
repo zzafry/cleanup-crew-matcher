@@ -151,6 +151,9 @@ export default {
     end: 'Work in pairs. Report anything unsafe to {leader}.', mission: 'Your Mission Day link (team leader)',
   },
   brief: {
+    approvedTeam: 'Approved team',
+    sendTitle: 'Send this briefing', preview: 'Briefing preview', checks: 'Message checks', glance: 'Briefing at a glance',
+    chkMembers: 'Team members listed', chkTasks: 'Tasks from the job card', chkSop: 'Hazards quoted from your SOP',
     missionDone: 'Each briefing now ends with its team leader\'s Mission Day link. Send the briefings again so leaders get it.', missionOpen: 'Open the Mission Day board',
     missionDemo: 'Sign in and save this operation to use Mission Day: live team-leader links and hazard reports.',
     toAsk: 'Next: ask a what-if question', lead: 'Briefings are written only for teams you approved in step 3.', none: 'Approve at least one ready team in step 3 first.',

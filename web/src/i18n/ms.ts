@@ -153,6 +153,9 @@ const ms: typeof en = {
     end: 'Bekerja berpasangan. Laporkan apa-apa yang tidak selamat kepada {leader}.', mission: 'Pautan Hari Misi anda (ketua pasukan)',
   },
   brief: {
+    approvedTeam: 'Pasukan diluluskan',
+    sendTitle: 'Hantar taklimat ini', preview: 'Pratonton taklimat', checks: 'Semakan mesej', glance: 'Ringkasan taklimat',
+    chkMembers: 'Ahli pasukan disenaraikan', chkTasks: 'Tugasan daripada kad tugasan', chkSop: 'Bahaya dipetik daripada SOP anda',
     missionDone: 'Setiap taklimat kini diakhiri pautan Hari Misi ketua pasukannya. Hantar semula taklimat supaya ketua menerimanya.', missionOpen: 'Buka papan Hari Misi',
     missionDemo: 'Log masuk dan simpan operasi ini untuk menggunakan Hari Misi: pautan langsung ketua pasukan dan laporan bahaya.',
     toAsk: 'Seterusnya: tanya soalan bagaimana-jika', lead: 'Taklimat hanya ditulis untuk pasukan yang anda luluskan di langkah 3.', none: 'Luluskan sekurang-kurangnya satu pasukan yang sedia di langkah 3 dahulu.',

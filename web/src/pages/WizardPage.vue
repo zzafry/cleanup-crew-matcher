@@ -134,7 +134,7 @@ async function plan() {
               <button
                 type="button"
                 class="inline-flex min-h-10 items-center gap-2 rounded-full text-sm transition-colors"
-                :class="step === i + 1 ? 'bg-accent px-3 font-bold text-on-accent' : reachable(i + 1) ? 'font-medium text-ink hover:text-accent-strong' : 'cursor-not-allowed font-medium text-muted/60'"
+                :class="step === i + 1 ? 'bg-accent font-bold text-on-accent sm:px-3' : reachable(i + 1) ? 'font-medium text-ink hover:text-accent-strong' : 'cursor-not-allowed font-medium text-muted/60'"
                 :aria-current="step === i + 1 ? 'step' : undefined"
                 :aria-disabled="!reachable(i + 1)"
                 @click="go(i + 1)"
@@ -143,12 +143,13 @@ async function plan() {
                       :class="step === i + 1 ? 'bg-surface text-accent-strong' : done(i + 1) ? 'border border-[color-mix(in_srgb,var(--accent)_45%,transparent)] text-accent-strong' : 'border border-line'">
                   <Icon v-if="done(i + 1)" name="check" :size="13" /><template v-else>{{ i + 1 }}</template>
                 </span>
-                <span :class="step === i + 1 ? '' : 'hidden lg:inline'">{{ i + 1 }}. {{ s }}</span>
+                <span :class="step === i + 1 ? 'hidden sm:inline' : 'hidden lg:inline'">{{ i + 1 }}. {{ s }}</span>
               </button>
             </li>
             <li v-if="i < stepNames.length - 1" class="h-px min-w-3 flex-1 bg-line" aria-hidden="true" />
           </template>
         </ol>
+        <p class="mt-2 text-sm font-semibold text-ink sm:hidden">{{ $t('stepOf', { n: step, total: 5 }) }} · {{ stepNames[step - 1] }}</p>
       </nav>
 
       <div class="mb-6">
