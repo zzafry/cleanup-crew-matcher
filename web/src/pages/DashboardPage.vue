@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Disclaimer from '../components/Disclaimer.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
@@ -281,9 +282,6 @@ const dayLabel = (iso: string) => d(new Date(`${iso}T00:00:00`), { day: 'numeric
       </ul>
     </section>
 
-    <aside class="usa-alert mt-8">
-      <div class="usa-alert-title">{{ $t('landing.disclaimerTitle') }}</div>
-      <p>{{ $t('landing.disclaimer') }}</p>
-    </aside>
+    <Disclaimer class="mt-8" />
   </section>
 </template>

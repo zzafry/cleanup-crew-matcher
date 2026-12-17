@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Disclaimer from '../components/Disclaimer.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import StatusIndicator from '../components/StatusIndicator.vue'
@@ -150,10 +151,7 @@ const fieldCases = computed(() => {
   <section class="bg-canvas pb-14 md:pb-18" aria-labelledby="h-disc-landing">
     <div class="mx-auto max-w-[1280px] px-4 sm:px-7">
       <p class="wordmark pointer-events-none mt-6 select-none text-center" aria-hidden="true">Cleanup Crew Matcher</p>
-      <aside class="usa-alert" aria-labelledby="h-disc-landing">
-        <div id="h-disc-landing" class="usa-alert-title">{{ $t('landing.disclaimerTitle') }}</div>
-        <p>{{ $t('landing.disclaimer') }}</p>
-      </aside>
+      <Disclaimer />
 
     </div>
   </section>

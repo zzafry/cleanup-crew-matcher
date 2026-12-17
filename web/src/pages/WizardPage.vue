@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Disclaimer from '../components/Disclaimer.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -168,10 +169,7 @@ async function plan() {
 
       <SaveDemoCard v-if="!appMode && step === 5 && op.plan" class="mt-14 md:mt-20" />
 
-      <aside class="usa-alert mt-10">
-        <div class="usa-alert-title">{{ $t('landing.disclaimerTitle') }}</div>
-        <p>{{ $t('landing.disclaimer') }}</p>
-      </aside>
+      <Disclaimer class="mt-10" />
     </main>
   </div>
 </template>
