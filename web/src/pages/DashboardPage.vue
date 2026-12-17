@@ -141,23 +141,23 @@ const dayLabel = (iso: string) => d(new Date(`${iso}T00:00:00`), { day: 'numeric
     <dl class="mb-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
       <div class="glass rounded-lg p-5">
         <dt class="eyebrow flex items-center gap-2"><Icon name="layers" :size="14" class="text-accent-strong" />{{ $t('dash.title') }}</dt>
-        <dd class="mt-3 text-4xl font-medium tabular-nums text-accent-strong" style="font-family: var(--font-display)">{{ ops.length }}</dd>
+        <dd class="mt-3 text-4xl font-semibold tabular-nums text-ink" style="font-family: var(--font-display)">{{ ops.length }}</dd>
         <dd class="mt-1 text-sm text-muted">{{ $t('dash.openDraft', { open: openCount, draft: ops.length - openCount }) }}</dd>
       </div>
       <div class="glass rounded-lg p-5">
         <dt class="eyebrow flex items-center gap-2"><Icon name="users" :size="14" class="text-accent-strong" />{{ $t('dash.tiles.approved') }}</dt>
-        <dd class="mt-3 text-4xl font-medium tabular-nums text-accent-strong" style="font-family: var(--font-display)">{{ sum('approved') }}</dd>
+        <dd class="mt-3 text-4xl font-semibold tabular-nums text-ink" style="font-family: var(--font-display)">{{ sum('approved') }}</dd>
         <dd class="mt-1 text-sm text-muted">{{ $t('dash.acrossN', { n: ops.length }) }}</dd>
       </div>
       <div class="glass rounded-lg p-5">
         <dt class="eyebrow flex items-center gap-2"><Icon name="home" :size="14" class="text-accent-strong" />{{ $t('dash.tiles.houses') }}</dt>
-        <dd class="mt-3 text-4xl font-medium tabular-nums text-accent-strong" style="font-family: var(--font-display)">{{ sum('houses') }}</dd>
+        <dd class="mt-3 text-4xl font-semibold tabular-nums text-ink" style="font-family: var(--font-display)">{{ sum('houses') }}</dd>
         <dd class="mt-1 text-sm text-muted">{{ $t('dash.acrossN', { n: ops.length }) }}</dd>
       </div>
       <div class="glass flex items-start justify-between gap-3 rounded-lg p-5">
         <div>
           <dt class="eyebrow flex items-center gap-2"><Icon name="shield" :size="14" class="text-accent-strong" />{{ $t('plan.tiles.ready') }}</dt>
-          <dd class="mt-3 text-4xl font-medium tabular-nums text-accent-strong" style="font-family: var(--font-display)">{{ latest?.summary?.ready ?? 0 }}<span class="text-xl text-muted">/{{ latest?.summary?.crews ?? 0 }}</span></dd>
+          <dd class="mt-3 text-4xl font-semibold tabular-nums text-ink" style="font-family: var(--font-display)">{{ latest?.summary?.ready ?? 0 }}<span class="text-xl text-muted">/{{ latest?.summary?.crews ?? 0 }}</span></dd>
           <dd class="mt-1 text-sm text-muted">{{ $t('dash.latest') }}</dd>
         </div>
         <span class="grid size-14 shrink-0 place-items-center rounded-full" :style="ring(latest?.summary?.ready, latest?.summary?.crews)" aria-hidden="true"><span class="size-10 rounded-full bg-surface" /></span>
