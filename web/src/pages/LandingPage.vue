@@ -66,7 +66,7 @@ onBeforeUnmount(() => { observer?.disconnect(); heroWatch?.disconnect() })
 
 <template>
   <div>
-    <SiteHeader progress />
+    <SiteHeader progress wide />
     <main id="main-content">
       <LandingHero :entered="heroEntered" />
       <LandingDemo />
