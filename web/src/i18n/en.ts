@@ -24,17 +24,6 @@ export default {
       { t: 'The vulnerable wait', d: 'Babies and the elderly get lost in the list.' },
     ],
     preview: { chip: 'Example · demo village', title: '4 houses', em: 'planned', lead: 'Every team checked by code against 10 rules.', ring: 'teams ready', rows: ['House 1 · team leader, first aider, 2 cleaners', 'House 2 · electrician on site for the switchboard', 'House 3 · not ready: structure to be checked'] },
-    featuresTitle: 'Everything a coordinator needs on the day',
-    features: [
-      { t: 'Cites your safety SOP', d: 'Every hazard quotes your own rule.' },
-      { t: 'Re-plan in one sentence', d: '“W02 can’t come.” Rules re-checked.' },
-      { t: 'Any roster, even paper', d: 'Excel, PDF or a photo of a list.' },
-      { t: 'Sign-up QR', d: 'Volunteers sign up; you approve.' },
-      { t: 'Private numbers stay private', d: 'Phone numbers and IC are stripped before processing.' },
-      { t: 'Works with no signal', d: 'The last plan opens offline.' },
-      { t: 'Print or PDF', d: 'One page for each team leader.' },
-      { t: 'Phone camera', d: 'Snap houses; iPhone photos work.' },
-    ],
     // Hero before/after wipe. The photos are AI-generated and illustrative.
     ba: {
       handle: 'Drag to wipe between the flooded and the cleaned-up house',
@@ -70,7 +59,7 @@ export default {
     howStep: 'Step {n} of {total}',
     trustTitle: 'Built to be trusted',
     trust: ['Hard rules are checked by code: a team that breaks one is never ready.', 'Every decision shows the rule behind it.',
-      'It never says a house is safe; risky work goes to qualified people.', 'Demo data stays in your browser. Photos only with consent.'],
+      'It never says a house is safe; risky work goes to qualified people.', 'Phone and IC numbers are removed before the AI reads anything.', 'Demo data stays in your browser. Photos only with consent.'],
     awsTitle: 'Built on AWS', awsLead: 'Serverless in AWS Malaysia: almost free when idle, scales up in a flood.',
     disclaimerTitle: 'Disclaimer', ctaSub: '2 minutes · no sign-up', 
     ctaTitle: 'See it plan a real operation', ctaLead: 'Load the demo photos with one click. No sign-up.',

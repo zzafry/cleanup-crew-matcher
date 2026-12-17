@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
-/* Field-first civic-editorial design tokens:
-   Matte warm-white paper (light) & espresso-charcoal (dark), restrained Coral brand accent,
-   distinct semantic status colours always paired with geometric shapes/icons. */
+/* Design tokens: warm-white (light) and espresso (dark) with liquid glass surfaces,
+   a restrained coral accent, and status colours always paired with shapes/icons.
+   Glass layers adapted from ThinkUI's Liquid Glass material (MIT, https://thinkui.xyz). */
 :root {
   --canvas: #FAF7F5;
   --surface: #FFFFFF;
@@ -17,7 +17,6 @@
   --accent: #C23E2B;
   --accent-hover: #A63322;
   --accent-strong: #952E25;
-  --accent-grad: linear-gradient(135deg, #C23E2B 0%, #A63322 100%);
   --on-accent: #FFFFFF;
   --accent-soft: #FCEAE6;
 
@@ -45,6 +44,19 @@
   --wa-btn: #117A6E;
 
   --shadow: 0 1px 2px rgb(28 22 20 / 0.05);
+
+  /* Liquid glass: tint, edge light and lift. Tints stay high so text keeps 4.5:1 over any backdrop. */
+  --lg-blur: 18px;
+  --lg-sat: 170%;
+  --lg-tint: rgb(255 255 255 / 0.62);
+  --lg-tint-2: rgb(246 240 237 / 0.6);
+  --lg-bar: rgb(255 253 252 / 0.74);
+  --lg-edge: rgb(255 255 255 / 0.6);
+  --lg-rim: rgb(255 255 255 / 0.85);
+  --lg-shadow: 0 0 0 0.5px rgb(28 22 20 / 0.1), 0 14px 30px -16px rgb(28 22 20 / 0.22), 0 2px 6px -2px rgb(28 22 20 / 0.06);
+  --lg-wash-1: rgb(194 62 43 / 0.09);
+  --lg-wash-2: rgb(11 59 92 / 0.08);
+  --lg-wash-3: rgb(90 65 38 / 0.07);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --logo-house: #0B3B5C;
   /* Footer waterline: silt-brown flood water, the colour it actually is */
@@ -73,7 +85,6 @@
   --accent: #F0705A;
   --accent-hover: #FF9580;
   --accent-strong: #FF9580;
-  --accent-grad: linear-gradient(135deg, #F0705A 0%, #D9533E 100%);
   --on-accent: #1B0B08;
   --accent-soft: #3D1C15;
 
@@ -101,6 +112,16 @@
   --wa-btn: #0F766E;
 
   --shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+
+  --lg-tint: rgb(38 31 28 / 0.62);
+  --lg-tint-2: rgb(52 42 38 / 0.58);
+  --lg-bar: rgb(24 19 17 / 0.76);
+  --lg-edge: rgb(255 255 255 / 0.08);
+  --lg-rim: rgb(255 255 255 / 0.12);
+  --lg-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.06), 0 24px 48px -20px rgb(0 0 0 / 0.7);
+  --lg-wash-1: rgb(240 112 90 / 0.08);
+  --lg-wash-2: rgb(80 140 190 / 0.07);
+  --lg-wash-3: rgb(201 166 120 / 0.05);
   --logo-house: #E2E8F0;
   --water: #46331D;
   --water-deep: #2A1E11;
@@ -138,22 +159,41 @@ body {
   background-color: var(--canvas);
   -webkit-font-smoothing: antialiased;
 }
+/* The tinted backdrop the glass blurs. A fixed layer, since background-attachment: fixed stutters on iOS. */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60% 45% at 8% 0%, var(--lg-wash-1), transparent 70%),
+    radial-gradient(50% 45% at 100% 35%, var(--lg-wash-2), transparent 70%),
+    radial-gradient(70% 45% at 40% 100%, var(--lg-wash-3), transparent 70%),
+    var(--canvas);
+}
+/* Page sections let the backdrop through; plain panels get a light glass tint without the blur cost. */
+.bg-canvas { background-color: transparent; }
+.bg-surface { background-color: var(--lg-tint); }
+.bg-surface-solid { background-color: var(--lg-tint-2); }
 h1, h2, h3, h4 { font-family: var(--font-display); }
 
-/* Flat matte paper surface (replaces old frosted glass blur across the whole app) */
+/* Liquid glass pane: blur and lift the backdrop, a lit top edge and a hairline rim. */
 @utility glass {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow);
+  background: var(--lg-tint);
+  border: 1px solid var(--lg-edge);
+  box-shadow: var(--lg-shadow), inset 0 1px 0 var(--lg-rim);
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+}
+/* Frosted bars (headers, sidebar): heavier tint because lists and photos scroll under them. */
+@utility glass-bar {
+  background: var(--lg-bar);
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
 }
 
-/* Primary operation / summary sheet with crisp 3px coral top accent (replaces coral gradient slab) */
+/* Primary operation / summary sheet: glass with a 3px coral top accent */
 @utility card-accent {
-  background: var(--surface);
+  @apply glass;
   color: var(--ink);
-  border: 1px solid var(--line);
   border-top: 3px solid var(--accent);
-  box-shadow: var(--shadow);
 }
 
 @utility lift {
@@ -176,27 +216,14 @@ h1, h2, h3, h4 { font-family: var(--font-display); }
 }
 @utility btn-ghost {
   @apply btn;
-  background: var(--surface);
+  background: var(--lg-tint);
   color: var(--ink);
   border-color: var(--line-strong);
-  &:hover { background: var(--surface-solid); }
-}
-@utility btn-dark {
-  @apply btn;
-  background: var(--ink);
-  color: var(--canvas);
-  border-color: var(--ink);
-  &:hover { opacity: 0.9; }
-}
-@utility btn-light {
-  @apply btn-primary;
-}
-@utility btn-outline-light {
-  @apply btn-ghost;
+  &:hover { background: var(--lg-tint-2); }
 }
 
 @utility action-bar {
-  @apply sticky bottom-3 z-20 flex flex-wrap items-center gap-2 rounded-lg border border-line bg-surface p-2.5 shadow-md sm:ml-auto sm:w-fit sm:max-w-full;
+  @apply glass sticky bottom-3 z-20 flex flex-wrap items-center gap-2 rounded-2xl p-2.5 sm:ml-auto sm:w-fit sm:max-w-full;
   & > .btn-primary { @apply min-w-0 flex-1 sm:flex-none; }
 }
 
@@ -316,14 +343,14 @@ h1, h2, h3, h4 { font-family: var(--font-display); }
   border: 1px solid var(--line);
   border-bottom: 0;
   border-radius: 10px 10px 0 0;
-  background: var(--surface-solid);
+  background: var(--lg-tint-2);
   transition: background-color 160ms ease, color 160ms ease;
 }
-.folder-tab:hover:not(.is-active):not(.is-locked) { background: var(--surface); color: var(--ink); }
+.folder-tab:hover:not(.is-active):not(.is-locked) { background: var(--lg-tint); color: var(--ink); }
 .folder-tab.is-active {
   z-index: 1;
   color: var(--ink);
-  background: var(--surface);
+  background: var(--lg-tint);
   border-top: 3px solid var(--accent);
 }
 .folder-tab.is-locked { @apply cursor-not-allowed; opacity: 0.55; }
@@ -334,13 +361,12 @@ h1, h2, h3, h4 { font-family: var(--font-display); }
 .folder-tab.is-active .folder-no { background: var(--ink); color: var(--canvas); }
 .folder-tab.is-done .folder-no { background: var(--ok); color: #FFFFFF; }
 .folder-sheet {
-  @apply rounded-b-xl rounded-tr-xl border border-line bg-surface p-5 sm:p-6;
-  box-shadow: var(--shadow);
+  @apply glass rounded-b-xl rounded-tr-xl p-5 sm:p-6;
+  border-color: var(--line);
 }
 .folder-sheet:focus { outline: none; }
 .fold[open] .when-closed, .fold:not([open]) .when-open { display: none; }
 .slider { scrollbar-width: none; } .slider::-webkit-scrollbar { display: none; }
-.step-no { @apply grid size-7 shrink-0 place-items-center rounded-md bg-ink text-sm font-bold text-canvas; }
 .field { @apply w-full rounded-md border border-line bg-surface px-2.5 py-1.5 text-sm text-ink; }
 
 .swap-enter-active { transition: opacity 0.25s var(--ease-out), transform 0.25s var(--ease-out); }
@@ -371,6 +397,17 @@ details.fold[open] > :not(summary) { animation: fold-in 0.28s var(--ease-out); }
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .reveal, .hero-anim { opacity: 1 !important; transform: none !important; }
   .scroll-progress { display: none !important; }
+}
+/* Glass falls back to solid panels when blur is missing or the user wants less transparency / more contrast */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass, .glass-bar, .card-accent, .action-bar, .folder-sheet { background: var(--surface); }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  body::before { background: var(--canvas); }
+  .bg-surface, .glass, .glass-bar, .card-accent, .action-bar, .folder-sheet, .folder-tab.is-active {
+    background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; border-color: var(--line-strong);
+  }
+  .bg-surface-solid, .folder-tab { background: var(--surface-solid); }
 }
 
 /* Markdown from chat */

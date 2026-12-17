@@ -37,7 +37,7 @@ const menu = ref(false)
 <template>
   <div class="min-h-dvh md:grid" :class="narrow ? 'md:grid-cols-[76px_1fr]' : 'md:grid-cols-[248px_1fr]'">
     <!-- phone top bar -->
-    <header class="sticky top-0 z-30 flex items-center gap-2 border-b border-line bg-surface px-3 py-1.5 md:hidden">
+    <header class="glass-bar sticky top-0 z-30 flex items-center gap-2 border-b border-line px-3 py-1.5 md:hidden">
       <button class="grid size-11 shrink-0 place-items-center rounded-md text-ink hover:bg-surface-solid" :aria-label="$t('shell.open')" :aria-expanded="menu" @click="menu = true">
         <Icon name="menu" />
       </button>
@@ -50,7 +50,7 @@ const menu = ref(false)
     </NavDrawer>
 
     <!-- desktop flat sidebar -->
-    <aside class="hidden flex-col border-r border-line bg-surface p-4 md:sticky md:top-0 md:flex md:h-dvh">
+    <aside class="glass-bar hidden flex-col border-r border-line p-4 md:sticky md:top-0 md:flex md:h-dvh">
       <div class="mb-4 flex items-center justify-between gap-2 border-b border-line pb-3">
         <Logo :compact="narrow" />
         <button class="grid size-8 place-items-center rounded-md text-muted hover:bg-surface-solid hover:text-ink" :aria-label="$t(narrow ? 'shell.expand' : 'shell.collapse')"
