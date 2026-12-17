@@ -1,8 +1,8 @@
 export default {
   brand: 'Cleanup Crew Matcher',
   tryDemo: 'Try the demo', signIn: 'Sign in', planned: 'Planned in {module}', back: 'Back', next: 'Next', retry: 'Retry', copy: 'Copy', copied: 'Copied',
-  shell: { public: { home: 'Home', demo: 'Try the demo', signIn: 'Sign in' }, menu: 'Menu', open: 'Open menu', close: 'Close menu', main: 'Main', workspace: 'Workspace', system: 'System', collapse: 'Collapse menu', expand: 'Expand menu' },
-  nav: { operations: 'Operations', dashboard: 'Dashboard', newOp: 'New operation', rosters: 'Rosters', rules: 'Rules', sop: 'Safety SOP', settings: 'Settings' },
+  shell: { public: { home: 'Home', demo: 'Try the demo', signIn: 'Sign in' }, menu: 'Menu', open: 'Open menu', close: 'Close menu', breadcrumb: 'You are here', main: 'Main', workspace: 'Workspace', system: 'System', collapse: 'Collapse menu', expand: 'Expand menu' },
+  nav: { audit: 'Audit log', workspace: 'Workspace', operations: 'Operations', dashboard: 'Dashboard', newOp: 'New operation', rosters: 'Rosters', rules: 'Rules', sop: 'Safety SOP', settings: 'Settings' },
   landing: {
     eyebrow: 'Flood relief · AI on Amazon Bedrock',
     title: ['Assign the right volunteers to every', 'flood-damaged', 'house.'], // the middle words are highlighted (bold, coral)

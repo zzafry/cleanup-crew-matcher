@@ -291,7 +291,7 @@ function submit() {
         <label class="text-xs font-semibold text-muted">{{ $t('inputs.start') }}<input v-model="op.settings.start" type="time" class="field mt-1" /></label>
         <label class="text-xs font-semibold text-muted">{{ $t('inputs.end') }}<input v-model="op.settings.end" type="time" class="field mt-1" /></label>
         <label class="col-span-2 text-xs font-semibold text-muted">{{ $t('inputs.state') }}
-          <select v-model="op.settings.state" class="field mt-1"><option value="">{{ $t('inputs.stateNone') }}</option><option v-for="x in STATES" :key="x">{{ x }}</option></select>
+          <select v-model="op.settings.state" class="field mt-1"><option :value="undefined">{{ $t('inputs.stateNone') }}</option><option v-for="x in STATES" :key="x">{{ x }}</option></select>
         </label>
         <label class="col-span-2 text-xs font-semibold text-muted">{{ $t('inputs.district') }}<input v-model="op.settings.district" maxlength="60" class="field mt-1" :placeholder="$t('inputs.districtPlaceholder')" /></label>
       </div>

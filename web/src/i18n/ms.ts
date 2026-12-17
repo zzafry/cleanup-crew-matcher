@@ -3,8 +3,8 @@ import type en from './en'
 const ms: typeof en = {
   brand: 'Cleanup Crew Matcher',
   tryDemo: 'Cuba demo', signIn: 'Log masuk', planned: 'Dirancang dalam {module}', back: 'Kembali', next: 'Seterusnya', retry: 'Cuba lagi', copy: 'Salin', copied: 'Disalin',
-  shell: { public: { home: 'Utama', demo: 'Cuba demo', signIn: 'Log masuk' }, menu: 'Menu', open: 'Buka menu', close: 'Tutup menu', main: 'Utama', workspace: 'Ruang kerja', system: 'Sistem', collapse: 'Kecilkan menu', expand: 'Besarkan menu' },
-  nav: { operations: 'Operasi', dashboard: 'Papan pemuka', newOp: 'Operasi baharu', rosters: 'Senarai', rules: 'Peraturan', sop: 'SOP keselamatan', settings: 'Tetapan' },
+  shell: { public: { home: 'Utama', demo: 'Cuba demo', signIn: 'Log masuk' }, breadcrumb: 'Anda di sini', menu: 'Menu', open: 'Buka menu', close: 'Tutup menu', main: 'Utama', workspace: 'Ruang kerja', system: 'Sistem', collapse: 'Kecilkan menu', expand: 'Besarkan menu' },
+  nav: { audit: 'Log audit', workspace: 'Ruang kerja', operations: 'Operasi', dashboard: 'Papan pemuka', newOp: 'Operasi baharu', rosters: 'Senarai', rules: 'Peraturan', sop: 'SOP keselamatan', settings: 'Tetapan' },
   landing: {
     eyebrow: 'Bantuan banjir · AI di Amazon Bedrock',
     title: ['Tugaskan sukarelawan yang tepat ke setiap rumah', 'rosak akibat banjir', '.'],

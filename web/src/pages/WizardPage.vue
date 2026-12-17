@@ -35,6 +35,9 @@ const go = (n: number) => { if (reachable(n)) router.push({ query: { step: n } }
 watch([step, highestReachable], ([s, max]) => { if (s > max) router.replace({ query: { ...route.query, step: max } }) }, { immediate: true })
 
 const appMode = computed(() => route.path.startsWith('/app'))
+// Figma: the step hint's first sentence is the coral page title, the rest is the line under it
+const hint = computed(() => { const h = stepHints.value[step.value - 1] ?? ''; const i = h.indexOf('. '); return i < 0 ? [h, ''] : [h.slice(0, i + 1), h.slice(i + 2)] })
+const done = (n: number) => n !== step.value && reachable(n + 1) && n < 5
 const loadError = ref('')
 
 const restored = ref(false)
@@ -97,14 +100,16 @@ async function plan() {
   <div>
     <SiteHeader v-if="!appMode" wide />
     <main class="w-full pb-20 pt-6" :class="appMode ? '' : 'px-4 sm:px-7'">
-      <h1 class="sr-only">{{ appMode ? (op.opName || $t('op.untitled')) : $t('wizardTitle') }}</h1>
-      <div v-if="appMode" class="mb-5 flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface p-3.5">
-        <RouterLink to="/app/operations" class="btn-ghost min-h-10 px-3 text-sm"><Icon name="left" :size="16" />{{ $t('op.back') }}</RouterLink>
-        <b class="min-w-0 flex-1 truncate">{{ op.opName || $t('op.untitled') }}</b>
-        <span class="text-sm" :class="op.saving.status === 'error' ? 'font-semibold text-bad' : 'text-muted'" role="status">
-          {{ op.saving.status === 'running' ? $t('op.saving') : op.saving.status === 'error' ? op.saving.error : savedAt ? $t('op.savedAt', { time: savedAt }) : '' }}
+      <h1 v-if="!appMode" class="sr-only">{{ $t('wizardTitle') }}</h1>
+      <div v-if="appMode" class="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <RouterLink to="/app/operations" class="eyebrow inline-flex min-h-10 items-center hover:text-ink">{{ $t('nav.operations') }}</RouterLink>
+        <h1 class="min-w-0 flex-1 truncate text-2xl font-medium tracking-tight text-ink" style="font-family: var(--font-display)">{{ op.opName || $t('op.untitled') }}</h1>
+        <span v-if="op.saving.status !== 'idle' || savedAt" class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1 text-xs font-semibold"
+              :class="op.saving.status === 'error' ? 'text-bad' : 'text-ink'" role="status">
+          <Icon v-if="op.saving.status !== 'error' && op.saving.status !== 'running'" name="check" :size="13" />
+          {{ op.saving.status === 'running' ? $t('op.saving') : op.saving.status === 'error' ? op.saving.error : $t('op.savedAt', { time: savedAt }) }}
         </span>
-        <button class="btn-primary min-h-10" :disabled="!op.houses.length || op.saving.status === 'running'" @click="op.save()">{{ $t('op.save') }}</button>
+        <button class="btn-ghost min-h-10" :disabled="!op.houses.length || op.saving.status === 'running'" @click="op.save()">{{ $t('op.save') }}</button>
       </div>
 
       <p v-if="!appMode && op.houses.length" class="mb-3 flex flex-wrap items-center gap-x-3 text-xs text-muted" role="status">
@@ -121,30 +126,36 @@ async function plan() {
       </p>
       <p v-if="loadError" class="usa-alert usa-alert--error mb-4 font-semibold text-bad" role="alert">{{ loadError }}</p>
 
-      <!-- Clean underline step trail -->
-      <nav class="mb-5 border-b border-line pb-2" :aria-label="$t('stepsLabel')">
-        <!-- Wraps instead of scrolling: on a phone every step stays visible (no hidden scrollbar) -->
-        <ol class="flex flex-wrap gap-x-5 gap-y-1">
-          <li v-for="(s, i) in stepNames" :key="i">
-            <button
-              type="button"
-              class="min-h-11 whitespace-nowrap border-0 bg-transparent px-0 text-sm transition-colors"
-              :class="step === i + 1
-                ? 'font-bold text-ink underline decoration-[var(--accent)] decoration-2 underline-offset-8'
-                : reachable(i + 1)
-                  ? 'cursor-pointer font-medium text-muted hover:text-ink'
-                  : 'cursor-not-allowed text-muted/50'"
-              :aria-current="step === i + 1 ? 'step' : undefined"
-              :aria-disabled="!reachable(i + 1)"
-              @click="go(i + 1)"
-            >
-              {{ i + 1 }}. {{ s }}
-            </button>
-          </li>
+      <!-- Step tracker (Figma): done steps ticked, the current one a coral pill, lines between -->
+      <nav class="glass mb-7 rounded-[20px] px-4 py-3 sm:px-6" :aria-label="$t('stepsLabel')">
+        <ol class="flex items-center gap-2 sm:gap-3">
+          <template v-for="(s, i) in stepNames" :key="i">
+            <li class="shrink-0">
+              <button
+                type="button"
+                class="inline-flex min-h-10 items-center gap-2 rounded-full text-sm transition-colors"
+                :class="step === i + 1 ? 'bg-accent px-3 font-bold text-on-accent' : reachable(i + 1) ? 'font-medium text-ink hover:text-accent-strong' : 'cursor-not-allowed font-medium text-muted/60'"
+                :aria-current="step === i + 1 ? 'step' : undefined"
+                :aria-disabled="!reachable(i + 1)"
+                @click="go(i + 1)"
+              >
+                <span class="grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold"
+                      :class="step === i + 1 ? 'bg-surface text-accent-strong' : done(i + 1) ? 'border border-[color-mix(in_srgb,var(--accent)_45%,transparent)] text-accent-strong' : 'border border-line'">
+                  <Icon v-if="done(i + 1)" name="check" :size="13" /><template v-else>{{ i + 1 }}</template>
+                </span>
+                <span :class="step === i + 1 ? '' : 'hidden lg:inline'">{{ i + 1 }}. {{ s }}</span>
+              </button>
+            </li>
+            <li v-if="i < stepNames.length - 1" class="h-px min-w-3 flex-1 bg-line" aria-hidden="true" />
+          </template>
         </ol>
       </nav>
 
-      <p v-if="step > 1" class="mb-6 text-sm text-[var(--ink-2)] sm:text-base">{{ stepHints[step - 1] }}</p>
+      <div class="mb-6">
+        <h2 class="page-title">{{ hint[0] }}</h2>
+        <p v-if="hint[1]" class="mt-2 max-w-[62ch] text-[var(--ink-2)]">{{ hint[1] }}</p>
+      </div>
+
 
       <Transition name="page" mode="out-in">
         <StepInputs v-if="step === 1" :app-mode="appMode" @assess="assess" />
