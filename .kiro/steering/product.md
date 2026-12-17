@@ -16,7 +16,7 @@ rule-checked volunteer teams and WhatsApp briefings. A coordinator approves ever
 
 - **Coordinator** (main user): plans one clean-up operation, often on a phone. Example persona: Aina, 24, runs a
   30-volunteer clean-up for her university club.
-- **Team leader** (Mission Day): opens a private link from the WhatsApp briefing, no account needed. Example: Syafiq, team B1.
+- **Team leader**: gets the team's WhatsApp briefing from the coordinator. Example: Syafiq, team B1.
 - **Organisation admin**: invites coordinators and manages saved rosters, rules and the safety SOP.
 
 ## Main flow (the wizard)
@@ -27,8 +27,7 @@ rule-checked volunteer teams and WhatsApp briefings. A coordinator approves ever
 3. **Team plan:** the AI proposes crews; **code** re-checks every hard rule. A crew that breaks a rule is never "ready".
 4. **Approve & brief:** the coordinator approves crews; the app writes a WhatsApp message per crew.
 5. **Ask:** what-if chat ("W02 can't come. What changes?") or re-plan with one sentence.
-6. **Mission Day:** team leaders report Arrived / Done / Need help, mark volunteers In or Out and report hazards with a
-   photo. The coordinator sees a live board with a head-count warning and exports volunteer hours as CSV.
+(Mission Day, the live team-leader links and hours export, was removed on 17 Dec 2026; `.kiro/specs/mission-day/` is kept as history.)
 
 Two modes: a **no-login demo** (`/demo`, nothing saved on the server) and **signed-in organisations** (`/app`: saved
 rosters, rules, operations, audit log, printing, offline use).

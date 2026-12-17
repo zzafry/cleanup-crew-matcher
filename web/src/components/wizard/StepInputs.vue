@@ -14,7 +14,7 @@ import Icon from '../Icon.vue'
 import PhotoViewer from '../PhotoViewer.vue'
 import RosterEditor from '../RosterEditor.vue'
 import StepPart from './StepPart.vue'
-import { STATES } from '../../lib/mission'
+import { STATES } from '../../lib/types'
 
 const props = defineProps<{ appMode?: boolean }>()
 const emit = defineEmits<{ assess: [] }>()
