@@ -431,6 +431,7 @@ def field_update(body):
 
 
 MAX_NOTE = 500
+BLOCKED_WARNING = "The safety filter held this report. It is saved as Stop work and the coordinator will check it."
 # Code floor (R3.2): these words always mean stop work, whatever the model says (hazard_floor's list plus chemicals)
 CHEMICAL_WORDS = r"chemicals?|bleach|chlorine|acid|pesticides?|asbestos|kimia|peluntur|klorin|asid|racun"
 
@@ -490,10 +491,16 @@ def field_hazard(body):
                      action=app.S, call=app.S, sop_section=app.S, sop_quote=app.S)
     warning = ""
     try:
-        check = v2.bedrock_form(f"{HAZARD_TRIAGE}\n\nWrite action and call in {language}.", content, "hazard_check", schema, 400)
+        # S2: the report comes from a public link with no sign-in, so the chat guardrail screens the note (the last block)
+        check = v2.bedrock_form(f"{HAZARD_TRIAGE}\n\nWrite action and call in {language}.", content, "hazard_check", schema, 400, guard=True)
         check = {k: str(check.get(k) or "")[:300] for k in ("severity", "category", "action", "call", "sop_section", "sop_quote")}
         sop_mod.verify([check], sop)
         check["by_ai"] = True
+    except v2.GuardrailBlocked:  # S2: a prompt attack or harmful words. Still saved, and treated as the most serious case
+        print("Hazard guardrail blocked a report")  # nothing the team leader wrote is logged
+        warning = BLOCKED_WARNING
+        check = {"severity": "stop_work", "category": "other", "action": "Stop work here until the coordinator checks it.",
+                 "call": "Coordinator", "sop_section": "", "sop_quote": "", "by_ai": False, "blocked": True}
     except Exception as e:  # noqa: BLE001 - T1: slow or failed AI never loses the report
         print(f"hazard check failed: {e!r}")
         warning = "The AI is busy. The hazard is saved and the coordinator is warned."

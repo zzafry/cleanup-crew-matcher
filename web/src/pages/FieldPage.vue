@@ -151,7 +151,8 @@ onMounted(async () => {
           <p v-if="result.call">{{ $t('field.call') }}: {{ result.call }}</p>
           <p v-if="result.sop_section" class="sop-citation !ml-0">{{ $t('field.sop', { section: result.sop_section }) }}: “{{ result.sop_quote }}”</p>
           <p v-if="result.floor" class="mt-1">{{ $t('field.floor', { what: $t(`field.cat.${result.floor}`) }) }}</p>
-          <p v-if="result.warning" class="mt-1 font-semibold">{{ result.warning }}</p>
+          <p v-if="result.blocked" class="mt-1 font-semibold">{{ $t('field.blocked') }}</p>
+          <p v-else-if="result.warning" class="mt-1 font-semibold">{{ result.warning }}</p>
           <p v-else-if="!result.by_ai" class="mt-1">{{ $t('field.aiOff') }}</p>
         </div>
       </section>

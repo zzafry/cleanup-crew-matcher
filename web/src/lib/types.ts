@@ -33,7 +33,7 @@ export interface ChatMsg { role: 'user' | 'assistant'; content: string }
 export type LiveStatus = 'not_started' | 'on_site' | 'done' | 'need_help'
 export interface HazardCheck {
   at: number; note: string; severity: 'stop_work' | 'caution'; category: string; action: string; call: string
-  sop_section: string; sop_quote: string; by_ai: boolean; floor?: string
+  sop_section: string; sop_quote: string; by_ai: boolean; floor?: string; blocked?: boolean
 }
 export interface LiveCrew {
   crew_id: string; status: LiveStatus; status_at: number; updated: number; expires: number

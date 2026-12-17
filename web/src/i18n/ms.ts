@@ -237,7 +237,7 @@ const ms: typeof en = {
     hazard: 'Laporkan bahaya', hazardLead: 'Nampak sesuatu yang tidak selamat? Berhenti, berundur, kemudian laporkan di sini.',
     note: 'Apa yang anda jumpa?', notePlaceholder: 'cth. Air menitis ke dalam papan suis dapur', photo: 'Tambah gambar', photoChange: 'Tukar gambar',
     send: 'Hantar laporan', checking: 'Menyemak dengan SOP keselamatan anda…',
-    stop_work: 'Hentikan kerja', caution: 'Berhati-hati', call: 'Hubungi', sop: 'SOP {section}', aiOff: 'Disemak oleh peraturan keselamatan sahaja (AI tidak digunakan).',
+    stop_work: 'Hentikan kerja', caution: 'Berhati-hati', call: 'Hubungi', sop: 'SOP {section}', aiOff: 'Disemak oleh peraturan keselamatan sahaja (AI tidak digunakan).', blocked: 'Penapis keselamatan menahan laporan ini. Ia disimpan sebagai Hentikan kerja dan penyelaras akan menyemaknya.',
     floor: 'Peraturan keselamatan menetapkan Hentikan kerja kerana nota menyebut bahaya {what}.',
     cat: { electrical: 'elektrik', gas: 'gas', structural: 'struktur', chemical: 'bahan kimia' },
     house: 'Rumah anda', tasks: 'Tugasan', tools: 'Bawa', knownHazards: 'Bahaya diketahui: jangan sentuh',
