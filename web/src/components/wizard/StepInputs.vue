@@ -289,6 +289,8 @@ function submit() {
         <p v-if="pastDate" class="col-span-2 text-xs font-semibold text-bad sm:col-span-4" role="alert">{{ $t('inputs.pastDate') }}</p>
         <label class="text-xs font-semibold text-muted">{{ $t('inputs.start') }}<input v-model="op.settings.start" type="time" class="field mt-1" /></label>
         <label class="text-xs font-semibold text-muted">{{ $t('inputs.end') }}<input v-model="op.settings.end" type="time" class="field mt-1" /></label>
+        <label class="col-span-2 text-xs font-semibold text-muted">{{ $t('inputs.dun') }}<input v-model="op.settings.dun" maxlength="60" class="field mt-1" /></label>
+        <label class="col-span-2 text-xs font-semibold text-muted">{{ $t('inputs.parlimen') }}<input v-model="op.settings.parlimen" maxlength="60" class="field mt-1" /></label>
       </div>
         <p v-if="partMsg[0]" class="mt-5 text-right text-sm font-semibold text-bad" role="alert">{{ partMsg[0] }}</p>
         <div class="mt-5 flex justify-end" :class="{ '!mt-2': partMsg[0] }">

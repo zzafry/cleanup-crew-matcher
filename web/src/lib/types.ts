@@ -2,7 +2,7 @@ export type Lang = 'English' | 'Malay'
 
 export interface Settings {
   date: string; start: string; end: string; min_age: number; exact_age_required: boolean; max_crew_size: number
-  required_roles: string[]; other_needs?: string[]; structural_not_ready: boolean; electrical_needs_electrician: boolean; bulky_needs_vehicle: boolean
+  required_roles: string[]; other_needs?: string[]; dun?: string; parlimen?: string; structural_not_ready: boolean; electrical_needs_electrician: boolean; bulky_needs_vehicle: boolean
 }
 
 export interface HouseInput { id: string; notes: string; photoName: string; photoData: string; photoUrl: string; credit?: string; photoKey?: string }

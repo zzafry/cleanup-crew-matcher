@@ -6,7 +6,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import Icon from '../components/Icon.vue'
 import StatusIndicator from '../components/StatusIndicator.vue'
-import { crewTitle } from '../lib/crew'
+import { crewTitle, fieldUrl } from '../lib/crew'
 import { orgApi } from '../lib/org'
 import { toastError } from '../lib/toast'
 import type { LiveCrew, LiveStatus, Settings } from '../lib/types'
@@ -35,7 +35,7 @@ const rank = (c: LiveCrew) => (urgent(c) ? 0 : ({ on_site: 1, not_started: 2, ne
 const sorted = computed(() => [...crews.value].sort((a, b) => rank(a) - rank(b) || b.updated - a.updated))
 const kind = (s: LiveStatus) => ({ not_started: 'muted', on_site: 'warn', done: 'ok', need_help: 'bad' } as const)[s]
 const time = (sec: number) => new Date(sec * 1000).toLocaleTimeString(locale.value === 'ms' ? 'ms-MY' : 'en-MY', { hour: 'numeric', minute: '2-digit' })
-const link = (c: LiveCrew) => `${location.origin}${location.pathname}#/f/${c.token}`
+const link = (c: LiveCrew) => fieldUrl(c.token ?? '')
 
 // End time of the operation (Malaysian time), to warn about anyone still inside after it
 const endAt = computed(() => {

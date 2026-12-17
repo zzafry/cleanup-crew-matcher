@@ -85,6 +85,7 @@ export default {
   ],
   steps: ['Inputs', 'Assess', 'Team plan', 'Approve & brief', 'Ask'],
   inputs: {
+    dun: 'DUN (optional)', parlimen: 'Parlimen (optional)',
     guide: 'Answer these 4 questions, then press Assess.', progress: '{done} of {total} done', continue: 'Continue', begin: 'Start', lockedHint: 'Answer the question above first.',
     tab: { when: 'When', houses: 'Houses', people: 'Volunteers', rules: 'Team rules', sop: 'Safety rulebook' },
     q: { op: 'When is the clean-up?', opApp: 'Name and date of the clean-up', houses: 'Which houses need cleaning?', roster: 'Who is available?', rules: 'What are your team rules?', sop: 'Do you have a safety rulebook?' },
@@ -144,9 +145,11 @@ export default {
     hazard: { electrical: 'Touch sockets, wiring or the switchboard, or switch the power on', structural: 'Enter until the structure is checked',
       gas: 'Move, open or use gas cylinders or stoves', health: 'Touch floodwater or mud without boots and gloves' },
     noHazard: 'No hazard seen in the photo. The team leader checks the house before work starts.',
-    end: 'Work in pairs. Report anything unsafe to {leader}.',
+    end: 'Work in pairs. Report anything unsafe to {leader}.', mission: 'Your Mission Day link (team leader)',
   },
   brief: {
+    missionDone: 'Each briefing now ends with its team leader\'s Mission Day link. Send the briefings again so leaders get it.', missionOpen: 'Open the Mission Day board',
+    missionDemo: 'Sign in and save this operation to use Mission Day: live team-leader links and hazard reports.',
     toAsk: 'Next: ask a what-if question', lead: 'Briefings are written only for teams you approved in step 3.', none: 'Approve at least one ready team in step 3 first.',
     write: 'Write briefings for {n} team(s)', wa: 'Send via WhatsApp', waHint: 'WhatsApp asks which group or contact to send to.',
   },

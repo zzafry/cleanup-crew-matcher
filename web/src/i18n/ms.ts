@@ -87,6 +87,7 @@ const ms: typeof en = {
   ],
   steps: ['Maklumat', 'Nilai', 'Pelan pasukan', 'Lulus & taklimat', 'Tanya'],
   inputs: {
+    dun: 'DUN (pilihan)', parlimen: 'Parlimen (pilihan)',
     guide: 'Jawab 4 soalan ini, kemudian tekan Nilai.', progress: '{done} daripada {total} siap', continue: 'Teruskan', begin: 'Mula', lockedHint: 'Jawab soalan di atas dahulu.',
     tab: { when: 'Bila', houses: 'Rumah', people: 'Sukarelawan', rules: 'Peraturan', sop: 'Buku keselamatan' },
     q: { op: 'Bila pembersihan diadakan?', opApp: 'Nama dan tarikh pembersihan', houses: 'Rumah mana yang perlu dibersihkan?', roster: 'Siapa yang boleh hadir?', rules: 'Apakah peraturan pasukan anda?', sop: 'Adakah anda ada buku peraturan keselamatan?' },
@@ -146,9 +147,11 @@ const ms: typeof en = {
     hazard: { electrical: 'Sentuh soket, pendawaian atau papan suis, atau hidupkan elektrik', structural: 'Masuk sehingga struktur diperiksa',
       gas: 'Alih, buka atau guna tong gas atau dapur', health: 'Sentuh air banjir atau lumpur tanpa but dan sarung tangan' },
     noHazard: 'Tiada bahaya dilihat dalam gambar. Ketua pasukan memeriksa rumah sebelum kerja bermula.',
-    end: 'Bekerja berpasangan. Laporkan apa-apa yang tidak selamat kepada {leader}.',
+    end: 'Bekerja berpasangan. Laporkan apa-apa yang tidak selamat kepada {leader}.', mission: 'Pautan Hari Misi anda (ketua pasukan)',
   },
   brief: {
+    missionDone: 'Setiap taklimat kini diakhiri pautan Hari Misi ketua pasukannya. Hantar semula taklimat supaya ketua menerimanya.', missionOpen: 'Buka papan Hari Misi',
+    missionDemo: 'Log masuk dan simpan operasi ini untuk menggunakan Hari Misi: pautan langsung ketua pasukan dan laporan bahaya.',
     toAsk: 'Seterusnya: tanya soalan bagaimana-jika', lead: 'Taklimat hanya ditulis untuk pasukan yang anda luluskan di langkah 3.', none: 'Luluskan sekurang-kurangnya satu pasukan yang sedia di langkah 3 dahulu.',
     write: 'Tulis taklimat untuk {n} pasukan', wa: 'Hantar melalui WhatsApp', waHint: 'WhatsApp akan bertanya kumpulan atau kenalan mana untuk dihantar.',
   },
