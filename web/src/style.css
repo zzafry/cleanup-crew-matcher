@@ -195,6 +195,16 @@ h1, h2, h3, h4 { font-family: var(--font-display); }
   &:hover { background: var(--lg-tint-2); }
 }
 
+/* Signed-in background: a faint kampung skyline with a dotted flood waterline, fixed to the bottom of the screen.
+   One colour (the coral accent at 14 %); purely decorative. */
+.kampung-skyline {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='160' viewBox='0 0 480 160' fill='none' stroke='%23C23E2B' stroke-opacity='.14' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M10 110 50 78l40 32M18 104v38h64v-38M42 142v-20h16v20M100 102l30-24 30 24M106 98v44h48V98M124 142v-16h12v16M128 78V66h6v8M175 114l35-30 35 30M182 108v34h56v-34M200 120h20v10h-20zM205 142v-6M255 104l25-20 25 20M260 100v42h40v-42M274 142v-14h12v14M320 112l38-30 38 30M326 106v36h64v-36M344 142v-18h14v18M368 120h14v10h-14zM405 100l30-26 30 26M411 96v46h48V96M429 142v-16h12v16M260 142v8M300 142v8M411 142v8M459 142v8'/%3E%3Cpath d='M0 150c20-6 40 6 60 0s40-6 60 0 40 6 60 0 40-6 60 0 40 6 60 0 40-6 60 0 40 6 60 0 40-6 60 0' stroke-dasharray='2 6'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: bottom;
+  background-size: 480px 160px;
+}
+@media print { .kampung-skyline { display: none; } }
+
 /* Page title (Figma): coral, medium weight, tight tracking */
 @utility page-title {
   font-family: var(--font-display);

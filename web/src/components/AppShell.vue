@@ -45,7 +45,7 @@ const menu = ref(false)
 </script>
 
 <template>
-  <div class="min-h-dvh md:grid" :class="narrow ? 'md:grid-cols-[76px_1fr]' : 'md:grid-cols-[236px_1fr]'">
+  <div class="relative min-h-dvh md:grid" :class="narrow ? 'md:grid-cols-[76px_1fr]' : 'md:grid-cols-[236px_1fr]'">
     <!-- phone top bar -->
     <header class="glass-bar sticky top-0 z-30 flex items-center gap-2 border-b border-line px-3 py-1.5 md:hidden">
       <button class="grid size-11 shrink-0 place-items-center rounded-md text-ink hover:bg-surface-solid" :aria-label="$t('shell.open')" :aria-expanded="menu" @click="menu = true">
@@ -60,7 +60,7 @@ const menu = ref(false)
     </NavDrawer>
 
     <!-- desktop flat sidebar -->
-    <aside class="hidden flex-col border-r border-line bg-[var(--surface)] p-4 md:sticky md:top-0 md:flex md:h-dvh">
+    <aside class="z-20 hidden flex-col border-r border-line bg-[var(--surface)] p-4 md:sticky md:top-0 md:flex md:h-dvh">
       <div class="relative mb-4 flex items-center gap-2 border-b border-line pb-3" :class="narrow ? 'justify-center' : 'justify-between'">
         <Logo :compact="narrow" wrap />
         <!-- collapsed: a round button on the sidebar's edge, level with the logo -->
@@ -72,7 +72,8 @@ const menu = ref(false)
       <ShellNav :narrow="narrow" class="flex flex-1 flex-col" />
     </aside>
 
-    <main class="min-w-0 p-4 md:px-10 md:py-5">
+    <div class="kampung-skyline pointer-events-none fixed inset-x-0 bottom-0 z-0 h-40" aria-hidden="true" />
+    <main class="relative z-10 min-w-0 p-4 md:px-10 md:py-5">
       <div class="mb-6 hidden items-center justify-between gap-4 border-b border-line pb-4 md:flex">
         <nav :aria-label="$t('shell.breadcrumb')" class="min-w-0">
           <ol class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-muted" style="font-family: var(--font-display)">
