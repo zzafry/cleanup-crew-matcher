@@ -11,18 +11,19 @@ used for the Day 2 readiness check.
 - Never undo an item marked Met: HTTPS (S1), no secrets in Git (S4), model time limits and friendly errors (T1),
   API throttling and usage plan (T2), `maxTokens` on every model call (C2), no always-on resources (C3).
 
-## 2. Work already in progress: do not redo it
+## 2. Work done and still open: do not redo it
 
 | Item | Where | Status |
 |---|---|---|
-| S2 chat guardrail, S3 refuse empty input, O1 error alarms + email, T3 deploy tags, S5 scoped permissions, S6 AI notice, C5 7-day logs | PR #29, branch `wip/wa-review-code-fixes` | Open, tests pass, waiting for the team lead to merge and deploy |
+| S2 chat guardrail, S3 refuse empty input, O1 error alarms + email, T3 deploy tags, S5 scoped permissions, S6 AI notice, C5 7-day logs | PR #29 | Merged and deployed (tag `deploy-20261216-2256`) |
 | O2 redeploy steps, T3 rollback steps, O3 Kiro spec | PR #27 | Merged |
-| Plan for the above | `.kiro/specs/readiness-fixes/` | Tasks list what is left |
-| C1 budget, O1 email confirmation, T4 screenshots | AWS console | Team lead only |
+| C1 budget, O1 email confirmation, S7 temporary sign-in | AWS account | Met (review 2026-12-17 10:13) |
+| O3 prompts in one file | `backend/lambda/prompts.py` | Done; the review needs a re-run to mark it Met |
+| T4 three typical uses with the time | Team, 16:15-16:30 on Day 2 | Open |
+| Plan and task list | `.kiro/specs/readiness-fixes/` | Tasks show what is left |
 
-If you need to change `backend/lambda/app.py`, `backend/lambda/v2.py`, `infra/template.yaml` or `scripts/deploy.sh`
-before PR #29 is merged, build on that branch or wait, so the two do not conflict.
-Still open for anyone: O3 (prompts in one file). Needs the team lead: S7 (credential removal date).
+Every AI prompt lives in `backend/lambda/prompts.py`. Do not put a new prompt in another file:
+`backend/tests/test_prompts.py` fails on long text constants elsewhere and on any change to a prompt's wording.
 
 ## 3. Team rules (from CONTRIBUTING.md)
 

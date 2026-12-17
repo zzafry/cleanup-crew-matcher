@@ -37,7 +37,7 @@ Everything runs in **AWS Asia Pacific (Malaysia), ap-southeast-5**, defined in o
 | Folder | What is in it |
 |---|---|
 | `web/` | **The app** (Vue 3 + TypeScript + Tailwind). Pages in `src/pages/`, wizard steps in `src/components/wizard/`, all screen text in `src/i18n/en.ts` and `ms.ts` |
-| `backend/lambda/` | **The API** (Python): `app.py` routes requests, `v2.py` the AI steps and prompts, `engine.py` the rule checks, `org.py` signed-in data, `sop.py` SOP citations, `pii.py` privacy filter |
+| `backend/lambda/` | **The API** (Python): `app.py` routes requests, `v2.py` the AI steps, `prompts.py` every AI prompt, `engine.py` the rule checks, `org.py` signed-in data, `sop.py` SOP citations, `pii.py` privacy filter |
 | `backend/tests/`, `web/tests/` | Unit tests (no AWS needed) |
 | `backend/eval/` | Accuracy test against the live API (costs a few US cents per run) |
 | `infra/template.yaml` | All AWS resources (SAM) |
