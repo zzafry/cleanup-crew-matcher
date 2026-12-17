@@ -49,6 +49,10 @@ class BadInput(ValueError):
     pass
 
 
+class LinkGone(Exception):
+    pass
+
+
 def now():
     return int(time.time())
 
@@ -365,6 +369,81 @@ def mission_board(user, m, body):
     """Every crew of one operation, for the coordinator's live board."""
     iid = item_id(body)
     return {"crews": [live_view(r) for r in query(org_key(m["org_id"]), f"LIVE#{iid}#")], "now": now()}
+
+
+STATUSES = ("on_site", "done", "need_help")  # "not_started" is only the starting state
+LINK_GONE = "This link has expired. Ask your coordinator for a new one."
+
+
+def field_row(body):
+    """The live record behind a team leader's link. Unknown, malformed and expired links look the same."""
+    token = str(body.get("token") or "")
+    if not ID.match(token):
+        raise LinkGone
+    link = _table.get_item(Key={"pk": f"FIELD#{token}", "sk": "FIELD"}).get("Item")
+    if not link or int(link.get("expires", 0)) < now():  # TTL deletion can lag by hours: check the time too
+        raise LinkGone
+    row = _table.get_item(Key={"pk": org_key(link["org_id"]), "sk": f"LIVE#{link['op_id']}#{link['crew_id']}"}).get("Item")
+    if not row or row.get("token") != token:
+        raise LinkGone
+    return row
+
+
+def field_view(row):
+    view = live_view(row)
+    del view["token"]
+    return view
+
+
+def field_get(body):
+    return field_view(field_row(body))
+
+
+def still_in(person):
+    return "in" in person and "out" not in person
+
+
+def field_update(body):
+    """One change from the team leader: a status, or one volunteer In or Out. Times are the server's."""
+    row = field_row(body)
+    people = json.loads(row.get("people", "{}"))
+    t = now()
+    if isinstance(body.get("person"), dict):
+        pid, state = str(body["person"].get("id", "")), body["person"].get("state")
+        if pid not in {p["id"] for p in json.loads(row["snapshot"])["members"]}:
+            raise BadInput("This volunteer is not in your team.")
+        if state not in ("in", "out"):
+            raise BadInput("'state' must be in or out.")
+        people[pid] = {"in": t} if state == "in" else {**people.get(pid, {}), "out": t}
+        row["people"] = json.dumps(people)
+        if state == "in" and row.get("status") == "not_started":
+            row["status"], row["status_at"] = "on_site", t
+    elif body.get("status") in STATUSES:
+        if body["status"] == "done" and any(still_in(p) for p in people.values()):
+            raise BadInput("Mark everyone Out first.")
+        row["status"], row["status_at"] = body["status"], t
+    else:
+        raise BadInput(f"Send a 'status' ({', '.join(STATUSES)}) or a 'person'.")
+    row["updated"] = t
+    # shortcut: last write wins; fine with one leader per link, use a conditional update if links are ever shared
+    _table.put_item(Item=row)
+    return field_view(row)
+
+
+FIELD_TASKS = {"field_get": field_get, "field_update": field_update}
+
+
+def field_run(body):
+    """Public team-leader actions on /invoke (API key + usage plan). The link token is the only key; no sign-in."""
+    try:
+        return 200, {"data": FIELD_TASKS[body["task"]](body)}
+    except LinkGone:
+        return 404, {"error": LINK_GONE}
+    except BadInput as e:
+        return 400, {"error": str(e)}
+    except Exception as e:  # noqa: BLE001
+        print(f"field {body.get('task')} failed: {e!r}")
+        return 500, {"error": "Saving failed. Please try again."}
 
 
 def drop_mission(org_id, op_id):

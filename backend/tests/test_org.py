@@ -78,7 +78,7 @@ def event(sub, email):
     return {"requestContext": {"authorizer": {"claims": {"sub": sub, "email": email}}}}
 
 
-class OrgTest(unittest.TestCase):
+class OrgCase(unittest.TestCase):
     def setUp(self):
         self.table, self.s3 = FakeTable(), FakeS3()
         for p in (mock.patch.object(org, "_table", self.table), mock.patch.object(org, "_s3", self.s3),
@@ -99,6 +99,9 @@ class OrgTest(unittest.TestCase):
 
     ALICE, BOB, CARA = ("s-alice", "alice@ngo-a.my"), ("s-bob", "bob@ngo-b.my"), ("s-cara", "cara@ngo-a.my")
 
+
+
+class OrgTest(OrgCase):
     def test_sign_in_required(self):
         self.assertEqual(org.run({}, {"action": "me"})[0], 401)
 
@@ -239,8 +242,7 @@ class OrgTest(unittest.TestCase):
 
 
 
-class MissionDayTest(OrgTest):
-    """Mission Day links (task 1): only approved ready crews, private, expiring, and gone with their operation."""
+class MissionCase(OrgCase):
     OP = {"settings": {"date": "2026-12-20", "start": "08:00", "end": "12:00"},
           "houses": [{"id": "B1", "notes": "Call Kak Ton 012-3456789"}, {"id": "B2", "notes": ""}],
           "assessments": {"B1": {"area": "Kitchen", "tasks": ["Shovel mud"], "tools": ["Shovel"],
@@ -255,6 +257,10 @@ class MissionDayTest(OrgTest):
         who = who or self.ALICE
         _, saved = self.call(who, "save", kind="op", name="Op", data=data or self.OP)
         return saved["id"], self.call(who, "mission_start", id=saved["id"])
+
+
+class MissionDayTest(MissionCase):
+    """Mission Day links (task 1): only approved ready crews, private, expiring, and gone with their operation."""
 
     def test_links_only_for_approved_ready_crews(self):
         self.make_org(self.ALICE, "NGO A")
@@ -309,6 +315,56 @@ class MissionDayTest(OrgTest):
         _, (_, out) = self.start()
         self.call(self.ALICE, "delete_org", confirm="DELETE")
         self.assertFalse([k for k in self.table.items if k[0].startswith("FIELD#")])
+
+
+
+class FieldLinkTest(MissionCase):
+    """The public team-leader page (task 2): reached only through /invoke with the link token."""
+    def field(self, task, token, **body):
+        out = app.handler({"resource": "/invoke", "body": json.dumps({"task": task, "token": token, **body})}, None)
+        return out["statusCode"], json.loads(out["body"]).get("data") or json.loads(out["body"])
+
+    def link(self):
+        self.make_org(self.ALICE, "NGO A")
+        op, (_, out) = self.start()
+        return op, out["links"]["Crew 1|B1"]
+
+    def test_get_shows_own_crew_without_the_token(self):
+        _, token = self.link()
+        status, crew = self.field("field_get", token)
+        self.assertEqual((status, crew["crew_id"], crew["status"]), (200, "Crew 1|B1", "not_started"))
+        self.assertNotIn("token", crew)
+
+    def test_unknown_malformed_and_expired_links_look_the_same(self):
+        _, token = self.link()
+        gone = "This link has expired. Ask your coordinator for a new one."
+        self.assertEqual(self.field("field_get", "f" * 32), (404, {"error": gone}))
+        self.assertEqual(self.field("field_get", "not-a-token"), (404, {"error": gone}))
+        self.table.items[(f"FIELD#{token}", "FIELD")]["expires"] = 1
+        self.assertEqual(self.field("field_update", token, status="on_site"), (404, {"error": gone}))
+
+    def test_in_out_and_done(self):
+        op, token = self.link()
+        status, crew = self.field("field_update", token, person={"id": "W01", "state": "in"})
+        self.assertEqual((status, crew["status"]), (200, "on_site"))  # first person In means the team is on site
+        self.assertEqual(self.field("field_update", token, status="done"), (400, {"error": "Mark everyone Out first."}))
+        self.field("field_update", token, person={"id": "W01", "state": "out"})
+        status, crew = self.field("field_update", token, status="done")
+        self.assertEqual((status, crew["status"]), (200, "done"))
+        board = self.call(self.ALICE, "mission_board", id=op)[1]["crews"][0]
+        self.assertEqual((board["status"], set(board["people"]["W01"])), ("done", {"in", "out"}))
+
+    def test_only_own_team_members_and_known_statuses(self):
+        _, token = self.link()
+        self.assertEqual(self.field("field_update", token, person={"id": "W02", "state": "in"})[0], 400)  # Grace is in Crew 2
+        self.assertEqual(self.field("field_update", token, person={"id": "W01", "state": "maybe"})[0], 400)
+        self.assertEqual(self.field("field_update", token, status="safe")[0], 400)
+        self.assertEqual(self.field("field_update", token)[0], 400)
+
+    def test_deleted_operation_kills_the_link(self):
+        op, token = self.link()
+        self.call(self.ALICE, "delete", kind="op", id=op)
+        self.assertEqual(self.field("field_get", token)[0], 404)
 
 
 if __name__ == "__main__":
