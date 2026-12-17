@@ -250,5 +250,6 @@ export default {
     house: 'Your house', tasks: 'Tasks', tools: 'Bring', knownHazards: 'Known hazards: do not touch',
     reports: 'Hazards reported', updated: 'Updated {time}', notice: 'AI suggestions may be wrong. You and your coordinator decide. In an emergency call 999.',
   },
+  password: { title: 'Password rules', length: 'At least 10 characters', lower: 'A lowercase letter (a–z)', number: 'A number (0–9)', met: 'done', notMet: 'not yet' },
   chat: { title: 'Coordinator assistant', hint: 'Ask “what if” questions, e.g. “W02 Grace can’t come. What changes?”', placeholder: 'Ask a what-if question…', send: 'Ask', thinking: 'Thinking…', needPlan: 'Build the team plan first.' },
 }

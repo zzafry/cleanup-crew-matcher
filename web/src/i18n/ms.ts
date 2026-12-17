@@ -252,6 +252,7 @@ const ms: typeof en = {
     house: 'Rumah anda', tasks: 'Tugasan', tools: 'Bawa', knownHazards: 'Bahaya diketahui: jangan sentuh',
     reports: 'Bahaya dilaporkan', updated: 'Dikemas kini {time}', notice: 'Cadangan AI mungkin salah. Anda dan penyelaras yang membuat keputusan. Dalam kecemasan, hubungi 999.',
   },
+  password: { title: 'Syarat kata laluan', length: 'Sekurang-kurangnya 10 aksara', lower: 'Satu huruf kecil (a–z)', number: 'Satu nombor (0–9)', met: 'selesai', notMet: 'belum' },
   chat: { title: 'Pembantu penyelaras', hint: 'Tanya soalan “bagaimana jika”, cth. “W02 Grace tidak dapat datang. Apa yang berubah?”', placeholder: 'Tanya soalan…', send: 'Tanya', thinking: 'Sedang berfikir…', needPlan: 'Bina pelan pasukan dahulu.' },
 }
 export default ms

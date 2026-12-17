@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { Authenticator, useAuthenticator } from '@aws-amplify/ui-vue'
+import { Authenticator, AuthenticatorSignUpFormFields, useAuthenticator } from '@aws-amplify/ui-vue'
 import '@aws-amplify/ui-vue/styles.css'
 import { I18n } from 'aws-amplify/utils'
-import { computed, onMounted, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import Icon from '../components/Icon.vue'
+import PasswordRules from '../components/PasswordRules.vue'
 import SiteHeader from '../components/SiteHeader.vue'
 import { authReady } from '../lib/auth'
 import '../lib/amplify' // configures Amplify for the Authenticator
@@ -31,6 +32,11 @@ const { t, locale, tm, rt } = useI18n()
 watch(locale, (l) => I18n.setLanguage(l), { immediate: true })
 const perks = computed(() => (tm('account.perks') as Parameters<typeof rt>[0][]).map((x) => rt(x)))
 const ICONS = ['users', 'shield', 'cloud']
+// The password being typed in Amplify's form (read from its input events), for the live checklist
+const password = ref('')
+const onInput = (e: Event) => { const el = e.target as HTMLInputElement; if (el.name === 'password') password.value = el.value }
+const newPasswordStep = computed(() => auth.route === 'confirmResetPassword' || auth.route === 'forceNewPassword')
+watch(() => auth.route, () => (password.value = ''))
 // Without the Cognito IDs at build time (lib/auth.ts) Amplify is never configured, and its screens would fail
 // with "No AmplifyContext available" — an error for developers, not for coordinators. Say it plainly instead.
 onMounted(() => { if (!authReady) toastError(t('toast.authOff')) })
@@ -59,7 +65,13 @@ onMounted(() => { if (!authReady) toastError(t('toast.authOff')) })
       <RouterLink to="/demo" class="btn-primary mt-4">{{ $t('tryDemo') }}<Icon name="right" :size="16" /></RouterLink>
     </div>
     <div v-else class="auth-card glass order-first rounded-lg md:order-none">
-      <Authenticator :key="locale" :sign-up-attributes="['email']" :login-mechanisms="['email']" />
+      <Authenticator :key="locale" :sign-up-attributes="['email']" :login-mechanisms="['email']" @input.capture="onInput">
+        <template #sign-up-fields>
+          <AuthenticatorSignUpFormFields />
+          <PasswordRules :password="password" />
+        </template>
+      </Authenticator>
+      <PasswordRules v-if="newPasswordStep" :password="password" class="px-7 pb-6 sm:px-8" />
     </div>
   </main>
   </div>
