@@ -47,18 +47,18 @@ onMounted(() => { if (!authReady) toastError(t('toast.authOff')) })
       <p class="mt-4 max-w-[52ch] text-lg text-ink">{{ $t('account.signInLead') }}</p>
       <ul class="mt-6 space-y-3">
         <li v-for="(p, i) in perks" :key="p" class="flex items-start gap-3">
-          <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-surface-solid text-accent-strong shadow-sm"><Icon :name="ICONS[i]" :size="18" /></span>
+          <span class="grid size-9 shrink-0 place-items-center rounded-md bg-surface-solid text-accent-strong shadow-sm"><Icon :name="ICONS[i]" :size="18" /></span>
           <span class="pt-1.5">{{ p }}</span>
         </li>
       </ul>
       <RouterLink to="/demo" class="mt-7 inline-flex items-center gap-1.5 font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-accent-strong">{{ $t('account.noAccount') }}<Icon name="right" :size="16" /></RouterLink>
     </section>
-    <div v-if="!authReady" class="usa-alert usa-alert--error order-first rounded-3xl md:order-none" role="alert">
+    <div v-if="!authReady" class="usa-alert usa-alert--error order-first rounded-lg md:order-none" role="alert">
       <div class="usa-alert-title">{{ $t('account.authOffTitle') }}</div>
       <p>{{ $t('account.authOffLead') }}</p>
       <RouterLink to="/demo" class="btn-primary mt-4">{{ $t('tryDemo') }}<Icon name="right" :size="16" /></RouterLink>
     </div>
-    <div v-else class="auth-card glass order-first rounded-3xl md:order-none">
+    <div v-else class="auth-card glass order-first rounded-lg md:order-none">
       <Authenticator :key="locale" :sign-up-attributes="['email']" :login-mechanisms="['email']" />
     </div>
   </main>

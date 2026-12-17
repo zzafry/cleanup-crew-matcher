@@ -32,7 +32,7 @@ async function signOut() {
 
 <template>
   <div>
-    <div v-if="account.me?.org && !narrow" class="mb-2 flex items-center gap-2.5 rounded-[14px] border border-[color-mix(in_srgb,var(--accent)_25%,transparent)] bg-accent-soft p-3">
+    <div v-if="account.me?.org && !narrow" class="mb-2 flex items-center gap-2.5 rounded-md border border-[color-mix(in_srgb,var(--accent)_25%,transparent)] bg-accent-soft p-3">
       <span class="grid size-[30px] shrink-0 place-items-center rounded-lg bg-surface text-sm font-bold text-accent-strong" aria-hidden="true">{{ account.me.org.name[0]?.toUpperCase() }}</span>
       <span class="min-w-0">
         <span class="block truncate text-sm font-bold text-accent-strong" style="font-family: var(--font-display)">{{ account.me.org.name }}</span>

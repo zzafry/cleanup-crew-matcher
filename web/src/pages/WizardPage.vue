@@ -127,7 +127,7 @@ async function plan() {
       <p v-if="loadError" class="usa-alert usa-alert--error mb-4 font-semibold text-bad" role="alert">{{ loadError }}</p>
 
       <!-- Step tracker (Figma): done steps ticked, the current one a coral pill, lines between -->
-      <nav class="glass mb-7 rounded-[20px] px-4 py-3 sm:px-6" :aria-label="$t('stepsLabel')">
+      <nav class="glass mb-7 rounded-lg px-4 py-3 sm:px-6" :aria-label="$t('stepsLabel')">
         <ol class="flex items-center gap-2 sm:gap-3">
           <template v-for="(s, i) in stepNames" :key="i">
             <li class="shrink-0">

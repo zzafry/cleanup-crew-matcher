@@ -139,22 +139,22 @@ const dayLabel = (iso: string) => d(new Date(`${iso}T00:00:00`), { day: 'numeric
 
     <!-- Number tiles -->
     <dl class="mb-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
-      <div class="glass rounded-[20px] p-5">
+      <div class="glass rounded-lg p-5">
         <dt class="eyebrow flex items-center gap-2"><Icon name="layers" :size="14" class="text-accent-strong" />{{ $t('dash.title') }}</dt>
         <dd class="mt-3 text-4xl font-medium tabular-nums text-accent-strong" style="font-family: var(--font-display)">{{ ops.length }}</dd>
         <dd class="mt-1 text-sm text-muted">{{ $t('dash.openDraft', { open: openCount, draft: ops.length - openCount }) }}</dd>
       </div>
-      <div class="glass rounded-[20px] p-5">
+      <div class="glass rounded-lg p-5">
         <dt class="eyebrow flex items-center gap-2"><Icon name="users" :size="14" class="text-accent-strong" />{{ $t('dash.tiles.approved') }}</dt>
         <dd class="mt-3 text-4xl font-medium tabular-nums text-accent-strong" style="font-family: var(--font-display)">{{ sum('approved') }}</dd>
         <dd class="mt-1 text-sm text-muted">{{ $t('dash.acrossN', { n: ops.length }) }}</dd>
       </div>
-      <div class="glass rounded-[20px] p-5">
+      <div class="glass rounded-lg p-5">
         <dt class="eyebrow flex items-center gap-2"><Icon name="home" :size="14" class="text-accent-strong" />{{ $t('dash.tiles.houses') }}</dt>
         <dd class="mt-3 text-4xl font-medium tabular-nums text-accent-strong" style="font-family: var(--font-display)">{{ sum('houses') }}</dd>
         <dd class="mt-1 text-sm text-muted">{{ $t('dash.acrossN', { n: ops.length }) }}</dd>
       </div>
-      <div class="glass flex items-start justify-between gap-3 rounded-[20px] p-5">
+      <div class="glass flex items-start justify-between gap-3 rounded-lg p-5">
         <div>
           <dt class="eyebrow flex items-center gap-2"><Icon name="shield" :size="14" class="text-accent-strong" />{{ $t('plan.tiles.ready') }}</dt>
           <dd class="mt-3 text-4xl font-medium tabular-nums text-accent-strong" style="font-family: var(--font-display)">{{ latest?.summary?.ready ?? 0 }}<span class="text-xl text-muted">/{{ latest?.summary?.crews ?? 0 }}</span></dd>
@@ -165,7 +165,7 @@ const dayLabel = (iso: string) => d(new Date(`${iso}T00:00:00`), { day: 'numeric
     </dl>
 
     <!-- Latest operation -->
-    <section class="mb-5 rounded-[24px] border border-[color-mix(in_srgb,var(--accent)_25%,transparent)] bg-gradient-to-br from-[var(--accent-soft)] to-[var(--surface)] p-6 md:p-7" aria-labelledby="h-latest">
+    <section class="mb-5 rounded-lg border border-[color-mix(in_srgb,var(--accent)_25%,transparent)] bg-gradient-to-br from-[var(--accent-soft)] to-[var(--surface)] p-6 md:p-7" aria-labelledby="h-latest">
       <template v-if="latest">
         <div class="flex flex-wrap items-center gap-2">
           <span class="inline-flex items-center gap-1 rounded-full border border-[color-mix(in_srgb,var(--accent)_35%,transparent)] bg-surface px-3 py-1 text-xs font-bold uppercase tracking-wide text-accent-strong"><Icon name="check" :size="12" />{{ $t(`dash.status.${latest.status || 'draft'}`) }}</span>
@@ -190,7 +190,7 @@ const dayLabel = (iso: string) => d(new Date(`${iso}T00:00:00`), { day: 'numeric
           </template>
         </ol>
         <ul v-if="latestPlan?.crews.length" class="mt-5 grid gap-3 sm:grid-cols-3">
-          <li v-for="c in latestPlan.crews" :key="c.crew + c.house_id" class="flex items-center gap-3 rounded-[14px] border border-line bg-surface p-3">
+          <li v-for="c in latestPlan.crews" :key="c.crew + c.house_id" class="flex items-center gap-3 rounded-md border border-line bg-surface p-3">
             <span class="grid size-9 shrink-0 place-items-center rounded-lg border border-line text-accent-strong"><Icon name="home" :size="16" /></span>
             <span class="min-w-0 flex-1">
               <span class="block font-semibold text-ink">{{ $t('wa.house') }} {{ c.house_id }}</span>
@@ -212,7 +212,7 @@ const dayLabel = (iso: string) => d(new Date(`${iso}T00:00:00`), { day: 'numeric
 
     <!-- Upcoming, gaps, activity -->
     <div class="mb-5 grid gap-5 lg:grid-cols-3">
-      <section class="glass rounded-[20px] p-5" aria-labelledby="h-upcoming">
+      <section class="glass rounded-lg p-5" aria-labelledby="h-upcoming">
         <h2 id="h-upcoming" class="section-title flex items-center gap-2"><Icon name="list" :size="16" class="text-accent-strong" />{{ $t('dash.upcoming') }}</h2>
         <ol class="mt-4 grid grid-cols-7 gap-1 text-center">
           <li v-for="(w, i) in week" :key="w.iso" class="rounded-lg border py-1.5 text-[0.65rem] uppercase" :class="i === 0 ? 'border-accent bg-accent-soft text-accent-strong' : 'border-line text-muted'">
@@ -232,7 +232,7 @@ const dayLabel = (iso: string) => d(new Date(`${iso}T00:00:00`), { day: 'numeric
         </ul>
       </section>
 
-      <section class="glass rounded-[20px] p-5" aria-labelledby="h-gaps">
+      <section class="glass rounded-lg p-5" aria-labelledby="h-gaps">
         <h2 id="h-gaps" class="section-title flex items-center gap-2"><Icon name="alert" :size="16" class="text-accent-strong" />{{ $t('plan.gaps') }}
           <span v-if="latestPlan?.gaps.length" class="rounded-full border border-line px-2 py-0.5 text-xs font-bold text-ink">{{ latestPlan.gaps.length }}</span></h2>
         <ul class="mt-3 divide-y divide-line">
@@ -245,7 +245,7 @@ const dayLabel = (iso: string) => d(new Date(`${iso}T00:00:00`), { day: 'numeric
         <RouterLink v-if="latest && latestPlan?.gaps.length" :to="`/app/operations/${latest.id}?step=3`" class="btn-ghost mt-3">{{ $t('dash.reviewPlan') }}<Icon name="right" :size="14" /></RouterLink>
       </section>
 
-      <section class="glass rounded-[20px] p-5" aria-labelledby="h-activity">
+      <section class="glass rounded-lg p-5" aria-labelledby="h-activity">
         <h2 id="h-activity" class="section-title flex items-center gap-2"><Icon name="refresh" :size="16" class="text-accent-strong" />{{ $t('dash.activity') }}</h2>
         <ol class="mt-3 grid gap-3">
           <li v-for="(a, i) in activity" :key="a.at + a.action + i" class="flex gap-3 text-sm">
@@ -259,7 +259,7 @@ const dayLabel = (iso: string) => d(new Date(`${iso}T00:00:00`), { day: 'numeric
     </div>
 
     <!-- All operations -->
-    <section class="glass overflow-hidden rounded-[20px]" aria-labelledby="h-all-ops">
+    <section class="glass overflow-hidden rounded-lg" aria-labelledby="h-all-ops">
       <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
         <h2 id="h-all-ops" class="section-title flex items-center gap-2"><Icon name="layers" :size="16" class="text-accent-strong" />{{ $t('dash.title') }}</h2>
         <RouterLink to="/app/operations" class="text-sm font-semibold text-accent-strong underline underline-offset-3">{{ $t('dash.viewAll') }}</RouterLink>

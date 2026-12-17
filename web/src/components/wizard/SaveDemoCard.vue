@@ -19,7 +19,7 @@ function save() {
 </script>
 
 <template>
-  <section class="card-accent relative overflow-hidden rounded-[2rem] p-6 shadow-xl md:p-10" aria-labelledby="h-save-demo">
+  <section class="card-accent relative overflow-hidden rounded-lg p-6 shadow-xl md:p-10" aria-labelledby="h-save-demo">
     <!-- a soft ring behind the text, so the card reads as something new after the chat -->
     <span class="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full border-[28px] border-white/10" aria-hidden="true" />
     <div class="relative grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-center">
@@ -32,9 +32,9 @@ function save() {
           </li>
         </ul>
       </div>
-      <form class="rounded-3xl bg-white p-5 text-[#1F1A17] shadow-lg" @submit.prevent="save">
+      <form class="rounded-lg bg-white p-5 text-[#1F1A17] shadow-lg" @submit.prevent="save">
         <label class="block text-sm font-bold">{{ $t('saveDemo.name') }}
-          <input id="save-demo-name" v-model="name" maxlength="120" :aria-invalid="needName && !name.trim()" aria-describedby="save-demo-need" :placeholder="$t('inputs.opNamePlaceholder')" class="mt-1.5 min-h-12 w-full rounded-xl border bg-[#FBF6F2] px-3 font-normal" :class="needName && !name.trim() ? 'border-2 border-[#B42318]' : 'border-[#E5D5CB]'" />
+          <input id="save-demo-name" v-model="name" maxlength="120" :aria-invalid="needName && !name.trim()" aria-describedby="save-demo-need" :placeholder="$t('inputs.opNamePlaceholder')" class="mt-1.5 min-h-12 w-full rounded-md border bg-[#FBF6F2] px-3 font-normal" :class="needName && !name.trim() ? 'border-2 border-[#B42318]' : 'border-[#E5D5CB]'" />
         </label>
         <p v-if="needName && !name.trim()" id="save-demo-need" class="mt-1.5 text-sm font-semibold text-[#B42318]" role="alert">{{ $t('saveDemo.needName') }}</p>
         <button class="btn-primary mt-4 min-h-12 w-full text-base" ><Icon name="cloud" />{{ signedIn ? $t('saveDemo.saveSignedIn') : $t('saveDemo.save') }}</button>

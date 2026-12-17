@@ -53,9 +53,9 @@ const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'short', timeStyl
 <template>
   <section class="space-y-5">
     <h1 class="page-title">{{ $t('settings.title') }}</h1>
-    <p v-if="msg" class="rounded-2xl bg-bad-soft p-3 text-sm font-semibold text-bad" role="alert">{{ msg }}</p>
+    <p v-if="msg" class="rounded-lg bg-bad-soft p-3 text-sm font-semibold text-bad" role="alert">{{ msg }}</p>
 
-    <div class="glass rounded-3xl p-5">
+    <div class="glass rounded-lg p-5">
       <h2 class="section-title">{{ $t('settings.members') }}</h2>
       <ul class="mt-3 divide-y divide-[var(--line)]">
         <li v-for="m in team.members" :key="m.sub" class="flex flex-wrap items-center justify-between gap-2 py-2.5">
@@ -71,18 +71,18 @@ const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'short', timeStyl
       </ul>
       <form v-if="isAdmin()" class="mt-4 flex flex-wrap items-end gap-2" @submit.prevent="invite">
         <label class="min-w-64 flex-1 text-sm font-semibold">{{ $t('settings.invite') }}
-          <input v-model="email" type="email" required :placeholder="$t('settings.email')" class="mt-1 min-h-11 w-full rounded-xl border border-line bg-canvas px-3 font-normal text-ink" />
+          <input v-model="email" type="email" required :placeholder="$t('settings.email')" class="mt-1 min-h-11 w-full rounded-md border border-line bg-canvas px-3 font-normal text-ink" />
         </label>
         <button class="btn-primary">{{ $t('settings.send') }}</button>
         <p class="w-full text-xs text-muted">{{ $t('settings.inviteHint') }}</p>
-        <p v-if="sent" class="w-full rounded-2xl bg-accent-soft p-3 text-sm" role="status">
+        <p v-if="sent" class="w-full rounded-lg bg-accent-soft p-3 text-sm" role="status">
           {{ $t('settings.codeFor', { email: sent.email }) }} <b class="font-mono text-base tracking-widest">{{ sent.code }}</b><br />
           <span class="text-muted">{{ $t('settings.codeExpires') }}</span>
         </p>
       </form>
     </div>
 
-    <div id="audit" class="glass scroll-mt-6 rounded-3xl p-5">
+    <div id="audit" class="glass scroll-mt-6 rounded-lg p-5">
       <h2 class="section-title">{{ $t('settings.audit') }}</h2>
       <p class="text-sm text-muted">{{ $t('settings.auditLead') }}</p>
       <div class="mt-3 max-h-96 overflow-auto">
@@ -98,12 +98,12 @@ const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'short', timeStyl
       </div>
     </div>
 
-    <div v-if="isAdmin()" class="rounded-3xl border-2 border-[var(--bad)] bg-bad-soft p-5">
+    <div v-if="isAdmin()" class="rounded-lg border-2 border-[var(--bad)] bg-bad-soft p-5">
       <h2 class="section-title !text-bad">{{ $t('settings.deleteTitle') }}</h2>
       <p class="mt-1 text-sm">{{ $t('settings.deleteLead') }}</p>
       <form class="mt-3 flex flex-wrap items-end gap-2" @submit.prevent="deleteAll">
         <label class="text-sm font-semibold">{{ $t('settings.deleteType') }}
-          <input v-model="confirmText" autocomplete="off" class="mt-1 block min-h-11 rounded-xl border border-line bg-canvas px-3 font-normal text-ink" />
+          <input v-model="confirmText" autocomplete="off" class="mt-1 block min-h-11 rounded-md border border-line bg-canvas px-3 font-normal text-ink" />
         </label>
         <button class="btn min-h-11 bg-bad text-canvas" :disabled="confirmText !== 'DELETE'">{{ $t('settings.deleteBtn') }}</button>
       </form>

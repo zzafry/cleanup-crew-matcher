@@ -108,9 +108,9 @@ const jump = (id: string) => document.getElementById(`sop-${id}`)?.scrollIntoVie
     </header>
 
     <!-- one card: no SOP yet / checking a new copy / the SOP in use -->
-    <div class="rounded-[20px] p-5" :class="draft ? 'glass ring-2 ring-[var(--accent)]' : saved ? 'border border-[color-mix(in_srgb,var(--ok)_25%,transparent)] bg-ok-soft' : 'glass'">
+    <div class="rounded-lg p-5" :class="draft ? 'glass ring-2 ring-[var(--accent)]' : saved ? 'border border-[color-mix(in_srgb,var(--ok)_25%,transparent)] bg-ok-soft' : 'glass'">
       <div class="flex flex-wrap items-center gap-4">
-        <span class="grid size-11 shrink-0 place-items-center rounded-xl" :class="draft ? 'bg-accent-soft text-accent-strong' : saved ? 'bg-ok text-white' : 'bg-surface-solid text-muted'">
+        <span class="grid size-11 shrink-0 place-items-center rounded-md" :class="draft ? 'bg-accent-soft text-accent-strong' : saved ? 'bg-ok text-white' : 'bg-surface-solid text-muted'">
           <Icon :name="draft ? 'alert' : saved ? 'check' : 'upload'" :size="20" />
         </span>
         <div class="min-w-0 flex-1">
@@ -133,21 +133,21 @@ const jump = (id: string) => document.getElementById(`sop-${id}`)?.scrollIntoVie
           <button v-if="saved && !draft" class="btn-ghost text-bad" @click="remove"><Icon name="trash" :size="16" />{{ $t('saved.delete') }}</button>
         </div>
       </div>
-      <p v-if="msg" class="mt-3 rounded-xl bg-surface px-3 py-2 text-sm" role="status">{{ msg }}</p>
+      <p v-if="msg" class="mt-3 rounded-md bg-surface px-3 py-2 text-sm" role="status">{{ msg }}</p>
     </div>
 
     <template v-if="shown()">
-      <div v-if="saved && !draft" class="inline-flex gap-1 rounded-[16px] border border-line bg-surface p-1" role="tablist">
-        <button type="button" role="tab" :aria-selected="tab === 'read'" class="inline-flex min-h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold" :class="tab === 'read' ? 'bg-[var(--surface-solid)] text-ink' : 'text-muted hover:text-ink'" @click="tab = 'read'">
+      <div v-if="saved && !draft" class="inline-flex gap-1 rounded-md border border-line bg-surface p-1" role="tablist">
+        <button type="button" role="tab" :aria-selected="tab === 'read'" class="inline-flex min-h-10 items-center gap-2 rounded-md px-4 text-sm font-semibold" :class="tab === 'read' ? 'bg-[var(--surface-solid)] text-ink' : 'text-muted hover:text-ink'" @click="tab = 'read'">
           <Icon name="file" :size="15" />{{ $t('sop.read') }} <span class="text-xs font-normal text-muted">{{ $t('sop.sections', { n: shown()!.sections.length }) }}</span>
         </button>
-        <button type="button" role="tab" :aria-selected="tab === 'original'" class="inline-flex min-h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold" :class="tab === 'original' ? 'bg-[var(--surface-solid)] text-ink' : 'text-muted hover:text-ink'" @click="openOriginal()">
+        <button type="button" role="tab" :aria-selected="tab === 'original'" class="inline-flex min-h-10 items-center gap-2 rounded-md px-4 text-sm font-semibold" :class="tab === 'original' ? 'bg-[var(--surface-solid)] text-ink' : 'text-muted hover:text-ink'" @click="openOriginal()">
           <Icon name="right" :size="15" />{{ $t('sop.original') }}
         </button>
       </div>
 
       <!-- Original file -->
-      <div v-if="tab === 'original' && saved && !draft" class="glass overflow-hidden rounded-[20px]">
+      <div v-if="tab === 'original' && saved && !draft" class="glass overflow-hidden rounded-lg">
         <p v-if="!saved.data?.fileKey" class="p-6 text-sm text-muted">{{ $t('sop.noOriginal') }}</p>
         <iframe v-else-if="fileUrl && isPdf" :src="fileUrl" :title="saved.name" class="h-[75vh] w-full" />
         <img v-else-if="fileUrl && isImage" :src="fileUrl" :alt="saved.name" class="mx-auto max-h-[75vh]" />
@@ -156,9 +156,9 @@ const jump = (id: string) => document.getElementById(`sop-${id}`)?.scrollIntoVie
 
       <!-- Read view: contents with search, then the clauses -->
       <div v-else class="grid gap-5 lg:grid-cols-[17rem_minmax(0,1fr)] [&>*]:min-w-0">
-        <nav class="glass h-max rounded-[20px] p-4 lg:sticky lg:top-4" :aria-label="$t('sop.contents')">
+        <nav class="glass h-max rounded-lg p-4 lg:sticky lg:top-4" :aria-label="$t('sop.contents')">
           <p class="eyebrow">{{ $t('sop.contents') }}</p>
-          <label class="mt-3 flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3">
+          <label class="mt-3 flex min-h-11 items-center gap-2 rounded-md border border-line bg-surface px-3">
             <Icon name="list" :size="15" class="text-muted" /><span class="sr-only">{{ $t('sop.find') }}</span>
             <input v-model="q" type="search" :placeholder="$t('sop.find')" class="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none" />
           </label>
@@ -171,7 +171,7 @@ const jump = (id: string) => document.getElementById(`sop-${id}`)?.scrollIntoVie
             <li v-if="!matches.length" class="px-2 py-1.5 text-muted">{{ $t('sop.noMatch', { q }) }}</li>
           </ol>
         </nav>
-        <article class="glass rounded-[20px] p-5 sm:p-7">
+        <article class="glass rounded-lg p-5 sm:p-7">
           <h2 class="section-title">{{ shown()!.title }}</h2>
           <section v-for="x in matches" :id="`sop-${x.id}`" :key="x.id + x.title" class="scroll-mt-4"
                    :class="isChapter(x.id) ? 'mt-8 border-b-2 border-ink pb-2' : 'mt-4 border-b border-line pb-4'">

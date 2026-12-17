@@ -108,7 +108,7 @@ onMounted(async () => {
     <p v-else-if="!crew" class="flex items-center gap-2 font-semibold" role="status"><span class="loading-bar w-16" />{{ $t('field.loading') }}</p>
 
     <template v-else>
-      <section class="glass mb-4 rounded-2xl p-4">
+      <section class="glass mb-4 rounded-lg p-4">
         <h1 class="text-2xl font-bold leading-tight">{{ crewTitle(crew.snapshot, $t('wa.crew')) }}</h1>
         <p v-if="crew.snapshot.area" class="text-sm text-muted">{{ crew.snapshot.area }}</p>
         <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
@@ -132,7 +132,7 @@ onMounted(async () => {
 
       <section class="mb-6" aria-labelledby="h-people">
         <h2 id="h-people" class="mb-2 text-lg font-bold">{{ $t('field.people') }}</h2>
-        <ul class="glass divide-y divide-[var(--line)] rounded-2xl">
+        <ul class="glass divide-y divide-[var(--line)] rounded-lg">
           <li v-for="m in crew.snapshot.members" :key="m.id" class="flex items-center justify-between gap-3 p-3">
             <div class="min-w-0">
               <p class="truncate font-bold">{{ m.name }}</p>
@@ -151,7 +151,7 @@ onMounted(async () => {
       <section class="mb-6" aria-labelledby="h-hazard">
         <h2 id="h-hazard" class="text-lg font-bold">{{ $t('field.hazard') }}</h2>
         <p class="mb-2 text-sm text-muted">{{ $t('field.hazardLead') }}</p>
-        <form class="glass grid gap-3 rounded-2xl p-4" @submit.prevent="report">
+        <form class="glass grid gap-3 rounded-lg p-4" @submit.prevent="report">
           <label class="grid gap-1 text-sm font-semibold">{{ $t('field.note') }}
             <textarea v-model="note" class="field min-h-24 text-base" maxlength="500" required :placeholder="$t('field.notePlaceholder')" />
           </label>
@@ -179,7 +179,7 @@ onMounted(async () => {
       <section v-if="crew.hazards.length" class="mb-6" aria-labelledby="h-reports">
         <h2 id="h-reports" class="mb-2 text-lg font-bold">{{ $t('field.reports') }}</h2>
         <ul class="grid gap-2">
-          <li v-for="h in [...crew.hazards].reverse()" :key="h.at + h.note" class="glass rounded-xl p-3 text-sm">
+          <li v-for="h in [...crew.hazards].reverse()" :key="h.at + h.note" class="glass rounded-lg p-3 text-sm">
             <StatusIndicator :kind="h.severity === 'stop_work' ? 'bad' : 'warn'" :label="$t(`field.${h.severity}`)" />
             <span class="ml-2 text-muted">{{ time(h.at) }}</span>
             <p class="mt-1">{{ h.note }}</p>
@@ -188,7 +188,7 @@ onMounted(async () => {
         </ul>
       </section>
 
-      <details class="fold glass rounded-2xl p-4">
+      <details class="fold glass rounded-lg p-4">
         <summary class="cursor-pointer text-lg font-bold">{{ $t('field.house') }}</summary>
         <div class="mt-3 grid gap-3 text-sm">
           <div v-if="crew.snapshot.hazards.length">

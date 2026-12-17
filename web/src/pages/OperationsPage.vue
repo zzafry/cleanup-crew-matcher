@@ -64,13 +64,13 @@ watch(featured, async (o) => {
       </button>
     </div>
 
-    <div v-if="loaded && !ops.length && !error" class="glass rounded-[20px] p-8 text-center">
+    <div v-if="loaded && !ops.length && !error" class="glass rounded-lg p-8 text-center">
       <p class="font-semibold">{{ $t('ops.empty') }}</p>
       <RouterLink to="/app/operations/new" class="btn-primary mt-4"><Icon name="plus" :size="16" />{{ $t('dash.newOp') }}</RouterLink>
     </div>
 
     <!-- Featured: the newest operation in this filter -->
-    <article v-if="featured" class="mb-5 grid gap-6 rounded-[24px] border border-[color-mix(in_srgb,var(--accent)_25%,transparent)] bg-gradient-to-br from-[var(--accent-soft)] to-[var(--surface)] p-6 md:grid-cols-[minmax(0,1fr)_17rem] md:p-7">
+    <article v-if="featured" class="mb-5 grid gap-6 rounded-lg border border-[color-mix(in_srgb,var(--accent)_25%,transparent)] bg-gradient-to-br from-[var(--accent-soft)] to-[var(--surface)] p-6 md:grid-cols-[minmax(0,1fr)_17rem] md:p-7">
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-2">
           <span class="rounded-full border border-[color-mix(in_srgb,var(--accent)_35%,transparent)] bg-surface px-3 py-1 text-xs font-bold uppercase tracking-wide text-accent-strong">{{ $t(`dash.status.${status(featured)}`) }}</span>
@@ -111,7 +111,7 @@ watch(featured, async (o) => {
 
     <!-- The rest, then a card to start a new one -->
     <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-      <li v-for="op in rest" :key="op.id" class="glass flex flex-col rounded-[20px] p-5">
+      <li v-for="op in rest" :key="op.id" class="glass flex flex-col rounded-lg p-5">
         <div class="flex items-center justify-between gap-2">
           <span class="rounded-full border border-line px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-ink">{{ $t(`dash.status.${status(op)}`) }}</span>
           <button class="grid size-9 place-items-center rounded-md text-bad hover:bg-bad-soft" :aria-label="`${$t('dash.delete')} ${op.name}`" @click="remove(op)"><Icon name="trash" :size="15" /></button>
@@ -125,7 +125,7 @@ watch(featured, async (o) => {
           <span>{{ $t('dash.updated', { when: when(op.updated), who: op.updated_by }) }}</span>
         </div>
       </li>
-      <li v-if="ops.length" class="flex flex-col items-center justify-center rounded-[20px] border border-dashed border-[color-mix(in_srgb,var(--accent)_40%,transparent)] bg-accent-soft/50 p-6 text-center">
+      <li v-if="ops.length" class="flex flex-col items-center justify-center rounded-lg border border-dashed border-[color-mix(in_srgb,var(--accent)_40%,transparent)] bg-accent-soft/50 p-6 text-center">
         <RouterLink to="/app/operations/new" class="grid size-12 place-items-center rounded-full bg-accent text-on-accent" :aria-label="$t('dash.newOp')"><Icon name="plus" :size="20" /></RouterLink>
         <p class="mt-3 text-lg font-medium text-accent-strong" style="font-family: var(--font-display)">{{ $t('dash.newOp') }}</p>
         <RouterLink to="/app/operations/new" class="btn mt-3 bg-surface text-accent-strong">{{ $t('dash.newOp') }}</RouterLink>

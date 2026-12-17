@@ -23,11 +23,11 @@ function photo(m: { id: string; name: string }) {
 </script>
 
 <template>
-  <article :id="anchor" class="glass scroll-mt-4 overflow-hidden rounded-[20px]"
+  <article :id="anchor" class="glass scroll-mt-4 overflow-hidden rounded-lg"
            :class="[selected ? 'ring-2 ring-[var(--accent)]' : '', crew.changed ? 'glow-once' : '']">
     <header class="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center sm:p-5" :class="crew.status === 'ready' ? 'bg-accent-soft/60' : ''">
       <button type="button" class="flex w-full min-w-0 items-center gap-3 text-left sm:flex-1" @click="$emit('select')">
-        <span class="grid size-10 shrink-0 place-items-center rounded-xl" :class="crew.status === 'ready' ? 'bg-accent text-on-accent' : 'bg-accent-soft text-accent-strong'"><Icon name="home" :size="18" /></span>
+        <span class="grid size-10 shrink-0 place-items-center rounded-md" :class="crew.status === 'ready' ? 'bg-accent text-on-accent' : 'bg-accent-soft text-accent-strong'"><Icon name="home" :size="18" /></span>
         <span class="min-w-0">
           <span class="section-title block">{{ op.crewTitle(crew) }}</span>
           <span class="block text-sm text-muted">{{ [crew.day, $t('plan.nPeople', { n: crew.members.length })].filter(Boolean).join(' · ') }}</span>
@@ -46,7 +46,7 @@ function photo(m: { id: string; name: string }) {
 
     <div class="grid gap-4 p-4 sm:p-5">
       <ul v-if="crew.members.length" class="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
-        <li v-for="m in crew.members" :key="m.id" class="flex items-center gap-2.5 rounded-[14px] border border-line bg-surface p-2.5 text-sm">
+        <li v-for="m in crew.members" :key="m.id" class="flex items-center gap-2.5 rounded-md border border-line bg-surface p-2.5 text-sm">
           <span class="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full text-xs font-bold"
                 :class="/lead|ketua/i.test(m.role) ? 'bg-accent text-on-accent' : 'bg-accent-soft text-accent-strong'" aria-hidden="true">
             <img v-if="photo(m)" :src="photo(m)" alt="" class="size-full object-cover" />
@@ -69,7 +69,7 @@ function photo(m: { id: string; name: string }) {
         <li v-if="crew.transport" class="inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-1 font-semibold text-ink"><Icon name="pin" :size="12" />{{ $t('plan.transport') }}: {{ crew.transport }}</li>
       </ul>
 
-      <p v-if="crew.status !== 'ready' && crew.missing" class="flex items-start gap-2 rounded-[14px] border border-line bg-[var(--surface-solid)] px-4 py-3 text-sm text-ink">
+      <p v-if="crew.status !== 'ready' && crew.missing" class="flex items-start gap-2 rounded-md border border-line bg-[var(--surface-solid)] px-4 py-3 text-sm text-ink">
         <Icon name="alert" :size="16" class="mt-0.5 text-accent-strong" /><span><strong class="font-semibold">{{ $t('plan.stillNeeded') }}:</strong> {{ crew.missing }}</span>
       </p>
       <p v-if="crew.changed" class="inline-flex w-fit items-center gap-1.5 rounded-full border border-line px-3 py-1 text-xs font-bold uppercase tracking-wide text-accent-strong"><Icon name="refresh" :size="13" />{{ $t('plan.replan.changed') }}</p>

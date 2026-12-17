@@ -57,9 +57,9 @@ const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'medium' } as nev
         <button class="btn-primary min-h-9 px-3 text-sm" @click="create"><Icon name="plus" :size="16" />{{ $t('saved.new') }}</button>
       </header>
       <p v-if="error" class="mb-3 font-semibold text-bad" role="alert">{{ error }}</p>
-      <p v-if="loaded && !items.length && !error" class="glass rounded-2xl p-4 text-sm text-muted">{{ $t('saved.empty') }}</p>
+      <p v-if="loaded && !items.length && !error" class="glass rounded-lg p-4 text-sm text-muted">{{ $t('saved.empty') }}</p>
       <ul class="space-y-2">
-        <li v-for="it in items" :key="it.id" class="glass flex items-center justify-between gap-2 rounded-2xl p-3"
+        <li v-for="it in items" :key="it.id" class="glass flex items-center justify-between gap-2 rounded-lg p-3"
             :class="{ 'ring-2 ring-[var(--accent)]': current?.id === it.id }">
           <button class="min-w-0 flex-1 text-left" @click="open(it.id)">
             <span class="block truncate font-semibold">{{ it.name }}</span>
@@ -72,19 +72,19 @@ const when = (s: number) => d(new Date(s * 1000), { dateStyle: 'medium' } as nev
       </ul>
     </div>
     <Transition name="swap" mode="out-in">
-    <form v-if="current" :key="current.id ?? `new-${created}`" class="glass rounded-3xl p-5" @submit.prevent="save">
+    <form v-if="current" :key="current.id ?? `new-${created}`" class="glass rounded-lg p-5" @submit.prevent="save">
       <div class="mb-3 flex justify-end">
         <button type="button" class="btn-ghost min-h-9 px-3 text-sm" @click="current = null"><Icon name="x" :size="16" />{{ $t('saved.close') }}</button>
       </div>
       <label class="block text-sm font-semibold">{{ $t('saved.name') }}
-        <input v-model="current.name" required maxlength="120" class="mt-1 min-h-11 w-full rounded-xl border border-line bg-canvas px-3 font-normal text-ink" />
+        <input v-model="current.name" required maxlength="120" class="mt-1 min-h-11 w-full rounded-md border border-line bg-canvas px-3 font-normal text-ink" />
       </label>
       <div v-if="kind === 'roster'" class="mt-4">
         <p class="mb-2 text-sm font-semibold">{{ $t('inputs.rosterTitle') }}</p>
         <RosterEditor v-model="current.data.text as string" />
       </div>
       <label v-else class="mt-4 block text-sm font-semibold">{{ $t('inputs.textRules') }}
-        <textarea v-model="current.data[textKey] as string" rows="16" class="mt-1 w-full rounded-xl border border-line bg-canvas p-3 font-mono text-xs font-normal text-ink" />
+        <textarea v-model="current.data[textKey] as string" rows="16" class="mt-1 w-full rounded-md border border-line bg-canvas p-3 font-mono text-xs font-normal text-ink" />
       </label>
       <div class="mt-4 flex items-center gap-3">
         <button class="btn-primary">{{ $t('saved.save') }}</button>

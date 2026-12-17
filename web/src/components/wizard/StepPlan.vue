@@ -115,7 +115,7 @@ function approveAndBrief() { approveAllReady(); toBrief() }
         </div>
 
         <div class="grid gap-5">
-          <section class="glass rounded-[20px] p-5" aria-labelledby="h-replan">
+          <section class="glass rounded-lg p-5" aria-labelledby="h-replan">
             <div class="flex items-center justify-between gap-2">
               <h3 id="h-replan" class="section-title flex items-center gap-2"><Icon name="spark" :size="17" class="text-accent-strong" />{{ $t('plan.replanOpen') }}</h3>
             </div>
@@ -124,18 +124,18 @@ function approveAndBrief() { approveAllReady(); toBrief() }
               <label>
                 <span class="sr-only">{{ $t('plan.replan.title') }}</span>
                 <input v-model="instruction" maxlength="500" required :placeholder="$t('plan.replan.placeholder')"
-                       class="min-h-12 w-full rounded-[14px] border-[1.5px] border-accent bg-surface px-3.5 text-sm text-ink" />
+                       class="min-h-12 w-full rounded-md border-[1.5px] border-accent bg-surface px-3.5 text-sm text-ink" />
               </label>
               <button class="btn-primary w-full" :disabled="!instruction.trim()"><Icon name="spark" :size="16" />{{ $t('plan.replan.go') }}</button>
             </form>
             <p v-if="replanError" class="mt-2 text-sm font-semibold text-bad" role="alert">{{ replanError }}</p>
-            <div v-if="op.plan.replan" class="mt-3 rounded-[14px] border border-line bg-accent-soft p-3 text-sm" role="status">
+            <div v-if="op.plan.replan" class="mt-3 rounded-md border border-line bg-accent-soft p-3 text-sm" role="status">
               <span class="font-semibold text-accent-strong">“{{ op.plan.replan.instruction }}”</span>
               <span v-if="op.plan.replan.summary" class="block text-[var(--ink-2)]">{{ op.plan.replan.summary }}</span>
             </div>
           </section>
 
-          <section v-if="pickedCrew" class="glass rounded-[20px] p-5" aria-labelledby="h-checks">
+          <section v-if="pickedCrew" class="glass rounded-lg p-5" aria-labelledby="h-checks">
             <div class="flex items-center justify-between gap-2">
               <h3 id="h-checks" class="section-title flex items-center gap-2"><Icon name="shield" :size="17" class="text-accent-strong" />{{ $t('plan.checks') }}</h3>
               <span class="rounded-full border border-line px-2.5 py-0.5 text-xs font-bold text-accent-strong">{{ pickedCrew.house_id }}</span>
@@ -155,7 +155,7 @@ function approveAndBrief() { approveAllReady(); toBrief() }
             </ul>
           </section>
 
-          <section v-if="gapCount" class="glass rounded-[20px] p-5" aria-labelledby="h-gaps">
+          <section v-if="gapCount" class="glass rounded-lg p-5" aria-labelledby="h-gaps">
             <h3 id="h-gaps" class="section-title flex items-center gap-2"><Icon name="alert" :size="17" class="text-accent-strong" />{{ $t('plan.gaps') }}</h3>
             <ul class="mt-3 grid gap-2 text-sm">
               <template v-for="r in houseRows" :key="r.anchor">
@@ -164,7 +164,7 @@ function approveAndBrief() { approveAllReady(); toBrief() }
             </ul>
           </section>
 
-          <section class="rounded-[20px] bg-accent p-5 text-on-accent">
+          <section class="rounded-lg bg-accent p-5 text-on-accent">
             <p class="text-lg font-medium" style="font-family: var(--font-display)">{{ $t('plan.toBrief', { n: Math.max(op.approvedCrews.length, readyUnapproved.length) }) }}</p>
             <div class="relative mt-3 grid gap-2">
               <Transition name="pop">

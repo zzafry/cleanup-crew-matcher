@@ -94,10 +94,10 @@ const input = 'w-full min-w-0 rounded-lg border border-transparent bg-transparen
       </span>
     </div>
     <p v-if="features.rosterImport" class="mt-2 text-xs text-muted">{{ $t('roster.importHint') }}</p>
-    <p v-if="msg" class="mt-2 rounded-xl bg-accent-soft px-3 py-2 text-sm" role="status">{{ msg }}</p>
+    <p v-if="msg" class="mt-2 rounded-md bg-accent-soft px-3 py-2 text-sm" role="status">{{ msg }}</p>
 
-    <textarea v-if="asText" v-model="text" rows="12" class="mt-3 w-full rounded-xl border border-line bg-canvas p-3 font-mono text-xs text-ink" :aria-label="$t('inputs.rosterTitle')" :placeholder="COLUMNS.join(',')" />
-    <div v-else class="mt-3 max-h-[420px] overflow-auto rounded-xl border border-line bg-canvas">
+    <textarea v-if="asText" v-model="text" rows="12" class="mt-3 w-full rounded-md border border-line bg-canvas p-3 font-mono text-xs text-ink" :aria-label="$t('inputs.rosterTitle')" :placeholder="COLUMNS.join(',')" />
+    <div v-else class="mt-3 max-h-[420px] overflow-auto rounded-md border border-line bg-canvas">
       <table class="w-full min-w-[1180px] text-left">
         <thead class="sticky top-0 z-10 bg-surface-solid text-xs uppercase tracking-wide text-muted">
           <tr><th v-for="h in header" :key="h" class="px-2 py-2 font-semibold">{{ label(h) }}</th><th class="w-10"><span class="sr-only">{{ $t('roster.remove') }}</span></th></tr>

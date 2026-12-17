@@ -34,9 +34,9 @@ async function startMission() {
 
 <template>
   <div class="space-y-6">
-    <p v-if="!op.approvedCrews.length" class="glass rounded-[20px] p-5 text-sm text-muted">{{ $t('brief.none') }}</p>
+    <p v-if="!op.approvedCrews.length" class="glass rounded-lg p-5 text-sm text-muted">{{ $t('brief.none') }}</p>
 
-    <div v-else-if="!op.briefings.length" class="glass flex flex-wrap items-center justify-between gap-4 rounded-[20px] p-5">
+    <div v-else-if="!op.briefings.length" class="glass flex flex-wrap items-center justify-between gap-4 rounded-lg p-5">
       <p class="text-[var(--ink-2)]">{{ $t('brief.lead') }}</p>
       <p v-if="op.briefStatus.status === 'error'" class="w-full text-sm font-semibold text-bad" role="alert">{{ op.briefStatus.error }}</p>
       <button class="btn-primary" :disabled="op.briefStatus.status === 'running'" @click="op.writeBriefings()">
@@ -47,7 +47,7 @@ async function startMission() {
     <div v-else-if="brief" class="grid items-start gap-5 lg:grid-cols-[17rem_minmax(0,1fr)_17rem] [&>*]:min-w-0">
       <!-- Approved teams and the send panel -->
       <div class="grid gap-4">
-        <button v-for="(b, i) in op.briefings" :key="b.crew + b.house_id" type="button" class="rounded-[18px] border p-4 text-left transition-colors"
+        <button v-for="(b, i) in op.briefings" :key="b.crew + b.house_id" type="button" class="rounded-lg border p-4 text-left transition-colors"
                 :class="i === picked ? 'border-accent bg-accent-soft' : 'glass hover:border-line-strong'" :aria-pressed="i === picked" @click="picked = i">
           <span class="eyebrow !text-accent-strong">{{ $t('brief.approvedTeam') }}</span>
           <span class="section-title mt-1 block">{{ op.crewTitle(b) }}</span>
@@ -60,16 +60,16 @@ async function startMission() {
           </span>
         </button>
 
-        <p class="glass flex items-start gap-2 rounded-[18px] p-4 text-sm text-[var(--ink-2)]"><Icon name="chat" :size="16" class="mt-0.5 shrink-0" />{{ $t('brief.waHint') }}</p>
+        <p class="glass flex items-start gap-2 rounded-lg p-4 text-sm text-[var(--ink-2)]"><Icon name="chat" :size="16" class="mt-0.5 shrink-0" />{{ $t('brief.waHint') }}</p>
 
-        <section class="glass grid gap-2.5 rounded-[18px] p-4" aria-labelledby="h-send">
+        <section class="glass grid gap-2.5 rounded-lg p-4" aria-labelledby="h-send">
           <h3 id="h-send" class="section-title flex items-center gap-2"><Icon name="send" :size="16" class="text-accent-strong" />{{ $t('brief.sendTitle') }}</h3>
           <a class="btn-primary" :href="`https://wa.me/?text=${encodeURIComponent(brief.message)}`" target="_blank" rel="noopener"><Icon name="send" :size="16" />{{ $t('brief.wa') }}</a>
           <button class="btn-ghost" @click="copy(brief.crew + brief.house_id, brief.message)"><Icon name="copy" :size="16" />{{ copied === brief.crew + brief.house_id ? $t('copied') : $t('copy') }}</button>
           <RouterLink :to="{ query: { step: 5 } }" class="btn inline-flex bg-accent-soft text-accent-strong hover:brightness-95"><Icon name="spark" :size="16" />{{ $t('brief.toAsk') }}</RouterLink>
         </section>
 
-        <section class="glass rounded-[18px] p-4" aria-labelledby="h-mission">
+        <section class="glass rounded-lg p-4" aria-labelledby="h-mission">
           <h3 id="h-mission" class="section-title">{{ $t('mission.title') }}</h3>
           <template v-if="op.opId">
             <p class="mt-1 text-sm text-[var(--ink-2)]">{{ op.missionStarted ? $t('brief.missionDone') : $t('mission.lead') }}</p>
@@ -81,7 +81,7 @@ async function startMission() {
       </div>
 
       <!-- WhatsApp preview -->
-      <div class="overflow-hidden rounded-[24px] border border-line bg-accent-soft/50 p-3 sm:p-8">
+      <div class="overflow-hidden rounded-lg border border-line bg-accent-soft/50 p-3 sm:p-8">
         <article class="wa-phone mx-auto max-w-[24rem] rounded-[28px] shadow-lg">
           <div class="wa-phone-head">
             <div>
@@ -98,7 +98,7 @@ async function startMission() {
 
       <!-- Checks and summary, counted from the briefing and the plan -->
       <div class="grid gap-4">
-        <section class="glass rounded-[18px] p-4" aria-labelledby="h-mchecks">
+        <section class="glass rounded-lg p-4" aria-labelledby="h-mchecks">
           <h3 id="h-mchecks" class="section-title mb-2 flex items-center gap-2"><Icon name="shield" :size="16" class="text-accent-strong" />{{ $t('brief.checks') }}</h3>
           <ul class="divide-y divide-line text-sm">
             <li class="flex items-center gap-2 py-2"><Icon name="check" :size="14" class="text-accent-strong" /><span class="flex-1">{{ $t('brief.chkMembers') }}</span><b class="text-accent-strong">{{ crew?.members.length ?? 0 }}</b></li>
@@ -107,7 +107,7 @@ async function startMission() {
             <li class="flex items-center gap-2 py-2"><Icon name="check" :size="14" class="text-accent-strong" /><span class="flex-1">{{ $t('plan.transport') }}</span><b class="truncate text-accent-strong">{{ crew?.transport || $t('plan.none') }}</b></li>
           </ul>
         </section>
-        <section class="glass rounded-[18px] p-4" aria-labelledby="h-glance-b">
+        <section class="glass rounded-lg p-4" aria-labelledby="h-glance-b">
           <h3 id="h-glance-b" class="section-title mb-2 flex items-center gap-2"><Icon name="file" :size="16" class="text-accent-strong" />{{ $t('brief.glance') }}</h3>
           <dl class="grid gap-2 text-sm">
             <div class="flex justify-between gap-3"><dt class="text-muted">{{ $t('wa.house') }}</dt><dd class="font-semibold text-ink">{{ brief.house_id }}<span v-if="card"> · {{ $t(`assess.priority.${card.priority}`) }}</span></dd></div>

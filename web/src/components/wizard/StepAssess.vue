@@ -18,21 +18,21 @@ const PRIO = { High: 'bg-[var(--bad-soft)] text-bad', Medium: 'bg-[var(--warn-so
 
 <template>
   <div class="space-y-6">
-    <aside class="flex items-start gap-3 rounded-[14px] border border-[color-mix(in_srgb,var(--accent)_30%,transparent)] bg-accent-soft px-4 py-3 text-sm" aria-labelledby="h-ai-assess">
+    <aside class="flex items-start gap-3 rounded-md border border-[color-mix(in_srgb,var(--accent)_30%,transparent)] bg-accent-soft px-4 py-3 text-sm" aria-labelledby="h-ai-assess">
       <Icon name="alert" :size="16" class="mt-0.5 text-accent-strong" />
       <p><strong id="h-ai-assess" class="text-accent-strong">{{ $t('assess.aiNoticeTitle') }}</strong> <span class="text-[var(--ink-2)]">{{ $t('assess.aiNotice') }}</span></p>
     </aside>
 
     <div class="grid gap-5 lg:grid-cols-[15rem_minmax(0,1fr)_16rem] lg:items-start [&>*]:min-w-0">
       <!-- Houses -->
-      <section class="glass rounded-[20px] p-4" aria-labelledby="h-houses">
+      <section class="glass rounded-lg p-4" aria-labelledby="h-houses">
         <div class="mb-3 flex items-center justify-between gap-2">
           <h3 id="h-houses" class="section-title flex items-center gap-2"><Icon name="home" :size="16" class="text-accent-strong" />{{ $t('assess.houses') }}</h3>
           <span class="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-accent-strong">{{ $t('assess.total', { n: op.houses.length }) }}</span>
         </div>
         <ul class="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
           <li v-for="h in op.houses" :key="h.id" class="min-w-[12rem] lg:min-w-0">
-            <button type="button" class="flex w-full items-center gap-3 rounded-[14px] border p-2.5 text-left transition-colors"
+            <button type="button" class="flex w-full items-center gap-3 rounded-md border p-2.5 text-left transition-colors"
                     :class="selected === h.id ? 'border-accent bg-accent-soft' : 'border-line bg-surface hover:border-line-strong'"
                     :aria-pressed="selected === h.id" @click="selected = h.id">
               <img v-if="h.photoUrl" :src="h.photoUrl" alt="" class="size-10 shrink-0 rounded-lg object-cover" />
@@ -61,7 +61,7 @@ const PRIO = { High: 'bg-[var(--bad-soft)] text-bad', Medium: 'bg-[var(--warn-so
 
       <!-- At a glance, what the AI read, next -->
       <div class="grid gap-5">
-        <section v-if="data && house" class="glass rounded-[20px] p-5" aria-labelledby="h-glance">
+        <section v-if="data && house" class="glass rounded-lg p-5" aria-labelledby="h-glance">
           <h3 id="h-glance" class="section-title mb-3 flex items-center gap-2"><Icon name="shield" :size="16" class="text-accent-strong" />{{ $t('assess.glance', { id: house.id }) }}</h3>
           <ul class="grid gap-2 text-sm text-[var(--ink-2)]">
             <li class="flex items-center gap-2"><Icon name="check" :size="15" class="text-accent-strong" />{{ $t('assess.nHazards', { n: data.hazards.length }) }}</li>
@@ -70,7 +70,7 @@ const PRIO = { High: 'bg-[var(--bad-soft)] text-bad', Medium: 'bg-[var(--warn-so
             <li class="flex items-center gap-2"><Icon name="check" :size="15" class="text-accent-strong" />{{ $t('assess.nHandOffs', { n: data.hazards.filter((z) => z.hand_off_to).length }) }}</li>
           </ul>
         </section>
-        <section v-if="data" class="glass rounded-[20px] p-5" aria-labelledby="h-read">
+        <section v-if="data" class="glass rounded-lg p-5" aria-labelledby="h-read">
           <h3 id="h-read" class="section-title mb-3 flex items-center gap-2"><Icon name="file" :size="16" class="text-accent-strong" />{{ $t('assess.read') }}</h3>
           <div class="grid gap-4 text-sm">
             <blockquote v-if="data.from_notes" class="border-l-2 border-line pl-3">
@@ -83,7 +83,7 @@ const PRIO = { High: 'bg-[var(--bad-soft)] text-bad', Medium: 'bg-[var(--warn-so
             </blockquote>
           </div>
         </section>
-        <section class="rounded-[20px] bg-accent p-5 text-on-accent">
+        <section class="rounded-lg bg-accent p-5 text-on-accent">
           <p class="font-semibold" role="status">{{ $t('assess.progress', { done, total: op.houses.length }) }}</p>
           <button class="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-surface px-4 text-[0.8rem] font-bold uppercase tracking-[0.08em] text-accent-strong transition hover:brightness-95 disabled:opacity-60"
                   :disabled="!op.allAssessed" @click="$emit('plan')">

@@ -20,7 +20,7 @@ const ICON = { health: 'alert', electrical: 'alert', structural: 'home', gas: 'a
 </script>
 
 <template>
-  <article class="glass overflow-hidden rounded-[20px]">
+  <article class="glass overflow-hidden rounded-lg">
     <figure class="relative">
       <button type="button" class="block w-full overflow-hidden" :aria-label="$t('photo.view', { id: house.id })" @click="big = true">
         <img :src="house.photoUrl" :alt="house.id" class="aspect-[16/7] w-full object-cover transition-transform duration-300 hover:scale-[1.02]" />
@@ -66,7 +66,7 @@ const ICON = { health: 'alert', electrical: 'alert', structural: 'home', gas: 'a
         <h4 class="eyebrow mt-6 border-b border-line pb-2">{{ $t('assess.hazards') }}</h4>
         <p v-if="!data.hazards.length" class="mt-3 text-sm text-muted">{{ $t('assess.noHazard') }}</p>
         <ul class="mt-3 grid gap-3">
-          <li v-for="(z, i) in shown" :key="i" class="flex gap-3 rounded-[16px] border border-line bg-[var(--surface-solid)] p-4">
+          <li v-for="(z, i) in shown" :key="i" class="flex gap-3 rounded-md border border-line bg-[var(--surface-solid)] p-4">
             <span class="grid size-9 shrink-0 place-items-center rounded-full border border-line bg-surface"
                   :class="z.category === 'structural' || z.category === 'electrical' ? 'text-bad' : 'text-accent-strong'"><Icon :name="ICON[z.category]" :size="16" /></span>
             <div class="min-w-0 flex-1">
