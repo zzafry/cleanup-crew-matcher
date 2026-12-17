@@ -76,22 +76,22 @@ async function copy(key: string, text: string) {
       </div>
 
       <!-- Checks and summary, counted from the briefing and the plan -->
-      <div class="grid gap-4">
+      <div class="grid gap-4 [&>*]:min-w-0">
         <section class="glass rounded-lg p-4" aria-labelledby="h-mchecks">
           <h3 id="h-mchecks" class="section-title mb-2 flex items-center gap-2"><Icon name="shield" :size="16" class="text-accent-strong" />{{ $t('brief.checks') }}</h3>
           <ul class="divide-y divide-line text-sm">
             <li class="flex items-center gap-2 py-2"><Icon name="check" :size="14" class="text-accent-strong" /><span class="flex-1">{{ $t('brief.chkMembers') }}</span><b class="text-accent-strong">{{ crew?.members.length ?? 0 }}</b></li>
             <li class="flex items-center gap-2 py-2"><Icon name="check" :size="14" class="text-accent-strong" /><span class="flex-1">{{ $t('brief.chkTasks') }}</span><b class="text-accent-strong">{{ Math.min(5, card?.tasks.length ?? 0) }}</b></li>
             <li class="flex items-center gap-2 py-2"><Icon name="check" :size="14" class="text-accent-strong" /><span class="flex-1">{{ $t('brief.chkSop') }}</span><b class="text-accent-strong">{{ card?.hazards.filter((z) => z.sop_section).length ?? 0 }}</b></li>
-            <li class="flex items-center gap-2 py-2"><Icon name="check" :size="14" class="text-accent-strong" /><span class="flex-1">{{ $t('plan.transport') }}</span><b class="truncate text-accent-strong">{{ crew?.transport || $t('plan.none') }}</b></li>
+            <li class="flex items-start gap-2 py-2"><Icon name="check" :size="14" class="mt-0.5 shrink-0 text-accent-strong" /><span class="flex-1">{{ $t('plan.transport') }}</span><b class="min-w-0 text-right text-accent-strong [overflow-wrap:anywhere]">{{ crew?.transport || $t('plan.none') }}</b></li>
           </ul>
         </section>
         <section class="glass rounded-lg p-4" aria-labelledby="h-glance-b">
           <h3 id="h-glance-b" class="section-title mb-2 flex items-center gap-2"><Icon name="file" :size="16" class="text-accent-strong" />{{ $t('brief.glance') }}</h3>
           <dl class="grid gap-2 text-sm">
-            <div class="flex justify-between gap-3"><dt class="text-muted">{{ $t('wa.house') }}</dt><dd class="font-semibold text-ink">{{ brief.house_id }}<span v-if="card"> · {{ $t(`assess.priority.${card.priority}`) }}</span></dd></div>
-            <div class="flex justify-between gap-3"><dt class="text-muted">{{ $t('wa.crew') }}</dt><dd class="font-semibold text-ink">{{ $t('plan.nPeople', { n: crew?.members.length ?? 0 }) }}</dd></div>
-            <div class="flex justify-between gap-3"><dt class="text-muted">{{ $t('assess.handOff') }}</dt><dd class="font-semibold text-ink">{{ card?.hazards.filter((z) => z.hand_off_to).length ?? 0 }}</dd></div>
+            <div class="flex justify-between gap-3"><dt class="shrink-0 text-muted">{{ $t('wa.house') }}</dt><dd class="min-w-0 text-right font-semibold text-ink">{{ brief.house_id }}<span v-if="card"> · {{ $t(`assess.priority.${card.priority}`) }}</span></dd></div>
+            <div class="flex justify-between gap-3"><dt class="shrink-0 text-muted">{{ $t('wa.crew') }}</dt><dd class="min-w-0 text-right font-semibold text-ink">{{ $t('plan.nPeople', { n: crew?.members.length ?? 0 }) }}</dd></div>
+            <div class="flex justify-between gap-3"><dt class="shrink-0 text-muted">{{ $t('assess.handOff') }}</dt><dd class="min-w-0 text-right font-semibold text-ink">{{ card?.hazards.filter((z) => z.hand_off_to).length ?? 0 }}</dd></div>
           </dl>
         </section>
       </div>
