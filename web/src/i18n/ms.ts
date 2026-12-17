@@ -43,6 +43,7 @@ const ms: typeof en = {
       beforeAlt: 'Rumah teres dilanda banjir: lumpur di porch, perabot rosak bertimbun di pagar dan kereta dipenuhi lumpur.',
       afterAlt: 'Rumah teres yang sama selepas pembersihan: lantai dibasuh, sampah dibersihkan dan kereta bersih.',
     },
+    promo: { title: 'Cleanup Crew Matcher dalam 30 saat', lead: 'Filem pendek: gambar rumah masuk, pasukan disemak peraturan dan taklimat WhatsApp keluar. Hidupkan bunyi.', play: 'Mainkan filem (dengan bunyi)', caption: 'Kampung demo: data contoh dan gambar janaan AI.', music: 'Muzik: “Voltaic” oleh Kevin MacLeod (incompetech.com), berlesen' },
     video: { label: 'Cleanup Crew Matcher dalam 27 saat', caption: 'Panduan animasi dengan kampung demo: data contoh dan gambar janaan AI, bukan jawapan AI sebenar.' },
     compare: {
       title: 'Perbandingan kami',

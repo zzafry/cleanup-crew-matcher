@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Cleanup Crew Matcher · 30 s promo</title>
+    <!-- GSAP is the seek clock HyperFrames drives; Framer Motion (motion v12) supplies springs and easing (lib/fm.js). -->
+    <script src="lib/gsap.min.js"></script>
+    <script src="lib/motion.js"></script>
+    <script src="lib/fm.js"></script>
+    <link rel="stylesheet" href="assets/css/ui.css" />
+    <style>
+      @font-face { font-family: "Instrument Sans"; src: url("assets/fonts/InstrumentSans-latin.woff2") format("woff2"); font-weight: 400 700; font-stretch: 75% 100%; }
+      @font-face { font-family: "Source Sans 3"; src: url("assets/fonts/SourceSans3-latin.woff2") format("woff2"); font-weight: 400 700; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+      #main { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #000; font-family: var(--font-body); }
+      #bg { position: absolute; inset: 0; }
+      .layer { position: absolute; inset: 0; }
+      .center { display: flex; align-items: center; justify-content: center; }
+
+      /* ---------- opener ---------- */
+      #banjir { font-size: 290px; }
+      #wave1 { position: absolute; left: 660px; top: 690px; width: 600px; height: 60px; }
+
+      /* ---------- old way ---------- */
+      .old { position: relative; display: block; font-size: 150px; color: #ede6e2; line-height: 1.02; text-align: center; }
+      .old .strike { position: absolute; left: -2%; width: 104%; top: 54%; height: 12px; border-radius: 6px; background: var(--coral); box-shadow: 0 0 24px rgba(240, 112, 90, 0.7); transform-origin: left center; }
+
+      /* ---------- laptop ---------- */
+      #lap-wrap { position: absolute; left: 260px; top: 150px; width: 1400px; height: 790px; perspective: 2600px; }
+      #lap { position: absolute; inset: 0; transform-style: preserve-3d; }
+      .lid { position: absolute; left: 120px; top: 0; width: 1160px; height: 740px; border-radius: 22px; background: #0b0b0c; box-shadow: inset 0 0 0 2px #3a3a3f, inset 0 0 0 4px #111; }
+      .cam-dot { position: absolute; left: 50%; top: 9px; width: 7px; height: 7px; margin-left: -3px; border-radius: 50%; background: #1d2730; }
+      .display { position: absolute; left: 20px; top: 20px; width: 1120px; height: 700px; border-radius: 6px; overflow: hidden; background: var(--canvas); color: var(--ink); font-size: 16px; line-height: 1.4; }
+      .base { position: absolute; left: 0; top: 738px; width: 1400px; height: 30px; border-radius: 4px 4px 22px 22px; background: linear-gradient(180deg, #4a4a50 0%, #2b2b30 30%, #151517 100%); box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6); }
+      .base .notch { position: absolute; left: 50%; top: 0; width: 220px; height: 11px; margin-left: -110px; border-radius: 0 0 12px 12px; background: #1a1a1d; }
+      .lap-shadow { position: absolute; left: 150px; top: 760px; width: 1100px; height: 60px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 236, 226, 0.12), rgba(0, 0, 0, 0)); }
+      .glare2 { position: absolute; inset: -10% -40%; background: linear-gradient(112deg, rgba(255,255,255,0) 40%, rgba(255,255,255,0.06) 48%, rgba(255,255,255,0) 58%); pointer-events: none; z-index: 50; }
+      .off { position: absolute; inset: 0; z-index: 45; background: radial-gradient(120% 80% at 30% 10%, #1a1a1d 0%, #060607 55%, #000 100%); }
+      .topbar2 { position: absolute; left: 0; right: 0; top: 0; height: 56px; padding: 0 26px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); background: var(--canvas); z-index: 10; }
+      .topbar2 .nav { display: flex; gap: 22px; align-items: center; font-family: var(--font-display); font-weight: 600; font-size: 14px; color: var(--muted); }
+      .scr { position: absolute; left: 0; right: 0; top: 56px; bottom: 0; padding: 26px 30px; }
+      .kicker { font-family: var(--font-display); font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+
+      /* App light theme inside the laptop (web/src/style.css :root). The black studio stage stays. */
+      .display { --canvas: #FAF7F5; --surface: #FFFFFF; --surface-solid: #F2ECE9; --line: #E2D9D4; --line-strong: #786C66; --ink: #1C1614; --ink-2: #463B36; --muted: #665851; --coral: #C23E2B; --coral-hi: #C23E2B; --on-accent: #FFFFFF; --ok: #0F5F2D; --ok-soft: #ECFDF3; --ok-ink: #0A4A22; --handoff: #B45309; --bad: #9F1239; --bad-soft: #FFF1F2; --bad-ink: #881337; --wa-head: #075E54; --wa-wall: #ECE5DD; --wa-bubble: #FFFFFF; --wa-ink: #111B21; --wa-meta: #54656F; }
+      .display .lang { color: rgba(28, 22, 20, 0.7); }
+      .display .avatar.elec { background: #FFF7E6; }
+      .display .member .ok { color: var(--ok); }
+      .display .hz { border-color: rgba(159, 18, 57, 0.45); box-shadow: 0 6px 24px rgba(159, 18, 57, 0.12); }
+      .display .hz .i { background: #9F1239; }
+      .display .card, .display .crew, .display .wa { box-shadow: 0 1px 2px rgb(28 22 20 / 0.06); }
+      .display .glare2 { opacity: 0.5; }
+      /* home */
+      #scrHome { padding: 0; }
+      #scrHome .photo { position: absolute; inset: 0; background: url("assets/img/hero-before.jpg") 30% 50% / cover; }
+      #scrHome .scrim { position: absolute; inset: 0; background: radial-gradient(118% 68% at 50% 44%, rgba(16, 11, 9, 0.66) 0%, rgba(16, 11, 9, 0.3) 100%), linear-gradient(180deg, rgba(16, 11, 9, 0.5) 0%, rgba(16, 11, 9, 0.45) 46%, rgba(16, 11, 9, 0.85) 100%); }
+      #scrHome .hero { position: absolute; left: 0; right: 0; top: 112px; text-align: center; padding: 0 120px; }
+      #scrHome h1 { font-family: var(--font-display); font-weight: 700; font-size: 54px; line-height: 1.06; letter-spacing: -0.032em; color: #fff; text-shadow: 0 2px 24px rgba(0,0,0,0.55); }
+      #scrHome p { margin: 20px auto 0; max-width: 620px; font-size: 20px; line-height: 1.5; color: rgba(255,250,247,0.92); }
+      #scrHome .ctas { margin-top: 30px; display: flex; gap: 12px; justify-content: center; }
+
+      /* assess */
+      .assess { display: grid; grid-template-columns: 470px 1fr; gap: 26px; margin-top: 14px; }
+      .ph { position: relative; height: 300px; border-radius: 8px; overflow: hidden; background: var(--surface-solid); border: 1px solid var(--line); }
+      .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      .cap { margin-top: 8px; font-size: 13px; color: var(--muted); }
+      .jc-h { font-family: var(--font-display); font-weight: 700; font-size: 26px; letter-spacing: -0.03em; }
+      .jc-h span { color: var(--coral-hi); margin-right: 10px; }
+      .big-line { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 700; color: var(--ink); margin-top: 6px; }
+      .big-line svg { width: 26px; height: 26px; flex-shrink: 0; }
+      .hz { margin-top: 18px; padding: 16px 18px; display: flex; gap: 14px; border-radius: 8px; border: 2px solid rgba(244, 63, 94, 0.75); background: var(--bad-soft); box-shadow: 0 0 40px rgba(244, 63, 94, 0.25); }
+      .hz .i { width: 36px; height: 36px; border-radius: 50%; background: var(--stamp-red); color: #fff; display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; font-size: 22px; flex-shrink: 0; }
+      .hz .t { font-family: var(--font-display); font-weight: 700; font-size: 23px; line-height: 1.2; }
+      .hz .s { margin-top: 4px; font-size: 18px; font-weight: 600; color: var(--bad-ink); }
+      .hz .m { margin-top: 6px; font-size: 13px; color: var(--muted); }
+
+      /* team plan */
+      .crew { position: relative; margin-top: 14px; padding: 20px 22px; border-radius: 8px; border: 1px solid var(--line); border-left: 6px solid var(--line-strong); background: var(--surface); }
+      .crew-ok { position: absolute; inset: -1px -1px -1px -6px; border-radius: 8px; border: 1px solid var(--ok); border-left: 6px solid var(--ok); pointer-events: none; }
+      .crew header { display: flex; justify-content: space-between; align-items: baseline; }
+      .crew h3 { font-family: var(--font-display); font-weight: 700; font-size: 24px; letter-spacing: -0.02em; }
+      .slots { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+      .slot { position: relative; height: 66px; }
+      .slot .member { position: absolute; inset: 0; border-radius: 8px; background: var(--canvas); border: 1px solid var(--line); }
+      .slot .member.bad { border-color: rgba(244, 63, 94, 0.6); }
+      .member .nm { font-size: 18px; }
+      .stamp { font-size: 20px; padding: 6px 12px; right: 12px; top: 15px; }
+      .checks { margin-top: 14px; display: flex; align-items: center; gap: 18px; font-size: 15px; color: var(--muted); }
+      #rulesStamp { left: 50%; top: 50%; width: 360px; margin-left: -180px; height: 84px; margin-top: -42px; font-size: 44px; display: flex; align-items: center; justify-content: center; gap: 12px; }
+
+      /* approve & brief */
+      .cols { display: grid; grid-template-columns: 300px 1fr 1fr; gap: 18px; margin-top: 14px; }
+      .mini-av { display: flex; gap: 6px; margin: 12px 0 16px; }
+      .mini-av .avatar { width: 38px; height: 38px; }
+      .wa-bubble { font-size: 13px; line-height: 1.4; }
+      .bigtick { position: absolute; left: 50%; top: 168px; width: 120px; height: 120px; margin-left: -60px; border-radius: 50%; background: var(--stamp-green); display: grid; place-items: center; box-shadow: 0 0 0 6px rgba(187, 247, 208, 0.25), 0 12px 40px rgba(74, 222, 128, 0.5); }
+      .seen { color: #53bdeb; }
+
+      /* montage */
+      .mont h2 { font-family: var(--font-display); font-weight: 700; font-size: 40px; letter-spacing: -0.03em; }
+      .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 18px; text-align: center; }
+      .week li { list-style: none; padding: 14px 0; border-radius: 8px; font-size: 16px; color: var(--muted); }
+      .week li b { display: block; font-size: 30px; color: var(--ink); font-family: var(--font-display); }
+      .week li.today { background: var(--ink); color: var(--canvas); }
+      .week li.today b { color: var(--canvas); }
+      .week li i { display: block; margin: 8px auto 0; width: 9px; height: 9px; border-radius: 50%; background: transparent; }
+      .week li i.on { background: var(--coral); }
+      .op-row { margin-top: 20px; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; }
+      .op-row .n { font-family: var(--font-display); font-weight: 700; font-size: 24px; color: var(--coral-hi); text-decoration: underline; text-underline-offset: 4px; }
+      .field { margin-top: 20px; display: flex; gap: 12px; }
+      .input { flex: 1; height: 72px; border-radius: 8px; border: 2px solid var(--coral); background: var(--canvas); display: flex; align-items: center; padding: 0 22px; font-size: 32px; font-weight: 600; }
+      .caret { display: inline-block; width: 3px; height: 38px; background: var(--coral); margin-left: 4px; }
+      .notready { margin-top: 18px; padding: 22px; border-radius: 8px; border: 1px solid var(--line); border-left: 6px solid var(--stamp-red); background: var(--surface); display: grid; grid-template-columns: 300px 1fr; gap: 24px; }
+      .notready img { width: 300px; height: 190px; object-fit: cover; border-radius: 6px; }
+      .dashed { margin-top: 16px; padding: 14px 18px; border: 2px dashed var(--line-strong); border-radius: 6px; font-weight: 600; font-size: 18px; color: var(--muted); }
+      .bigLang { display: flex; align-items: center; gap: 22px; font-family: var(--font-display); font-weight: 700; font-size: 64px; }
+      .bigLang .bar { color: var(--line); }
+      .uline { position: absolute; height: 6px; border-radius: 3px; background: var(--ink); }
+
+      /* stat */
+      #stat .num { font-family: var(--font-display); font-weight: 700; font-size: 150px; letter-spacing: -0.045em; color: #fff; font-variant-numeric: tabular-nums; }
+      #stat .sub { margin-top: 18px; font-family: var(--font-display); font-weight: 600; font-size: 40px; letter-spacing: -0.02em; color: #8f837c; text-align: center; }
+      #stat .track { margin: 34px auto 0; width: 760px; height: 8px; border-radius: 4px; background: #2a2320; overflow: hidden; }
+      #stat .fill { width: 100%; height: 100%; background: var(--coral); transform-origin: left center; }
+
+      /* logo */
+      #logoMark { width: 230px; height: 230px; }
+      #wordmark { margin-top: 18px; font-size: 70px; }
+      #tagline { margin-top: 14px; font-size: 44px; letter-spacing: -0.035em; color: #ede6e2; }
+      .pills { margin-top: 40px; display: flex; gap: 16px; justify-content: center; }
+      .pill { padding: 14px 26px; border-radius: 999px; font-family: var(--font-display); font-weight: 700; font-size: 24px; letter-spacing: -0.01em; white-space: nowrap; }
+      .pill.a { background: var(--coral); color: var(--on-accent); }
+      .pill.b { border: 2px solid rgba(255, 255, 255, 0.35); color: #fff; }
+      #footer { position: absolute; left: 0; right: 0; bottom: 56px; text-align: center; font-size: 22px; color: #7d716b; }
+      #logoGlow { position: absolute; left: 660px; top: 40px; width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(closest-side, rgba(240, 112, 90, 0.22), rgba(15, 118, 110, 0.08) 60%, rgba(0, 0, 0, 0)); }
+    </style>
+  </head>
+  <body>
+    <div id="main" data-composition-id="main" data-start="0" data-duration="30" data-fps="30" data-width="1920" data-height="1080">
+      <div id="bg" class="ground"></div>
+
+      <!-- 0:00–0:03 Banjir. -->
+      <div id="sc1" class="layer clip center" data-start="0" data-duration="3" data-track-index="1">
+        <div id="banjir" class="kt"><span class="w"><span id="banjirIn">Banjir<span class="accent">.</span></span></span></div>
+        <svg id="wave1" viewBox="0 0 600 60"><path id="wave1p" pathLength="100" d="M10 30 Q45 6 80 30 T150 30 T220 30 T290 30 T360 30 T430 30 T500 30 T590 30" fill="none" stroke="#38BDF8" stroke-width="6" stroke-linecap="round" style="stroke-dasharray: 100 120; stroke-dashoffset: 110" /></svg>
+      </div>
+
+      <!-- 0:06–0:09 the old way -->
+      <div id="sc3" class="layer clip center" data-start="6" data-duration="3" data-track-index="1">
+        <div>
+          <div class="old kt"><span class="w"><span id="o1">Spreadsheets.</span></span><i class="strike" id="k1"></i></div>
+          <div class="old kt"><span class="w"><span id="o2">WhatsApp.</span></span><i class="strike" id="k2"></i></div>
+          <div class="old kt"><span class="w"><span id="o3">Memory.</span></span><i class="strike" id="k3"></i></div>
+        </div>
+      </div>
+
+      <!-- 0:03–0:23.5 one laptop, its screen changes per feature -->
+      <div id="scLap" class="layer clip" data-start="3" data-duration="20.5" data-track-index="2">
+        <div id="lap-wrap">
+          <div id="lap">
+            <div class="lap-shadow"></div>
+            <div class="lid">
+              <i class="cam-dot"></i>
+              <div class="display">
+                <div class="topbar2">
+                  <div class="brand"><svg viewBox="0 0 200 200"><path d="M167.5 61 A78 78 0 1 1 139 32.5" fill="none" stroke="#0F766E" stroke-width="14" stroke-linecap="round"/><circle cx="167.5" cy="61" r="9" fill="#F97316"/><path d="M66 104 L100 72 L134 104" fill="none" stroke="#0B3B5C" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M76 96 V132 H124 V96" fill="none" stroke="#0B3B5C" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M88 114 L98 124 L114 106" fill="none" stroke="#F97316" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 150 Q56 138 70 150 T98 150 T126 150 T158 150" fill="none" stroke="#38BDF8" stroke-width="7" stroke-linecap="round"/></svg>Cleanup Crew Matcher</div>
+                  <div class="nav"><span>Home</span><span>Try the demo</span><span class="lang"><span class="on">EN</span><span class="bar">|</span><span>BM</span></span></div>
+                </div>
+
+                <!-- Home (landing hero) -->
+                <div id="scrHome" class="scr">
+                  <div class="photo"></div><div class="scrim"></div>
+                  <div class="hero">
+                    <div id="h1" class="kicker" style="color: #FF9580">Flood relief · AI on Amazon Bedrock</div>
+                    <h1 id="h2" style="margin-top: 16px">Assign the right volunteers to every <span style="color: #ff9580">flood-damaged</span> house.</h1>
+                    <p id="h3">Turn house photos, your volunteer list, and safety rules into checked teams and WhatsApp briefings.</p>
+                    <div id="h4" class="ctas"><span class="btn-primary" style="font-size: 18px; min-height: 52px; padding: 0 30px; background: #F0705A; color: #1B0B08">Try the demo</span><span class="btn-ghost" style="min-height: 52px">Watch 27s demo</span></div>
+                  </div>
+                </div>
+
+                <!-- Step 2: Assess (House B3) -->
+                <div id="scrAssess" class="scr">
+                  <div class="kicker">Step 2 of 5 · Assess</div>
+                  <div class="assess">
+                    <div>
+                      <div class="ph"><img id="b3img" src="assets/img/B3.jpg" alt="" /></div>
+                      <div class="cap">B3 · demo photo (AI-generated)</div>
+                    </div>
+                    <div>
+                      <div style="display: flex; justify-content: space-between; align-items: baseline">
+                        <div class="jc-h"><span>B3</span>Taman Contoh Permai</div>
+                        <span class="status"><svg viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" rx="2" fill="#9F1239"/><path d="M5.3 5.3 10.7 10.7M10.7 5.3 5.3 10.7" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/></svg>High priority</span>
+                      </div>
+                      <div id="jl1" style="margin-top: 16px"><div class="sec-h">Tasks</div><div class="big-line"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#0F5F2D"/><path d="M5 8.2 7.1 10.3 11.2 5.8" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Clear mud from kitchen</div></div>
+                      <div id="jl2" style="margin-top: 14px"><div class="sec-h">Tools</div><div class="big-line"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#0F5F2D"/><path d="M5 8.2 7.1 10.3 11.2 5.8" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Bring boots, gloves</div></div>
+                      <div id="hz" class="hz">
+                        <div class="i">!</div>
+                        <div><div class="t">Do not touch: wet switchboard.</div><div class="s">Electrician only.</div><div class="m">Electrical (reported) · hand off to a licensed electrician</div></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Step 3: Team plan -->
+                <div id="scrPlan" class="scr">
+                  <div class="kicker">Step 3 of 5 · Team plan · every hard rule checked by code</div>
+                  <div class="crew" id="crew">
+                    <div class="crew-ok" id="crewOk"></div>
+                    <header>
+                      <div><h3>Team House B3</h3><div class="muted" style="font-size: 15px">Sunday, 15 Nov · 08:00–12:00</div></div>
+                      <span class="status" id="stReady" style="font-size: 18px"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#0F5F2D"/><path d="M5 8.2 7.1 10.3 11.2 5.8" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Ready</span>
+                    </header>
+                    <div class="slots">
+                      <div class="slot" id="sl1"><div class="member"><span class="avatar lead"><img src="assets/img/crew/W17.svg" alt="" /></span><div><div class="nm"><i>W17</i>Priyanka</div><div class="rl">team leader</div></div></div></div>
+                      <div class="slot" id="sl2"><div class="member"><span class="avatar"><img src="assets/img/crew/W14.svg" alt="" /></span><div><div class="nm"><i>W14</i>Siti Aminah</div><div class="rl">first aider · valid until 2028</div></div></div></div>
+                      <div class="slot" id="sl3">
+                        <div class="member bad" id="m6"><span class="avatar"><img src="assets/img/crew/W06.svg" alt="" /></span><div><div class="nm"><i>W06</i>Ahmad</div><div class="rl">cleaning</div></div><span class="stamp red" id="st6">✕ Age 17</span></div>
+                        <div class="member" id="m3"><span class="avatar elec"><img src="assets/img/crew/W03.svg" alt="" /></span><div><div class="nm"><i>W03</i>Azman</div><div class="rl">electrician · licence current</div></div></div>
+                      </div>
+                      <div class="slot" id="sl4">
+                        <div class="member bad" id="m7"><span class="avatar"><img src="assets/img/crew/W07.svg" alt="" /></span><div><div class="nm"><i>W07</i>Kavitha</div><div class="rl">first aider</div></div><span class="stamp red" id="st7">✕ Certificate expired</span></div>
+                        <div class="member" id="m11"><span class="avatar"><img src="assets/img/crew/W11.svg" alt="" /></span><div><div class="nm"><i>W11</i>Hakim</div><div class="rl">cleaning, heavy lifting</div></div></div>
+                      </div>
+                    </div>
+                    <div class="checks"><span id="ck">Code checks: age · certificates · availability · one team each · electrician</span></div>
+                    <div class="stamp green" id="rulesStamp" data-layout-allow-occlusion data-layout-allow-overlap><svg width="40" height="40" viewBox="0 0 16 16"><path d="M3.5 8.4 6.6 11.4 12.6 4.8" fill="none" stroke="#052e16" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Rules passed</div>
+                  </div>
+                </div>
+
+                <!-- Step 4: Approve & brief -->
+                <div id="scrBrief" class="scr">
+                  <div class="kicker">Step 4 of 5 · Approve &amp; brief</div>
+                  <div class="cols">
+                    <div class="crew" style="margin-top: 0; padding: 16px; border-left-color: var(--ok)">
+                      <h3 style="font-size: 20px">Team House B3</h3>
+                      <span class="status" style="margin-top: 4px"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#0F5F2D"/><path d="M5 8.2 7.1 10.3 11.2 5.8" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Ready</span>
+                      <div class="mini-av"><span class="avatar lead"><img src="assets/img/crew/W17.svg" alt="" /></span><span class="avatar"><img src="assets/img/crew/W14.svg" alt="" /></span><span class="avatar elec"><img src="assets/img/crew/W03.svg" alt="" /></span><span class="avatar"><img src="assets/img/crew/W11.svg" alt="" /></span></div>
+                      <div class="approve-box" id="apBox" style="position: relative"><span class="checkbox" id="apChk"><svg id="apTick" viewBox="0 0 16 16" style="position: absolute; inset: 0"><path d="M3.8 8.4 6.6 11.2 12.2 5" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Approve this team</div>
+                      <div class="bigtick" id="bigTick"><svg width="70" height="70" viewBox="0 0 16 16"><path d="M3.5 8.4 6.6 11.4 12.6 4.8" fill="none" stroke="#052e16" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                    </div>
+                    <div class="wa" id="waEn">
+                      <div class="wa-head"><strong>Team House B3</strong><span style="font-size: 12px">WhatsApp · English</span></div>
+                      <div class="wa-body"><div class="wa-bubble" id="bubEn"><b>🏠 HOUSE B3 · Taman Contoh Permai</b>
+🗓 Sunday, 15 Nov · 08:00–12:00
+
+<b>👥 Team</b>
+• Priyanka (team leader)
+• Siti Aminah (first aider)
+• Azman (electrician) · Hakim
+
+<b>✅ Tasks</b>
+1. Clear mud from kitchen
+
+<b>⛔ Do not</b>
+• Touch sockets, wiring or the switchboard
+  → Licensed electrician (SOP 3.2)<span class="wa-meta">8:02 <span class="seen" id="seenEn">✓✓</span></span></div></div>
+                      <div class="wa-actions"><span class="btn-wa">Send via WhatsApp</span></div>
+                    </div>
+                    <div class="wa" id="waBm">
+                      <div class="wa-head"><strong>Pasukan Rumah B3</strong><span style="font-size: 12px">WhatsApp · Bahasa Melayu</span></div>
+                      <div class="wa-body"><div class="wa-bubble" id="bubBm"><b>🏠 RUMAH B3 · Taman Contoh Permai</b>
+🗓 Ahad, 15 Nov · 08:00–12:00
+
+<b>👥 Pasukan</b>
+• Priyanka (ketua pasukan)
+• Siti Aminah (pertolongan cemas)
+• Azman (juruelektrik) · Hakim
+
+<b>✅ Tugasan</b>
+1. Buang lumpur di dapur
+
+<b>⛔ Jangan</b>
+• Sentuh soket, pendawaian atau papan suis
+  → Juruelektrik bertauliah (SOP 3.2)<span class="wa-meta">8:02 <span class="seen" id="seenBm">✓✓</span></span></div></div>
+                      <div class="wa-actions"><span class="btn-wa">Hantar melalui WhatsApp</span></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Montage 1: dashboard calendar -->
+                <div id="m1" class="scr mont">
+                  <h2>Good morning, Contoh Relief</h2>
+                  <div class="card" style="margin-top: 18px; padding: 20px 22px; border-top: 3px solid var(--line-strong)">
+                    <div class="sec-h" style="font-size: 18px">Upcoming clean-ups</div>
+                    <ol class="week"><li class="today">Sun<b>15</b><i class="on" style="background: var(--canvas)"></i></li><li>Mon<b>16</b><i></i></li><li>Tue<b>17</b><i></i></li><li>Wed<b>18</b><i></i></li><li>Thu<b>19</b><i></i></li><li>Fri<b>20</b><i></i></li><li>Sat<b>21</b><i class="on"></i></li></ol>
+                    <div class="op-row"><div><div class="muted" style="font-size: 15px">Sun 15 Nov</div><div class="n">Kg Contoh Baru, Sunday clean-up</div></div><span class="status" style="font-size: 18px"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#0F5F2D"/><path d="M5 8.2 7.1 10.3 11.2 5.8" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Teams approved</span></div>
+                  </div>
+                </div>
+
+                <!-- Montage 2: hazard quoting the NGO's SOP -->
+                <div id="m2" class="scr mont">
+                  <h2>B3 · Hazards: volunteers must not handle</h2>
+                  <div class="hz" style="margin-top: 22px"><div class="i">!</div><div><div class="t">Electrical (reported): switchboard got wet</div><div class="s">Hand off to: licensed electrician</div></div></div>
+                  <div class="sop-citation" style="margin-top: 14px; font-size: 22px; padding: 18px 22px; border-left-width: 5px">
+                    <div style="font-size: 16px; color: var(--muted); margin-bottom: 6px"><b style="color: var(--coral-hi); font-size: 20px">SOP 3.1</b> &nbsp;Power and appliances · quote checked against your SOP</div>
+                    “Do not switch on the main switch or touch the switchboard, sockets or any flooded appliance.”
+                  </div>
+                </div>
+
+                <!-- Montage 3: re-plan in one sentence -->
+                <div id="m3s" class="scr mont">
+                  <h2>Change the plan</h2>
+                  <div class="muted" style="font-size: 19px; margin-top: 8px">Say what changed in one sentence. Code re-checks every rule.</div>
+                  <div class="field"><div class="input"><span id="typed" style="display: inline-block; white-space: nowrap; overflow: hidden">W02 can’t come</span><i class="caret"></i></div><span class="btn-primary" id="replanBtn" style="min-height: 72px; font-size: 24px; padding: 0 34px">Re-plan</span></div>
+                  <div id="replanDone" class="status" style="margin-top: 22px; font-size: 22px"><svg viewBox="0 0 16 16" style="width: 22px; height: 22px"><circle cx="8" cy="8" r="7" fill="#0F5F2D"/><path d="M5 8.2 7.1 10.3 11.2 5.8" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Re-planned: 1 team changed. Rules re-checked.</div>
+                </div>
+
+                <!-- Montage 4: not ready -->
+                <div id="m4" class="scr mont">
+                  <h2>Team House B2</h2>
+                  <div class="notready">
+                    <img src="assets/img/B2.jpg" alt="" />
+                    <div>
+                      <span class="status" style="font-size: 26px"><svg viewBox="0 0 16 16" style="width: 24px; height: 24px"><rect x="1.5" y="1.5" width="13" height="13" rx="2" fill="#F43F5E"/><path d="M5.3 5.3 10.7 10.7M10.7 5.3 5.3 10.7" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>Not ready</span>
+                      <div style="margin-top: 12px; font-size: 24px; font-weight: 700">Structure to be checked</div>
+                      <div class="dashed">Cannot approve until the gap is fixed</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Montage 5: EN | BM -->
+                <div id="m5" class="scr mont" style="padding-top: 60px">
+                  <div style="position: relative; display: inline-block">
+                    <div class="bigLang"><span id="enW">EN</span><span class="bar">|</span><span id="bmW">BM</span></div>
+                    <i class="uline" id="ulEn" style="left: 0; width: 86px; top: 84px"></i>
+                    <i class="uline" id="ulBm" style="left: 150px; width: 94px; top: 84px"></i>
+                  </div>
+                  <div style="position: relative; margin-top: 34px; height: 140px">
+                    <div id="tEn" class="h-title" style="position: absolute; font-size: 46px; line-height: 1.08">Assign the right volunteers to every <span style="color: #C23E2B">flood-damaged</span> house.</div>
+                    <div id="tBm" class="h-title" style="position: absolute; font-size: 46px; line-height: 1.08">Tugaskan sukarelawan yang tepat ke setiap rumah <span style="color: #C23E2B">rosak akibat banjir</span>.</div>
+                  </div>
+                </div>
+
+                <div class="off" id="screenOff"></div>
+                <div class="glare2" id="glare"></div>
+              </div>
+            </div>
+            <div class="base"><i class="notch"></i></div>
+          </div>
+        </div>
+        <!-- Kinetic labels beside the laptop -->
+        <div id="lab4" class="kt" style="position: absolute; left: 120px; top: 330px; font-size: 118px">
+          <div><span class="w"><span>Reads</span></span></div><div><span class="w"><span>every</span></span></div><div><span class="w"><span class="accent">house.</span></span></div>
+        </div>
+        <div id="lab5" class="kt" style="position: absolute; left: 1380px; top: 330px; font-size: 118px">
+          <div><span class="w"><span>Every</span></span></div><div><span class="w"><span>rule,</span></span></div><div><span class="w"><span class="accent">checked.</span></span></div>
+        </div>
+        <div id="lab6" class="kt" style="position: absolute; left: 0; right: 0; top: 70px; text-align: center; font-size: 104px">
+          <span class="w"><span>Approve.</span></span> <span class="w"><span>Brief.</span></span> <span class="w"><span class="accent">Send.</span></span>
+        </div>
+      </div>
+
+      <!-- 0:23.5–0:25 stat -->
+      <div id="stat" class="layer clip center" data-start="23.5" data-duration="1.5" data-track-index="1">
+        <div style="text-align: center">
+          <div class="num" id="statLine"><span class="accent" id="cnt">0</span> of 75 safety checks</div>
+          <div class="sub">passed on our test suite</div>
+          <div class="track"><div class="fill" id="fill"></div></div>
+        </div>
+      </div>
+
+      <!-- 0:26–0:30 logo -->
+      <div id="sc8" class="layer clip" data-start="26" data-duration="4" data-track-index="1">
+        <div id="logoGlow"></div>
+        <div class="layer center" style="flex-direction: column; padding-bottom: 60px">
+          <svg id="logoMark" viewBox="0 0 200 200">
+            <path id="lgRing" pathLength="100" d="M167.5 61 A78 78 0 1 1 139 32.5" fill="none" stroke="#0F766E" stroke-width="14" stroke-linecap="round" style="stroke-dasharray: 100 120; stroke-dashoffset: 110" />
+            <circle id="lgDot" cx="167.5" cy="61" r="9" fill="#F97316" />
+            <path id="lgRoof" pathLength="100" d="M66 104 L100 72 L134 104" fill="none" stroke="#E2E8F0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" style="stroke-dasharray: 100 120; stroke-dashoffset: 110" />
+            <path id="lgBody" pathLength="100" d="M76 96 V132 H124 V96" fill="none" stroke="#E2E8F0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" style="stroke-dasharray: 100 120; stroke-dashoffset: 110" />
+            <path id="lgTick" pathLength="100" d="M88 114 L98 124 L114 106" fill="none" stroke="#F97316" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" style="stroke-dasharray: 100 120; stroke-dashoffset: 110" />
+            <path id="lgWave" pathLength="100" d="M42 150 Q56 138 70 150 T98 150 T126 150 T158 150" fill="none" stroke="#38BDF8" stroke-width="7" stroke-linecap="round" style="stroke-dasharray: 100 120; stroke-dashoffset: 110" />
+          </svg>
+          <div id="wordmark" class="kt"><span class="w"><span>Cleanup Crew Matcher</span></span></div>
+          <div id="tagline" class="kt"><span class="w"><span>Right volunteers.</span></span> <span class="w"><span class="accent">Every house.</span></span></div>
+          <div class="pills"><span class="pill a" id="p1">Try the demo · no sign-up</span><span class="pill b" id="p2">Built on Amazon Bedrock · AWS Malaysia</span></div>
+        </div>
+        <div id="footer">Demo village · sample data · AI-generated photos</div>
+      </div>
+
+      <!-- AUDIO:BEGIN -->
+      <!-- Music: "Voltaic", Kevin MacLeod (incompetech.com), CC BY 4.0. Cut so its drop lands on 0:03; hard stop at 0:25. -->
+      <audio id="music" src="assets/audio/music.wav" data-start="0" data-duration="25" data-track-index="5" data-volume="0.75"></audio>
+      <audio id="sfx-rev" src="assets/audio/sfx/whoosh-reverse.wav" data-start="0" data-duration="1.0" data-media-start="0.5" data-track-index="3" data-volume="0.9"></audio>
+      <audio id="sfx-sub" src="assets/audio/sfx/impact-bass-1.mp3" data-start="1.03" data-duration="2.0" data-track-index="4" data-volume="1"></audio>
+      <audio id="sfx-drop" src="assets/audio/sfx/whoosh.mp3" data-start="2.95" data-duration="0.57" data-track-index="3" data-volume="0.8"></audio>
+      <audio id="sfx-tink" src="assets/audio/sfx/tink.wav" data-start="4.03" data-duration="0.41" data-track-index="3" data-volume="0.7"></audio>
+      <audio id="sfx-whip1" src="assets/audio/sfx/whoosh-short.mp3" data-start="5.75" data-duration="0.57" data-track-index="3" data-volume="0.8"></audio>
+      <audio id="sfx-w1" src="assets/audio/sfx/click.mp3" data-start="6.03" data-duration="0.36" data-track-index="4" data-volume="0.5"></audio>
+      <audio id="sfx-w2" src="assets/audio/sfx/click.mp3" data-start="6.53" data-duration="0.36" data-track-index="4" data-volume="0.5"></audio>
+      <audio id="sfx-w3" src="assets/audio/sfx/click.mp3" data-start="7.03" data-duration="0.36" data-track-index="4" data-volume="0.5"></audio>
+      <audio id="sfx-glitch" src="assets/audio/sfx/glitch-1.mp3" data-start="7.5" data-duration="0.5" data-track-index="3" data-volume="0.7" data-fade-out="0.15"></audio>
+      <audio id="sfx-riser1" src="assets/audio/sfx/riser.mp3" data-start="8.0" data-duration="1.0" data-media-start="3.5" data-track-index="4" data-volume="0.8"></audio>
+      <audio id="sfx-whip2" src="assets/audio/sfx/whoosh.mp3" data-start="9.0" data-duration="0.57" data-track-index="3" data-volume="0.8"></audio>
+      <audio id="sfx-swipe" src="assets/audio/sfx/whoosh-short.mp3" data-start="9.5" data-duration="0.57" data-track-index="4" data-volume="0.6"></audio>
+      <audio id="sfx-c1" src="assets/audio/sfx/click.mp3" data-start="10.03" data-duration="0.36" data-track-index="3" data-volume="0.7"></audio>
+      <audio id="sfx-c2" src="assets/audio/sfx/click-soft.mp3" data-start="10.53" data-duration="0.36" data-track-index="3" data-volume="0.8"></audio>
+      <audio id="sfx-c3" src="assets/audio/sfx/pop-lo.wav" data-start="11.03" data-duration="0.9" data-track-index="3" data-volume="0.9"></audio>
+      <audio id="sfx-whip3" src="assets/audio/sfx/whoosh.mp3" data-start="12.75" data-duration="0.57" data-track-index="3" data-volume="0.8"></audio>
+      <audio id="sfx-p1" src="assets/audio/sfx/pop.mp3" data-start="13.53" data-duration="0.72" data-track-index="4" data-volume="0.7"></audio>
+      <audio id="sfx-p2" src="assets/audio/sfx/pop-hi.wav" data-start="14.03" data-duration="0.6" data-track-index="3" data-volume="0.7"></audio>
+      <audio id="sfx-s1" src="assets/audio/sfx/stamp.wav" data-start="14.53" data-duration="0.97" data-track-index="4" data-volume="1"></audio>
+      <audio id="sfx-s2" src="assets/audio/sfx/stamp.wav" data-start="15.03" data-duration="0.97" data-track-index="3" data-volume="1"></audio>
+      <audio id="sfx-p3" src="assets/audio/sfx/pop-hi.wav" data-start="15.53" data-duration="0.6" data-track-index="4" data-volume="0.7"></audio>
+      <audio id="sfx-ok" src="assets/audio/sfx/pop.mp3" data-start="16.03" data-duration="0.72" data-track-index="3" data-volume="1"></audio>
+      <audio id="sfx-move" src="assets/audio/sfx/whoosh-short.mp3" data-start="16.5" data-duration="0.57" data-track-index="4" data-volume="0.6"></audio>
+      <audio id="sfx-i1" src="assets/audio/sfx/impact-bass-1.mp3" data-start="18.03" data-duration="0.5" data-track-index="3" data-volume="0.9" data-fade-out="0.1"></audio>
+      <audio id="sfx-i2" src="assets/audio/sfx/impact-bass-2.mp3" data-start="18.53" data-duration="0.5" data-track-index="4" data-volume="0.9" data-fade-out="0.1"></audio>
+      <audio id="sfx-i3" src="assets/audio/sfx/impact-bass-1.mp3" data-start="19.03" data-duration="1.2" data-track-index="3" data-volume="1" data-fade-out="0.4"></audio>
+      <audio id="sfx-zoom" src="assets/audio/sfx/whoosh.mp3" data-start="20.6" data-duration="0.57" data-track-index="4" data-volume="0.8"></audio>
+      <audio id="sfx-m2" src="assets/audio/sfx/click.mp3" data-start="21.53" data-duration="0.36" data-track-index="3" data-volume="0.6"></audio>
+      <audio id="sfx-m3" src="assets/audio/sfx/typing.mp3" data-start="22.0" data-duration="0.35" data-media-start="0.43" data-track-index="3" data-volume="0.6"></audio>
+      <audio id="sfx-m4" src="assets/audio/sfx/click.mp3" data-start="22.53" data-duration="0.36" data-track-index="3" data-volume="0.6"></audio>
+      <audio id="sfx-m5" src="assets/audio/sfx/click-soft.mp3" data-start="23.2" data-duration="0.36" data-track-index="3" data-volume="0.8"></audio>
+      <audio id="sfx-ticks" src="assets/audio/sfx/counter-ticks.wav" data-start="23.5" data-duration="1.3" data-track-index="4" data-volume="0.7"></audio>
+      <audio id="sfx-riser2" src="assets/audio/sfx/riser.mp3" data-start="23.5" data-duration="1.5" data-media-start="3.03" data-track-index="3" data-volume="0.9"></audio>
+      <audio id="sfx-breath" src="assets/audio/sfx/breath.wav" data-start="25.0" data-duration="1.0" data-track-index="3" data-volume="0.5"></audio>
+      <audio id="sfx-boom" src="assets/audio/sfx/impact-bass-2.mp3" data-start="26.03" data-duration="2.59" data-track-index="3" data-volume="1"></audio>
+      <audio id="sfx-sparkle" src="assets/audio/sfx/sparkle.mp3" data-start="26.4" data-duration="1.8" data-track-index="4" data-volume="0.7"></audio>
+      <audio id="sfx-ding" src="assets/audio/sfx/chime.mp3" data-start="28.03" data-duration="1.97" data-track-index="3" data-volume="0.6" data-fade-out="0.6"></audio>
+      <!-- AUDIO:END -->
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const A = (t, v, o) => FM.animate(tl, t, v, o);
+      const fade = (t, a, b, at, d = 0.15, ease = "power2.out") => tl.fromTo(t, { opacity: a }, { opacity: b, duration: d, ease, immediateRender: false }, at);
+      const pop = { type: "spring", bounce: 0.45, visualDuration: 0.3 };
+      const land = { type: "spring", bounce: 0.15, visualDuration: 0.4 };
+      const words = (sel, at, step = 0.08) =>
+        document.querySelectorAll(sel + " .w > span").forEach((w, i) => {
+          A(w, { yPercent: [110, 0] }, { ...land, at: at + i * step });
+          tl.fromTo(w, { filter: "blur(8px)" }, { filter: "blur(0px)", duration: 0.2, ease: "power2.out", immediateRender: false }, at + i * step);
+        });
+
+      // ---------- initial states (t = 0) ----------
+      tl.set("#bg", { opacity: 0 }, 0);
+      tl.set(["#scrAssess", "#scrPlan", "#scrBrief", "#m1", "#m2", "#m3s", "#m4", "#m5"], { opacity: 0 }, 0);
+      tl.set(["#h1", "#h2", "#h3", "#h4", "#jl1", "#jl2", "#hz", "#sl1", "#sl2", "#m6", "#m7", "#m3", "#m11", "#st6", "#st7", "#rulesStamp", "#crewOk", "#stReady", "#bubEn", "#bubBm", "#apTick", "#bigTick", "#seenEn", "#seenBm", "#replanDone", "#tBm", "#ulBm"], { opacity: 0 }, 0);
+      tl.set("#lap", { x: 0, y: -1000, scale: 0.66, rotationX: 65, rotationY: -20, rotationZ: -6 }, 0);
+      tl.set("#lap-wrap", { filter: "blur(0px)" }, 0);
+      tl.set(["#lab4 .w > span", "#lab5 .w > span", "#lab6 .w > span", "#o1", "#o2", "#o3", "#wordmark .w > span", "#tagline .w > span"], { yPercent: 110 }, 0);
+      tl.set(["#k1", "#k2", "#k3"], { scaleX: 0 }, 0);
+      tl.set("#b3img", { xPercent: 100 }, 0);
+      tl.set("#typed", { clipPath: "inset(0 100% 0 0)" }, 0);
+      tl.set(["#p1", "#p2", "#footer", "#lgDot", "#logoGlow"], { opacity: 0 }, 0);
+      tl.set("#fill", { scaleX: 0 }, 0);
+      // labels only exist on screen during their own feature
+      tl.set(["#lab4", "#lab5", "#lab6"], { opacity: 0 }, 0);
+      tl.set("#lab4", { opacity: 1 }, 9.4);
+      tl.set("#lab4", { opacity: 0 }, 13.0);
+      tl.set("#lab5", { opacity: 1 }, 13.4);
+      tl.set("#lab5", { opacity: 0 }, 16.75);
+      tl.set("#lab6", { opacity: 1 }, 17.9);
+
+      // ---------- 0:00 Banjir. ----------
+      A("#banjirIn", { scale: [1.45, 1], yPercent: [0, 0] }, { type: "spring", bounce: 0.3, visualDuration: 0.22, at: 1.0 });
+      tl.fromTo("#banjirIn", { opacity: 0, filter: "blur(16px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.12, ease: "power2.out", immediateRender: true }, 1.0);
+      const r = FM.rng(7);
+      for (let i = 0; i < 5; i++) tl.fromTo("#sc1 #banjir", { x: (r() - 0.5) * 18 * (1 - i / 5), y: (r() - 0.5) * 12 * (1 - i / 5) }, { x: 0, y: 0, duration: 0.034, ease: "none", immediateRender: false }, 1.0 + i * 0.034);
+      tl.to("#wave1p", { strokeDashoffset: 0, duration: 0.7, ease: "power2.out", autoRound: false }, 1.1);
+      tl.fromTo("#sc1 > *", { opacity: 1, y: 0 }, { opacity: 0, y: 90, filter: "blur(10px)", duration: 0.25, ease: "power3.in", immediateRender: false }, 2.75);
+
+      // ---------- 0:03 laptop drops in, faces camera, screen lights up ----------
+      fade("#bg", 0, 1, 2.9, 0.5);
+      tl.set("#bg", { opacity: 0 }, 25.0);
+      fade("#bg", 0, 0.6, 26.0, 1.0);
+      A("#lap", { y: [-1000, 0] }, { type: "spring", bounce: 0.2, visualDuration: 0.5, at: 3.0 });
+      A("#lap", { rotationX: [65, 10], rotationZ: [-6, 0], rotationY: [-20, -14] }, { type: "spring", bounce: 0.1, visualDuration: 0.55, at: 3.0 });
+      tl.fromTo("#lap", { rotationX: 10, rotationY: -14 }, { rotationX: 0, rotationY: 0, duration: 0.5, ease: "power2.inOut", immediateRender: false }, 3.55);
+      fade("#screenOff", 1, 0, 4.0, 0.25);
+      ["#h1", "#h2", "#h3", "#h4"].forEach((s, i) => {
+        A(s, { y: [24, 0], opacity: [0, 1] }, { ...land, at: 4.0 + i * 0.1 });
+      });
+      A("#h4", { scale: [0.85, 1] }, { ...pop, at: 4.3 });
+      tl.fromTo("#lap", { rotationY: 0 }, { rotationY: 7, duration: 1.25, ease: "power1.inOut", immediateRender: false }, 4.5);
+      tl.fromTo("#glare", { xPercent: -20 }, { xPercent: 25, duration: 2.6, ease: "power1.inOut", immediateRender: false }, 3.4);
+      // whip out left
+      tl.fromTo("#lap", { x: 0 }, { x: -1900, rotationY: 30, duration: 0.25, ease: "power3.in", immediateRender: false }, 5.75);
+      tl.fromTo("#lap-wrap", { filter: "blur(0px)" }, { filter: "blur(16px)", duration: 0.25, ease: "power3.in", immediateRender: false }, 5.75);
+
+      // ---------- 0:06 Spreadsheets. WhatsApp. Memory. ----------
+      A("#o1", { yPercent: [110, 0] }, { ...land, at: 6.0 });
+      A("#o2", { yPercent: [110, 0] }, { ...land, at: 6.5 });
+      A("#o3", { yPercent: [110, 0] }, { ...land, at: 7.0 });
+      ["#k1", "#k2", "#k3"].forEach((k, i) => tl.fromTo(k, { scaleX: 0 }, { scaleX: 1, duration: 0.16, ease: "expo.out", immediateRender: false }, 7.5 + i * 0.04));
+      tl.fromTo(["#o1", "#o2", "#o3"], { color: "#ede6e2" }, { color: "#5a504b", duration: 0.2, immediateRender: false }, 7.5);
+      const g = FM.rng(3);
+      for (let i = 0; i < 4; i++) tl.fromTo("#sc3 > div", { x: (g() - 0.5) * 30, skewX: (g() - 0.5) * 8 }, { x: 0, skewX: 0, duration: 0.033, ease: "none", immediateRender: false }, 7.5 + i * 0.033);
+      tl.fromTo("#sc3 > div", { scale: 1, opacity: 1 }, { scale: 0.92, opacity: 0, filter: "blur(10px)", duration: 0.3, ease: "power3.in", immediateRender: false }, 8.7);
+
+      // ---------- 0:09 Feature 1: reads every house ----------
+      tl.set("#scrHome", { opacity: 0 }, 8.9);
+      tl.set("#scrAssess", { opacity: 1 }, 8.9);
+      tl.set("#lap", { x: 1900, y: 0, rotationY: -40, rotationX: 0, scale: 0.66 }, 8.95);
+      A("#lap", { x: [1900, 330], rotationY: [-40, -14] }, { type: "spring", bounce: 0.12, visualDuration: 0.4, at: 9.0 });
+      tl.fromTo("#lap-wrap", { filter: "blur(16px)" }, { filter: "blur(0px)", duration: 0.3, ease: "power2.out", immediateRender: false }, 9.0);
+      tl.fromTo("#lap", { scale: 0.66, y: 0 }, { scale: 0.8, y: 40, duration: 0.7, ease: "power2.inOut", immediateRender: false }, 9.3);
+      tl.fromTo("#b3img", { xPercent: 100 }, { xPercent: 0, duration: 0.4, ease: "expo.out", immediateRender: false }, 9.5);
+      words("#lab4", 9.5);
+      A("#jl1", { x: [-20, 0], opacity: [0, 1] }, { ...land, at: 10.0 });
+      A("#jl2", { x: [-20, 0], opacity: [0, 1] }, { ...land, at: 10.5 });
+      A("#hz", { scale: [0.6, 1], opacity: [0, 1] }, { ...pop, at: 11.0 });
+      tl.fromTo("#lab4", { opacity: 1 }, { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power2.in", immediateRender: false }, 12.75);
+      tl.fromTo("#lap", { x: 330 }, { x: -1900, duration: 0.25, ease: "power3.in", immediateRender: false }, 12.75);
+      tl.fromTo("#lap-wrap", { filter: "blur(0px)" }, { filter: "blur(16px)", duration: 0.25, ease: "power3.in", immediateRender: false }, 12.75);
+
+      // ---------- 0:13 Feature 2: every rule, checked ----------
+      tl.set("#scrAssess", { opacity: 0 }, 13.0);
+      tl.set("#scrPlan", { opacity: 1 }, 13.0);
+      tl.set("#lap", { x: 1900, rotationY: 30, scale: 0.78, y: 30 }, 13.0);
+      A("#lap", { x: [1900, -330], rotationY: [30, 14] }, { type: "spring", bounce: 0.12, visualDuration: 0.4, at: 13.0 });
+      tl.fromTo("#lap-wrap", { filter: "blur(16px)" }, { filter: "blur(0px)", duration: 0.3, ease: "power2.out", immediateRender: false }, 13.0);
+      words("#lab5", 13.5);
+      [["#sl1", 13.5], ["#sl2", 13.56], ["#m6", 14.0], ["#m7", 14.06]].forEach(([s, at]) => A(s, { scale: [0.7, 1], opacity: [0, 1] }, { ...pop, at }));
+      A("#st6", { scale: [2.2, 1], rotation: [-14, -5], opacity: [0, 1] }, { type: "spring", bounce: 0.5, visualDuration: 0.22, at: 14.5 });
+      A("#st7", { scale: [2.2, 1], rotation: [12, 4], opacity: [0, 1] }, { type: "spring", bounce: 0.5, visualDuration: 0.22, at: 15.0 });
+      tl.fromTo(["#m6", "#m7"], { x: 0, opacity: 1 }, { x: 60, opacity: 0, duration: 0.2, ease: "power2.in", immediateRender: false }, 15.4);
+      [["#m3", 15.5], ["#m11", 15.56]].forEach(([s, at]) => A(s, { scale: [0.7, 1], opacity: [0, 1] }, { ...pop, at }));
+      A("#rulesStamp", { scale: [2.4, 1], rotation: [-12, -4], opacity: [0, 1] }, { type: "spring", bounce: 0.45, visualDuration: 0.25, at: 16.0 });
+      fade("#crewOk", 0, 1, 16.0, 0.15);
+      fade("#stReady", 0, 1, 16.0, 0.15);
+      tl.fromTo("#lab5", { opacity: 1 }, { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power2.in", immediateRender: false }, 16.5);
+      tl.fromTo("#lap", { x: -330, y: 30, rotationY: 14, scale: 0.78 }, { x: 0, y: 70, rotationY: 0, scale: 0.74, duration: 0.5, ease: "power2.inOut", immediateRender: false }, 16.5);
+      tl.fromTo("#rulesStamp", { opacity: 1 }, { opacity: 0, duration: 0.15, immediateRender: false }, 16.85);
+
+      // ---------- 0:17 Feature 3: approve, brief, send ----------
+      tl.fromTo("#scrPlan", { opacity: 1 }, { opacity: 0, duration: 0.15, immediateRender: false }, 16.85);
+      tl.fromTo("#scrBrief", { opacity: 0 }, { opacity: 1, duration: 0.15, immediateRender: false }, 16.9);
+      tl.fromTo("#lab6 .w:nth-child(1) > span", { yPercent: 110 }, { yPercent: 0, duration: 0.35, ease: FM.spring({ bounce: 0.15, visualDuration: 0.3 }).ease, immediateRender: false }, 18.0);
+      tl.fromTo("#lab6 .w:nth-child(2) > span", { yPercent: 110 }, { yPercent: 0, duration: 0.35, ease: FM.spring({ bounce: 0.15, visualDuration: 0.3 }).ease, immediateRender: false }, 18.5);
+      tl.fromTo("#lab6 .w:nth-child(3) > span", { yPercent: 110 }, { yPercent: 0, duration: 0.35, ease: FM.spring({ bounce: 0.15, visualDuration: 0.3 }).ease, immediateRender: false }, 19.0);
+      A("#apBox", { scale: [1, 0.94] }, { duration: 0.08, ease: "easeOut", at: 17.92 });
+      A("#apBox", { scale: [0.94, 1] }, { ...pop, at: 18.0 });
+      fade("#apTick", 0, 1, 18.0, 0.08);
+      tl.fromTo("#apChk", { backgroundColor: "rgba(0,0,0,0)", borderColor: "#786C66" }, { backgroundColor: "#0F5F2D", borderColor: "#0F5F2D", duration: 0.1, immediateRender: false }, 18.0);
+      tl.fromTo("#apBox", { backgroundColor: "#FAF7F5", borderColor: "#786C66" }, { backgroundColor: "#ECFDF3", borderColor: "#0F5F2D", duration: 0.12, immediateRender: false }, 18.0);
+      A("#bigTick", { scale: [0.3, 1], opacity: [0, 1] }, { type: "spring", bounce: 0.5, visualDuration: 0.28, at: 18.0 });
+      A("#bubEn", { scale: [0.8, 1], y: [30, 0], opacity: [0, 1] }, { ...pop, at: 18.5 });
+      A("#bubBm", { scale: [0.8, 1], y: [30, 0], opacity: [0, 1] }, { ...pop, at: 19.0 });
+      fade(["#seenEn", "#seenBm"], 0, 1, 19.5, 0.1);
+      A("#waEn", { scale: [1, 1.03] }, { duration: 0.12, ease: "easeOut", at: 18.5 });
+      A("#waEn", { scale: [1.03, 1] }, { duration: 0.3, ease: "easeOut", at: 18.62 });
+      A("#waBm", { scale: [1, 1.03] }, { duration: 0.12, ease: "easeOut", at: 19.0 });
+      A("#waBm", { scale: [1.03, 1] }, { duration: 0.3, ease: "easeOut", at: 19.12 });
+      tl.fromTo("#lap", { rotationY: 0, rotationX: 0 }, { rotationY: -5, rotationX: 4, duration: 1.1, ease: "power1.inOut", immediateRender: false }, 19.5);
+      // zoom through the screen
+      tl.fromTo("#lab6", { opacity: 1 }, { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power2.in", immediateRender: false }, 20.6);
+      tl.fromTo("#lap", { scale: 0.74, y: 70 }, { scale: 2.4, y: 160, duration: 0.4, ease: "power3.in", immediateRender: false }, 20.6);
+      tl.fromTo("#lap-wrap", { filter: "blur(0px)" }, { filter: "blur(12px)", duration: 0.4, ease: "power3.in", immediateRender: false }, 20.6);
+
+      // ---------- 0:21 montage, one beat each ----------
+      tl.set("#scrBrief", { opacity: 0 }, 21.0);
+      tl.set("#lap-wrap", { filter: "blur(0px)" }, 21.0);
+      const mont = [["#m1", 21.0, -6], ["#m2", 21.5, 6], ["#m3s", 22.0, -5], ["#m4", 22.5, 5], ["#m5", 23.0, 0]];
+      mont.forEach(([s, at, ry], i) => {
+        tl.set(s, { opacity: 1 }, at);
+        if (i > 0) tl.set(mont[i - 1][0], { opacity: 0 }, at);
+        A("#lap", { scale: [0.98, 0.88], y: [40, 30], rotationY: [ry * 1.6, ry], rotationX: [0, 0], x: [0, 0] }, { type: "spring", bounce: 0.2, visualDuration: 0.3, at });
+      });
+      tl.fromTo("#typed", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.3, ease: "steps(14)", immediateRender: false }, 22.0);
+      A("#replanBtn", { scale: [1, 0.92] }, { duration: 0.06, ease: "easeOut", at: 22.3 });
+      A("#replanBtn", { scale: [0.92, 1] }, { ...pop, at: 22.36 });
+      fade("#replanDone", 0, 1, 22.36, 0.08);
+      fade(["#enW", "#tEn", "#ulEn"], 1, 0, 23.2, 0.08);
+      fade(["#tBm", "#ulBm"], 0, 1, 23.2, 0.1);
+      tl.fromTo("#bmW", { color: "rgba(28,22,20,0.45)" }, { color: "#1C1614", duration: 0.1, immediateRender: false }, 23.2);
+      tl.fromTo("#enW", { color: "#1C1614" }, { color: "rgba(28,22,20,0.45)", duration: 0.1, immediateRender: false }, 23.2);
+      tl.set("#enW", { opacity: 1 }, 23.29);
+
+      // ---------- 0:23.5 the number ----------
+      A("#statLine", { scale: [1.12, 1], opacity: [0, 1] }, { type: "spring", bounce: 0.2, visualDuration: 0.3, at: 23.5 });
+      FM.count(tl, "#cnt", 0, 73, { at: 23.5, duration: 1.0, ease: [0.25, 0.1, 0.25, 1] });
+      tl.fromTo("#fill", { scaleX: 0 }, { scaleX: 73 / 75, duration: 1.0, ease: "power2.out", immediateRender: false }, 23.5);
+      A("#cnt", { scale: [1.18, 1] }, { ...pop, at: 24.5 });
+
+      // ---------- 0:26 logo ----------
+      fade("#logoGlow", 0, 1, 26.0, 0.6);
+      tl.to("#lgRing", { strokeDashoffset: 0, duration: 0.6, ease: "power3.out", autoRound: false }, 26.0);
+      tl.to("#lgRoof", { strokeDashoffset: 0, duration: 0.4, ease: "power3.out", autoRound: false }, 26.2);
+      tl.to("#lgBody", { strokeDashoffset: 0, duration: 0.45, ease: "power3.out", autoRound: false }, 26.35);
+      tl.to("#lgWave", { strokeDashoffset: 0, duration: 0.5, ease: "power2.out", autoRound: false }, 26.45);
+      A("#lgDot", { scale: [0, 1], opacity: [0, 1] }, { ...pop, at: 26.55, gsap: { transformOrigin: "50% 50%", immediateRender: false } });
+      tl.to("#lgTick", { strokeDashoffset: 0, duration: 0.22, ease: "power2.out", autoRound: false }, 26.78);
+      A("#logoMark", { scale: [0.86, 1] }, { type: "spring", bounce: 0.25, visualDuration: 0.6, at: 26.0 });
+      words("#wordmark", 27.0);
+      words("#tagline", 27.5, 0.12);
+      A("#p1", { scale: [0.7, 1], opacity: [0, 1] }, { ...pop, at: 28.0 });
+      A("#p2", { scale: [0.7, 1], opacity: [0, 1] }, { ...pop, at: 28.08 });
+      fade("#footer", 0, 1, 28.1, 0.3);
+      tl.fromTo("#logoGlow", { scale: 1 }, { scale: 1, duration: 0.01, immediateRender: false }, 29.98);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

@@ -41,6 +41,7 @@ export default {
       beforeAlt: 'A flooded terrace house: mud over the porch, ruined furniture piled at the gate and a mud-covered car.',
       afterAlt: 'The same terrace house after the clean-up: washed tiles, the rubbish cleared and a clean car.',
     },
+    promo: { title: 'Cleanup Crew Matcher in 30 seconds', lead: 'The short film: house photos in, rule-checked teams and WhatsApp briefings out. Sound on.', play: 'Play the film (sound on)', caption: 'Demo village: sample data and AI-generated photos.', music: 'Music: “Voltaic” by Kevin MacLeod (incompetech.com), licensed under' },
     video: { label: 'Cleanup Crew Matcher in 27 seconds', caption: 'An animated walkthrough with the demo village: sample data and AI-generated photos, not a live AI run.' },
     compare: {
       title: 'How we compare',

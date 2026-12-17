@@ -6,6 +6,7 @@ import SplashScreen from '../components/SplashScreen.vue'
 import LandingDemo from '../sections/LandingDemo.vue'
 import LandingHero from '../sections/LandingHero.vue'
 import LandingOverview from '../sections/LandingOverview.vue'
+import LandingPromo from '../sections/LandingPromo.vue'
 
 const heroEntered = ref(false)
 let observer: IntersectionObserver | null = null
@@ -66,6 +67,7 @@ onBeforeUnmount(() => observer?.disconnect())
     <main id="main-content">
       <LandingHero :entered="heroEntered" />
       <LandingDemo />
+      <LandingPromo />
       <LandingOverview />
     </main>
     <SiteFooter />

@@ -1,0 +1,5 @@
+node_modules/
+renders/
+.hyperframes/
+# full source track; assets/audio/music.wav is the 25 s cut the video uses
+assets/audio/music-src/

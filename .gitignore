@@ -8,6 +8,7 @@ samconfig.toml
 # large/personal/third-party files
 *.mp4
 !web/public/demo/cleanup-crew-demo.mp4
+!web/public/demo/cleanup-crew-promo.mp4
 
 sources/
 .archify/
