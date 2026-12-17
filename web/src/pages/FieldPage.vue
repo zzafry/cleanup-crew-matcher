@@ -7,7 +7,7 @@ import { useRoute } from 'vue-router'
 import Icon from '../components/Icon.vue'
 import LangToggle from '../components/LangToggle.vue'
 import StatusIndicator from '../components/StatusIndicator.vue'
-import { api, ApiError } from '../lib/api'
+import { api, ApiError, OfflineError } from '../lib/api'
 import { roleLabel } from '../lib/briefing'
 import { crewTitle } from '../lib/crew'
 import { IMAGE_ACCEPT, toJpegBase64 } from '../lib/image'
@@ -18,6 +18,7 @@ const { t, locale } = useI18n()
 const token = String(useRoute().params.token || '')
 const crew = ref<LiveCrew | null>(null)
 const gone = ref(false)
+const loadFailed = ref('') // the first load failed (no signal, server error, daily limit): shown on the page with Try again
 const busy = ref('')
 const note = ref('')
 const photo = ref<{ name: string; data: string } | null>(null)
@@ -34,9 +35,21 @@ async function call<T>(task: string, body: Record<string, unknown> = {}): Promis
     return await api<T>(task, { token, ...body }, language.value)
   } catch (e) {
     if (e instanceof ApiError && e.message.startsWith('This link has expired')) gone.value = true // the backend's 404 text (org.LINK_GONE)
-    else toastError((e as Error).message)
+    else toastError(e instanceof OfflineError ? t('field.offline') : (e as Error).message)
     return null
   }
+}
+
+async function load() {
+  busy.value = 'load'
+  loadFailed.value = ''
+  try {
+    crew.value = await api<LiveCrew>('field_get', { token }, language.value)
+  } catch (e) {
+    if (e instanceof ApiError && e.message.startsWith('This link has expired')) gone.value = true // the backend's 404 text (org.LINK_GONE)
+    else loadFailed.value = e instanceof OfflineError ? t('field.offline') : t('field.loadFailed')
+  }
+  busy.value = ''
 }
 
 async function update(body: Record<string, unknown>, label: string) {
@@ -72,7 +85,7 @@ onMounted(async () => {
   let saved = null
   try { saved = localStorage.getItem('ccm-lang') } catch {}
   if (!saved) locale.value = 'ms' // team leaders get Bahasa Melayu first; the toggle switches
-  crew.value = await call<LiveCrew>('field_get')
+  await load()
 })
 </script>
 
@@ -85,6 +98,12 @@ onMounted(async () => {
 
     <div v-if="gone" class="usa-alert usa-alert--error" role="alert">
       <p class="usa-alert-title">{{ $t('field.gone') }}</p>
+    </div>
+    <div v-else-if="loadFailed && !crew" class="usa-alert usa-alert--error" role="alert">
+      <p class="usa-alert-title">{{ loadFailed }}</p>
+      <button class="btn-primary mt-3 min-h-12 px-5 text-base" :disabled="!!busy" @click="load">
+        <Icon name="refresh" :size="18" />{{ busy === 'load' ? $t('field.loading') : $t('field.retry') }}
+      </button>
     </div>
     <p v-else-if="!crew" class="flex items-center gap-2 font-semibold" role="status"><span class="loading-bar w-16" />{{ $t('field.loading') }}</p>
 
