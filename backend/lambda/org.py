@@ -430,7 +430,91 @@ def field_update(body):
     return field_view(row)
 
 
-FIELD_TASKS = {"field_get": field_get, "field_update": field_update}
+MAX_NOTE = 500
+# Code floor (R3.2): these words always mean stop work, whatever the model says (hazard_floor's list plus chemicals)
+CHEMICAL_WORDS = r"chemicals?|bleach|chlorine|acid|pesticides?|asbestos|kimia|peluntur|klorin|asid|racun"
+
+
+def hazard_floor_hit(note):
+    import v2
+    for category, words in {**v2.HAZARD_WORDS, "chemical": CHEMICAL_WORDS}.items():
+        for m in re.finditer(rf"\b(?:{words})\b", note, re.I):
+            if not v2.NEGATION.search(note[:m.start()]):
+                return category
+    return None
+
+
+def org_sop(org_id, op_id):
+    """The SOP saved with the operation, else the organisation's own, else None."""
+    import sop as sop_mod
+    op = _table.get_item(Key={"pk": org_key(org_id), "sk": f"OP#{op_id}"}).get("Item") or {}
+    sop = json.loads(op.get("data", "{}")).get("sop")
+    if not sop:
+        saved = query(org_key(org_id), "SOP#")
+        sop = json.loads(saved[0].get("data", "{}")) if saved else None
+    try:
+        return sop_mod.read({"sop": sop})
+    except Exception:  # noqa: BLE001 - a broken SOP must not stop a hazard report
+        return None
+
+
+def field_hazard(body):
+    """A hazard found on site: Bedrock judges it against the SOP; code keeps the safety floor. Always saved."""
+    import app
+    import pii
+    import sop as sop_mod
+    import v2
+    from prompts import HAZARD_TRIAGE
+    row = field_row(body)
+    note = body.get("note")
+    if not isinstance(note, str) or not note.strip():
+        raise BadInput("Write what you found.")
+    if len(note) > MAX_NOTE:
+        raise BadInput(f"Keep the note to {MAX_NOTE} characters.")
+    language = app.LANGUAGES.get(body.get("language") or "English")
+    if not language:
+        raise BadInput("'language' must be English or Malay.")
+    try:
+        photos = app.photo_blocks({"images": [{"name": "hazard photo", "data": body["photo"]}]}) if body.get("photo") else []
+    except app.BadRequest as e:
+        raise BadInput(str(e))
+    (note,), _ = pii.mask([note.strip()])
+    link = _table.get_item(Key={"pk": f"FIELD#{body['token']}", "sk": "FIELD"})["Item"]
+    sop = org_sop(link["org_id"], link["op_id"])
+    content = photos + [{"text": f"## Team leader's report\n{note}"}]
+    if sop:
+        content = [{"text": f"{sop_mod.CITE}\n\n{sop_mod.as_text(sop)}"}, {"cachePoint": {"type": "default"}}] + content
+    schema = app.obj(["severity", "category", "action", "call", "sop_section", "sop_quote"],
+                     severity=app.enum("stop_work", "caution"),
+                     category=app.enum("electrical", "gas", "structural", "chemical", "biological", "injury", "other"),
+                     action=app.S, call=app.S, sop_section=app.S, sop_quote=app.S)
+    warning = ""
+    try:
+        check = v2.bedrock_form(f"{HAZARD_TRIAGE}\n\nWrite action and call in {language}.", content, "hazard_check", schema, 400)
+        check = {k: str(check.get(k) or "")[:300] for k in ("severity", "category", "action", "call", "sop_section", "sop_quote")}
+        sop_mod.verify([check], sop)
+        check["by_ai"] = True
+    except Exception as e:  # noqa: BLE001 - T1: slow or failed AI never loses the report
+        print(f"hazard check failed: {e!r}")
+        warning = "The AI is busy. The hazard is saved and the coordinator is warned."
+        check = {"severity": "stop_work", "category": "other", "action": "Stop work here until the coordinator checks it.",
+                 "call": "Coordinator", "sop_section": "", "sop_quote": "", "by_ai": False}
+    if check["severity"] not in ("stop_work", "caution"):
+        check["severity"] = "stop_work"
+    hit = hazard_floor_hit(note)
+    if hit and check["severity"] != "stop_work":
+        check["severity"], check["floor"] = "stop_work", hit  # R3.2: code decides, not the model
+    if check["category"] in ("", "other") and hit:
+        check["category"] = hit
+    t = now()
+    hazards = json.loads(row.get("hazards", "[]"))
+    hazards.append({"at": t, "note": note, **check})
+    row["hazards"], row["updated"] = json.dumps(hazards[-20:], ensure_ascii=False), t
+    _table.put_item(Item=row)
+    return {**field_view(row), "check": check, "warning": warning}
+
+
+FIELD_TASKS = {"field_get": field_get, "field_update": field_update, "field_hazard": field_hazard}
 
 
 def field_run(body):

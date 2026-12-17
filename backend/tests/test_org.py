@@ -367,5 +367,72 @@ class FieldLinkTest(MissionCase):
         self.assertEqual(self.field("field_get", token)[0], 404)
 
 
+
+class HazardCheckTest(MissionCase):
+    """AI hazard check (task 3): Bedrock judges, code keeps the floor, the report is never lost. Bedrock faked."""
+    SOP = {"title": "Club SOP", "sections": [{"id": "3.1", "title": "Electricity", "text": "Never touch a wet switchboard. Call a licensed electrician."}]}
+
+    def setUp(self):
+        super().setUp()
+        self.make_org(self.ALICE, "NGO A")
+        _, (_, out) = self.start(data={**self.OP, "sop": self.SOP})
+        self.token = out["links"]["Crew 1|B1"]
+        self.sent = []
+
+    def report(self, note, answer=None, error=None, **body):
+        def fake(system, content, name, schema, max_tokens):
+            self.sent.append((system, content, max_tokens))
+            if error:
+                raise error
+            return answer
+        with mock.patch("v2.bedrock_form", fake):
+            out = app.handler({"resource": "/invoke", "body": json.dumps({"task": "field_hazard", "token": self.token, "note": note, **body})}, None)
+        data = json.loads(out["body"])
+        return out["statusCode"], data.get("data") or data
+
+    AI = {"severity": "caution", "category": "electrical", "action": "Keep away from the switchboard.", "call": "Licensed electrician",
+          "sop_section": "3.1", "sop_quote": "Never touch a wet switchboard."}
+
+    def test_code_forces_stop_work_for_electrics(self):
+        status, out = self.report("Water dripping into the kitchen switchboard", self.AI)
+        self.assertEqual((status, out["check"]["severity"], out["check"]["floor"]), (200, "stop_work", "electrical"))
+        self.assertEqual(out["check"]["sop_section"], "3.1")  # the quote is in the SOP, so it is kept
+        self.assertEqual(self.sent[0][2], 400)  # C2: answer length capped
+        self.assertIn("Never touch a wet switchboard", json.dumps(self.sent[0][1]))  # the SOP went with the report
+
+    def test_made_up_sop_quote_is_dropped(self):
+        _, out = self.report("Mould on the bedroom wall", {**self.AI, "category": "biological", "sop_quote": "Mould is harmless."})
+        self.assertEqual((out["check"]["severity"], out["check"]["sop_section"], out["check"]["sop_quote"]), ("caution", "", ""))
+
+    def test_no_gas_smell_is_not_a_gas_hazard(self):
+        _, out = self.report("Muddy floor, no gas smell", {**self.AI, "category": "other"})
+        self.assertEqual(out["check"]["severity"], "caution")
+
+    def test_ai_failure_still_saves_a_stop_work_report(self):
+        status, out = self.report("Something odd in the store room", error=RuntimeError("timeout"))
+        self.assertEqual((status, out["check"]["severity"], out["check"]["by_ai"]), (200, "stop_work", False))
+        self.assertEqual(out["warning"], "The AI is busy. The hazard is saved and the coordinator is warned.")
+        self.assertEqual(len(out["hazards"]), 1)
+
+    def test_phone_numbers_are_masked_before_the_ai_and_in_storage(self):
+        _, out = self.report("Resident Kak Ton 012-3456789 says the wall cracked", self.AI)
+        self.assertNotIn("3456789", json.dumps(self.sent[0][1]))
+        self.assertNotIn("3456789", json.dumps(out))
+        self.assertEqual(out["check"]["severity"], "stop_work")  # "cracked" is structural
+
+    def test_empty_long_and_expired_are_refused_without_ai(self):
+        self.assertEqual(self.report("  ")[0], 400)
+        self.assertEqual(self.report("x" * 501)[0], 400)
+        self.table.items[(f"FIELD#{self.token}", "FIELD")]["expires"] = 1
+        self.assertEqual(self.report("wet switchboard")[0], 404)
+        self.assertEqual(self.sent, [])
+
+    def test_board_sees_the_hazard(self):
+        self.report("Water dripping into the kitchen switchboard", self.AI)
+        op = next(k[1].split("#")[1] for k in self.table.items if k[1].startswith("LIVE#"))
+        crew = self.call(self.ALICE, "mission_board", id=op)[1]["crews"][0]
+        self.assertEqual(crew["hazards"][0]["severity"], "stop_work")
+
+
 if __name__ == "__main__":
     unittest.main()
