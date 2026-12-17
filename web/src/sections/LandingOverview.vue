@@ -169,7 +169,8 @@ const fieldCases = computed(() => {
         </div>
       </div>
 
-      <aside class="usa-alert mt-10" aria-labelledby="h-disc-landing">
+      <p class="wordmark pointer-events-none mt-14 select-none text-center" aria-hidden="true">Cleanup Crew Matcher</p>
+      <aside class="usa-alert" aria-labelledby="h-disc-landing">
         <div id="h-disc-landing" class="usa-alert-title">{{ $t('landing.disclaimerTitle') }}</div>
         <p>{{ $t('landing.disclaimer') }}</p>
       </aside>
@@ -179,6 +180,20 @@ const fieldCases = computed(() => {
 </template>
 
 <style scoped>
+/* The big faded wordmark above the disclaimer: coral fading to nothing */
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.9rem, 7.2vw, 6.6rem); /* always fits the column on one line */
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 16%, transparent), transparent 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: -0.15em;
+}
 .how-step-icon {
   width: 58px;
   height: 58px;
