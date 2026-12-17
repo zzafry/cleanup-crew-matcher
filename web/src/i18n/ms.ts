@@ -120,6 +120,7 @@ const ms: typeof en = {
     aiNotice: 'Penemuan ini ditulis oleh AI berdasarkan gambar dan catatan yang anda masukkan. Ia boleh tersilap, tidak lengkap atau terlepas sesuatu bahaya. Semak setiap rumah dengan apa yang dilihat ketua pasukan semasa tiba sebelum anda membina pelan pasukan.',
   },
   plan: {
+    nPeople: '{n} sukarelawan',
     replanning: 'Merancang semula:', replanHint: 'Ini mengambil masa beberapa saat.', approveFirst: 'Tandakan “Luluskan pasukan ini” pada sekurang-kurangnya satu pasukan yang sedia dahulu.', passed: '{n} lulus', replanOpen: 'Ubah pelan', stages: { replan: 'Mengubah pasukan', queued: 'Bermula…', roster: 'Membaca senarai', plan: 'Mencadangkan pasukan', checks: 'Menyemak semula setiap pasukan dengan kod', done: 'Selesai' },
     stageHint: 'Ini mengambil masa kira-kira 30–60 saat.',
     tiles: { houses: 'rumah', ready: 'pasukan sedia', notReady: 'rumah belum sedia', held: 'sukarelawan tidak ditugaskan', ask: 'soalan untuk ditanya', hazards: 'bahaya untuk diserahkan' },
