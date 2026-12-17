@@ -140,7 +140,7 @@ export default {
       has_first_aider: 'First aider', has_electrician: 'Electrician', structural: 'Structure', electrician: 'Electrician', bulky_vehicle: 'Van/lorry' },
   },
   photo: { view: 'View photo of {id}', close: 'Close photo' },
-  ops: { title: 'Operations', lead: 'Every clean-up your organisation has planned, newest first.', empty: 'No operations yet.', houses: '{n} house(s)', ready: '{ready}/{total} teams ready', all: 'All operations ({n})' },
+  ops: { title: 'Operations', lead: 'Every clean-up your organisation has planned, newest first.', empty: 'No operations yet.', houses: '{n} house(s)', ready: '{ready}/{total} teams ready', all: 'All operations ({n})', filter: 'Show operations', f: { all: 'All', open: 'In progress', draft: 'Draft', briefed: 'Briefings written' } },
   theme: { toDark: 'Switch to dark mode', toLight: 'Switch to light mode' },
   wa: {
     team: 'Team House', house: 'House', crew: 'Team', tasks: 'Tasks', bring: 'Bring', dont: 'Do not', leader: 'the team leader',

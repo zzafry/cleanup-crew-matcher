@@ -142,7 +142,7 @@ const ms: typeof en = {
       has_first_aider: 'Pertolongan cemas', has_electrician: 'Juruelektrik', structural: 'Struktur', electrician: 'Juruelektrik', bulky_vehicle: 'Van/lori' },
   },
   photo: { view: 'Lihat gambar {id}', close: 'Tutup gambar' },
-  ops: { title: 'Operasi', lead: 'Setiap pembersihan yang dirancang oleh organisasi anda, terbaru dahulu.', empty: 'Belum ada operasi.', houses: '{n} rumah', ready: '{ready}/{total} pasukan sedia', all: 'Semua operasi ({n})' },
+  ops: { title: 'Operasi', lead: 'Setiap pembersihan yang dirancang oleh organisasi anda, terbaru dahulu.', empty: 'Belum ada operasi.', houses: '{n} rumah', ready: '{ready}/{total} pasukan sedia', all: 'Semua operasi ({n})' , filter: 'Tunjukkan operasi', f: { all: 'Semua', open: 'Sedang berjalan', draft: 'Draf', briefed: 'Taklimat ditulis' } },
   theme: { toDark: 'Tukar ke mod gelap', toLight: 'Tukar ke mod cerah' },
   wa: {
     team: 'Pasukan Rumah', house: 'Rumah', crew: 'Pasukan', tasks: 'Tugasan', bring: 'Bawa', dont: 'Jangan', leader: 'ketua pasukan',
